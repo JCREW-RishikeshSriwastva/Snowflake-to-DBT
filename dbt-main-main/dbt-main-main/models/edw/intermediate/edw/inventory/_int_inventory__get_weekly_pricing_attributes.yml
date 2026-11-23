@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: int_inventory__get_weekly_pricing_attributes
+    description: |
+      **Business Purpose:** Provides current unit cost pricing attributes for inventory materials that have had movement activity within the past month, optimized for the weekly inventory aggregation process. Uses a rolling 34-day window to reduce compute overhead from the massive MBEW pricing table (5+ billion rows).
+
+      **Table Design:** Incremental | **Grain:** One row per unique material_id and store_number combination that has recent inventory activity
+
+      **Key Transformations:**
+      - Identifies materials with inventory movements in past 34 days from recent transactions
+      - Adds union logic for full refresh to catch materials from legacy weekly table during initial runs  
+      - Joins current unit cost from MBEW pricing table via int_pricing__extend_mbew_attributes
+      - Generates surrogate key for efficient incremental processing
+      - Applies merge strategy to handle pricing updates over time
+
+      **Filters:** Materials must have inventory movements within past 34 days (rolling window starts from last Saturday)
+
+      **Usage:** Exclusively consumed by inventory_weekly mart table to apply current unit costs to historical weekly inventory snapshots. Not intended for direct business user access.
+
+      **Known Limitations:** Only includes materials with recent activity - dormant inventory may be excluded. Pricing reflects current costs applied retroactively rather than point-in-time costs when movements occurred.
+
+    config:
+      meta:
+        data_domain: "inventory"
+        source_systems: ["sap"]
+
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Surrogate key generated from material_id and store_number for incremental processing and deduplication"
+        config:
+          meta:
+            column_type: "primary_key"
+        tests:
+          - unique:
+              config:
+                where: "updated_at >= TO_TIMESTAMP(DATE(SYSDATE()) - 3)"
+          - not_null
+
+      - name: material_id
+        data_type: varchar
+        description: "SAP material identifier for finished goods products with recent inventory movement activity"
+        config:
+          meta:
+            column_type: "foreign_key"
+        tests:
+          - not_null
+
+      - name: store_number
+        data_type: varchar
+        description: "Store or location identifier where the material has recent inventory movement activity"
+        config:
+          meta:
+            column_type: "foreign_key"
+        tests:
+          - not_null
+
+      - name: unit_cost
+        data_type: number(38,2)
+        description: "Current unit cost for the material from SAP MBEW table, applied to weekly inventory calculations regardless of historical cost at time of movement"
+        config:
+          meta:
+            column_type: "measure"
+
+      - name: updated_at
+        data_type: timestamp_ltz
+        description: "Timestamp when the pricing record was last updated, used for incremental processing and data lineage tracking"
+        config:
+          meta:
+            column_type: "attribute"
+        tests:
+          - not_null

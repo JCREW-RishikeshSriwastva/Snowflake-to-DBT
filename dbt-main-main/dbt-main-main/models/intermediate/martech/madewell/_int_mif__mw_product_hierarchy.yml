@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: int_mif__mw_product_hierarchy
+    description: Intermediate model for J.crew and Factory products hierarchy.
+    columns:
+      - name: style
+        description: Unique available styles.
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      
+      - name: category
+        description: Column contains information about style category.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: DIV_CD_M
+        description: Column contains information about style division code.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: DIV_NAME
+        description: Column contains information about style division name.
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: LINE_CD_M
+        description: Column contains information about style line code.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: LINE_NAME
+        description: Column contains information about style line name.
+        data_type: varchar
+
+      - name: DEPT_CD_M
+        description: Column contains information about style department code.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: DEPT_NAME
+        description: Column contains information about style department name.
+        data_type: varchar
+
+      - name: CLASS_CD_M
+        description: Column contains information about style class code.
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: CLASS_NAME
+        description: Column contains information about style class name.
+        data_type: varchar
+      
+      - name: CAT_CD_M
+        description: Column contains information about style category code.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: CAT_NAME
+        description: Column contains information about style category name.
+        data_type: varchar
+
+      - name: DESCRIPTION
+        description: Description of style.
+        data_type: varchar

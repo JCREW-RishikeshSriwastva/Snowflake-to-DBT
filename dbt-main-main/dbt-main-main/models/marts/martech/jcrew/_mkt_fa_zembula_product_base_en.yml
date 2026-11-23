@@ -1,0 +1,32 @@
+models:
+- name: mkt_fa_zembula_product_base_en
+  description: This model consolidates product information from the Zembula platform,
+    ensuring data quality by checking threshold conditions before loading. It is used
+    to provide a comprehensive view of product details including pricing, availability,
+    and ratings.
+  columns:
+  - name: style
+    description: The style or category of the product.
+  - name: sku
+    description: The stock keeping unit, a unique identifier for each product.
+    tests:
+      - not_null
+      - unique
+  - name: title
+    description: The name or title of the product.
+  - name: sale_price
+    description: The current sale price of the product.
+  - name: full_price
+    description: The original full price of the product before any discounts.
+  - name: currency
+    description: The currency in which the product prices are listed.
+  - name: image_url
+    description: The URL link to the product's image.
+  - name: pdp_url
+    description: The URL link to the product detail page.
+  - name: inv
+    description: The inventory count indicating the number of units available.
+  - name: rating
+    description: The customer rating of the product.
+  - name: shots
+    description: Additional images or shots of the product.

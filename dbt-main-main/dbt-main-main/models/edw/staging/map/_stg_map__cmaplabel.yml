@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_map__cmaplabel
+    description: "stg_map__cmaplabel"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for cmaplabel, a surrogate key based on brandid and labelid."
+        tests:
+          - unique
+      - name: brand_id
+        data_type: varchar
+        description: "{{ doc('map_brand_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: label
+        data_type: varchar
+        description: "label"
+
+      - name: label_id
+        data_type: varchar
+        description: '{{doc("map_label_id")}}'

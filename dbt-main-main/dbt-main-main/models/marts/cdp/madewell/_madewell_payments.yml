@@ -1,0 +1,34 @@
+models:
+  - name: madewell_payments
+    description: "A unified list of payment methods for MadeWell transactions"
+    columns:
+      - name: payment_method_id
+        data_type: varchar
+        description: "Identifier of payment methods"
+        tests:
+          - not_null
+          - unique
+
+      - name: payment_method_name
+        data_type: varchar
+        description: "Payment method name"
+
+      - name: payment_method_description
+        data_type: varchar
+        description: "Payment method description"
+
+      - name: payment_method_type
+        data_type: varchar
+        description: "Payment method type"
+
+      - name: is_private_label_card
+        data_type: boolean
+        description: "True if a payment method is a private label credit card"
+
+      - name: is_co_branded_card
+        data_type: boolean
+        description: "True if a payment method is a co-branded credit card"
+
+      - name: last_updated_datetime
+        data_type: timestamp_ntz
+        description: "Last updated time of the payment method record"

@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_map__cmapfabricmain
+    description: "stg_map__cmapfabricmain"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for cmapfabricmain, a surrogate key based on fabricmainid."
+        tests:
+          - unique
+      - name: fabric_main_id
+        data_type: varchar
+        description: '{{doc("map_fabric_main_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: fabric_main
+        data_type: varchar
+        description: "fabric_main"

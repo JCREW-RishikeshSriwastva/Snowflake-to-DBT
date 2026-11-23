@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: sales_intraday
+    description: PBI view that contains today's hourly store sales for the Intraday report
+    columns: 
+      - name: Date Key
+        data_type: number
+        description: '{{ doc("datetime_date_key")}}'
+        quote: true
+        tests:
+          - not_null
+    
+      - name: Time Key
+        data_type: number
+        description: '{{ doc("datetime_time_key")}}'
+        quote: true
+        tests:
+          - not_null
+    
+      - name: Local Time Key
+        data_type: number
+        description: '{{ doc("datetime_local_time_key")}}'
+        quote: true
+    
+      - name: Location Key
+        data_type: varchar
+        description: '{{ doc("reporting_location_key")}}'
+        quote: true
+    
+      - name: Version
+        data_type: varchar
+        description: '{{ doc("reporting_version")}}'
+        quote: true
+    
+      - name: Date
+        data_type: date
+        description: '{{ doc("reporting_date")}}'
+        quote: true
+    
+      - name: Hour
+        data_type: number
+        description: '{{ doc("reporting_hour")}}'
+        quote: true
+    
+      - name: Store Number
+        data_type: varchar
+        description: '{{ doc("POSP_Store_Number")}}'
+        quote: true
+    
+      - name: Time Zone
+        data_type: varchar
+        description: '{{ doc("sap_time_zone")}}'
+        quote: true
+    
+      - name: TY Comp Ind
+        data_type: varchar
+        description: '{{ doc("reporting_ty_comp_ind")}}'
+        quote: true  
+        
+      - name: NET_U
+        data_type: number
+        description: '{{ doc("reporting_net_u")}}'
+        
+      - name: NET_R
+        data_type: number
+        description: '{{ doc("reporting_net_r")}}'
+    
+      - name: NET_C
+        data_type: number
+        description: '{{ doc("reporting_net_c")}}'
+
+      - name: TRANS_COUNT
+        data_type: number
+        description: '{{ doc("reporting_trans_count")}}'
+    
+      - name: TRAFFIC_COUNT
+        data_type: number
+        description: '{{ doc("reporting_traffic_count")}}'

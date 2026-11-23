@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: stg_edw_reference__location
+    description: "EDW reporting location (store) view. Staged from EDWPRD.RPT.\"Location\"; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: location_key
+        data_type: number
+        description: "Source column Location Key."
+        data_tests:
+          - not_null
+          - unique
+      - name: location_nat_key
+        data_type: varchar
+        description: "Source column Location Nat Key."
+      - name: brand
+        data_type: varchar
+        description: "Source column Brand."
+      - name: brand_id
+        data_type: varchar
+        description: "Source column Brand ID."
+      - name: channel_flag
+        data_type: varchar
+        description: "Source column Channel Flag."
+      - name: distribution_channel
+        data_type: varchar
+        description: "Source column Distribution Channel."
+      - name: region
+        data_type: varchar
+        description: "Source column Region."
+      - name: sub_region
+        data_type: varchar
+        description: "Source column Sub Region."
+      - name: district
+        data_type: varchar
+        description: "Source column District."
+      - name: store_number
+        data_type: varchar
+        description: "Source column Store Number."
+      - name: store
+        data_type: varchar
+        description: "Source column Store."
+      - name: store_type_id
+        data_type: varchar
+        description: "Source column Store Type ID."
+      - name: store_opened_date
+        data_type: date
+        description: "Source column Store Opened Date."
+      - name: store_comp_indicator
+        data_type: varchar
+        description: "Source column Store Comp Indicator."
+      - name: store_closed_date
+        data_type: date
+        description: "Source column Store Closed Date."
+      - name: store_opened_year
+        data_type: number
+        description: "Source column Store Opened Year."
+      - name: store_location
+        data_type: varchar
+        description: "Source column Store Location."
+      - name: store_concept
+        data_type: varchar
+        description: "Source column Store Concept."
+      - name: store_type
+        data_type: varchar
+        description: "Source column Store Type."
+      - name: brand_sort
+        data_type: number
+        description: "Source column Brand Sort."
+      - name: plus
+        data_type: varchar
+        description: "Source column Plus."

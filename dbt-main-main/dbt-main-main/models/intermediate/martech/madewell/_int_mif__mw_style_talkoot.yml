@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: int_mif__mw_style_talkoot
+    description: "Intermediate table for Madewell style-level Talkoot product attributes."
+    columns:
+      - name: STYLE
+        data_type: varchar
+        description: "Madewell product style identifier."
+        tests:
+          - unique
+          - not_null
+
+      - name: mw_sustainability_details
+        data_type: varchar
+        description: "Sustainability details associated with the style."
+
+      - name: mw_fit_details
+        data_type: varchar
+        description: "Fit details associated with the style."
+
+      - name: mw_material_and_care_details
+        data_type: varchar
+        description: "Material and care details associated with the style."

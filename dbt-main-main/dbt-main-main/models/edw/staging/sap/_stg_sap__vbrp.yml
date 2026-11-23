@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: stg_sap__vbrp
+    description: >
+      VBRP is the Billing Document Item table in the SD (Sales and Distribution) module.  
+      It stores line-item level data for billing documents (invoices, credit memos, etc.)
+      Each row corresponds to one item in a billing document (like a product or service sold)
+    columns:
+      - name: line_item_base_value
+        description: "The base revenue of goods/services before additional costs like freight or surcharges. Used to calculate pure goods value."
+
+      - name: material_id
+        description: "{{ doc('sap_material_id') }}"
+        tests:
+          - not_null
+
+      - name: store_number
+        description: "{{ doc('sap_store_number') }}"
+        tests:
+          - not_null
+
+      - name: sales_uom
+        description: "{{ doc('sap_sales_uom') }}"
+
+      - name: line_item_net_value
+        description: "The net value of the item in the billing document's currency, excluding taxes and adjusted for quantity. (goods + surcharges - discounts)"
+
+      - name: accounting_group
+        description: "{{ doc('sap_accounting_group') }}"
+
+      - name: subtotal_original_price
+        description: "{{ doc('sap_subtotal_original_price') }}"
+
+      - name: material_description
+        description: "{{ doc('sap_material_description') }}"
+
+      - name: billing_document_id
+        description: "{{ doc('sap_billing_document_id') }}"
+
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+
+      - name: sales_document_id
+        description: "{{ doc('sap_sales_document_id') }}"
+
+      - name: billing_item_number
+        description: "{{ doc('sap_billing_item_number') }}"
+
+      - name: quantity
+        description: "{{ doc('sap_quantity') }}"
+        
+      - name: sales_document_item_number
+        description: "{{ doc('sap_sales_document_item_number') }}"
+
+      - name: subtotal_retail_price
+        description: "{{ doc('sap_subtotal_retail_price') }}"
+
+      - name: subtotal_discount_price_1
+        description: "{{ doc('sap_subtotal_discount_price_1') }}"
+
+      - name: subtotal_discount_price_2
+        description: "{{ doc('sap_subtotal_discount_price_2') }}"
+
+      - name: blue_martini_po
+        description: "{{ doc('sap_blue_martini_po') }}"
+      - name: is_return
+        description: "{{ doc('sap_is_return') }}"
+
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

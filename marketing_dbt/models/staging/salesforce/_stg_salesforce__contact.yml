@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: stg_salesforce__contact
+    description: "Salesforce contacts with brand email opt-in flags. Staged from SALESFORCE.SFC_CORE.CONTACT; columns limited to those used by the marketing stored procedures."
+    config:
+      meta:
+        contains_pii: true
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: name
+        data_type: varchar
+        description: "Source column NAME."
+      - name: email
+        data_type: varchar
+        description: "Source column EMAIL."
+      - name: department
+        data_type: varchar
+        description: "Source column DEPARTMENT."
+      - name: fa_optin_c
+        data_type: boolean
+        description: "Source column FA_OPTIN_C."
+      - name: fa_optin_update_date_c
+        data_type: timestamp
+        description: "Source column FA_OPTIN_UPDATE_DATE_C."
+      - name: jc_optin_c
+        data_type: boolean
+        description: "Source column JC_OPTIN_C."
+      - name: jc_optin_update_date_c
+        data_type: timestamp
+        description: "Source column JC_OPTIN_UPDATE_DATE_C."
+      - name: mw_optin_c
+        data_type: boolean
+        description: "Source column MW_OPTIN_C."
+      - name: mw_optin_update_date_c
+        data_type: timestamp
+        description: "Source column MW_OPTIN_UPDATE_DATE_C."
+      - name: fivetran_deleted
+        data_type: boolean
+        description: "Source column _FIVETRAN_DELETED."
+      - name: fivetran_synced
+        data_type: timestamp
+        description: "Source column _FIVETRAN_SYNCED."

@@ -1,0 +1,15 @@
+models:
+- name: int_sfcc__fa_all_combined_categories
+  description: This model consolidates and refines category data for styles by combining
+    canonical and additional category information. It is used to provide a comprehensive
+    view of category assignments for each style, which is essential for reporting
+    and analysis purposes.
+  columns:
+  - name: style
+    description: The unique identifier for a product style.
+    tests:
+      - unique
+      - not_null
+  - name: refined_combined_canonical_category_id
+    description: A concatenated string of refined category identifiers for a style,
+      combining canonical and additional categories for comprehensive categorization.

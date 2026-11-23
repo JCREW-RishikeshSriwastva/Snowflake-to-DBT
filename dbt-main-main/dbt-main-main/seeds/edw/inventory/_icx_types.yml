@@ -1,0 +1,12 @@
+version: 2
+
+seeds:
+  - name: icx_types
+    description: "Contains a mapping of JCrew receiving / sending sites to Intra-Company Transfer (ICX) types."
+    columns:
+      - name: zwerks
+        description: "Receiving Site"
+      - name: zumwrk
+        description: "Sending Site"
+      - name: icx_type
+        description: "ICX type - a code that classifies types of Intra-Company Transfer. 'C' signifies that movement should be excluded from metrics."

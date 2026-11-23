@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_sap__t6wsp
+    description: >
+      Staging for SAP T6WSP season check table (SAP_ECC.PRD.T6WSP_V). Grain is client_id + season_code (MANDT + SAISO).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - season_code
+    columns:
+      - name: pk
+        description: Surrogate key from client_id and season_code.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: season_code
+        description: "{{ doc('sap_season_code') }}"
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_map__cmapsilhouette
+    description: "stg_map__cmapsilhouette"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for silhouette, a surrogate key based on departmentid,silhouetteid"
+        tests:
+          - unique
+
+      - name: department_id
+        data_type: varchar
+        description: "{{ doc('map_department_id') }}"        
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: silhouette_id
+        data_type: varchar
+        description: '{{doc("map_silhouette_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: silhouette_description
+        data_type: varchar
+        description: "Silhouette name/description from MAP system"

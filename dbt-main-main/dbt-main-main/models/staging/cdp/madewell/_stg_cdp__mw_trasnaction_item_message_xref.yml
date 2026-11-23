@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_cdp__mw_transaction_item_message_xref
+    description: "Stage model of Madewell transaction item message xref, developed according to https://docs.google.com/spreadsheets/d/1vkWmULYjlSID3wFoVbYCMCDRpD7oQtLS5KdCMFpYwFI/edit#gid=828512989"
+    columns:
+      - name: transaction_item_message_id
+        data_type: varchar
+        description: "Primary key of this model, combination of sourcemessagenumber & sourcetransactionitemnumber"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+          - unique:
+              config:
+                severity: error
+
+      - name: message_id
+        data_type: varchar
+        description: "Identifier of a message, originally SourceMessageNumber"
+
+      - name: transaction_item_id
+        data_type: varchar
+        description: "Transaction item identifier, originally SourceTransactionItemNumber"
+        tests:
+          - relationships:
+              to: ref('stg_cdp__mw_transaction_item')
+              field: transaction_item_id
+              config:
+                severity: warn
+
+      - name: transaction_item_message_type
+        data_type: varchar
+        description: "Static value PROMOTION, originally TYPE"
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: "Timetamp when a transaction item is lastly updated"

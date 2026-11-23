@@ -1,0 +1,203 @@
+version: 2
+
+models:
+  - name: int_map__attributes_jc_mw
+    description: >
+      This model joins various tables to create a comprehensive view for t_product.
+      Surrogate keys are generated in the staging layers for the tables related to t_product.
+    columns:
+      - name: department_name
+        data_type: varchar
+        description: "{{ doc('map_department_name') }}"
+      - name: department_code
+        data_type: varchar
+        description: "{{ doc('map_department_code') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 5
+      - name: class_name
+        data_type: varchar
+        description: "{{ doc('map_class_name') }}"
+      - name: class_code
+        data_type: varchar
+        description: "{{ doc('map_class_code') }}"
+      - name: subclass_name
+        data_type: varchar
+        description: "{{ doc('map_subclass_name') }}"
+      - name: subclass_code
+        data_type: varchar
+        description: "{{ doc('map_subclass_code') }}"
+      - name: plm_product_number
+        data_type: number
+        description: "{{ doc('map_plm_product_number') }}"
+      - name: plm_product_description
+        data_type: varchar
+        description: "{{ doc('map_plm_product_description') }}"
+      - name: style_key
+        data_type: varchar
+        description: "{{ doc('map_style_key') }}"
+      - name: style_description
+        data_type: varchar
+        description: "{{ doc('map_style_description') }}"
+      - name: plm_color_way_number
+        data_type: number
+        description: "{{ doc('map_plm_color_way_number') }}"
+      - name: plm_colorway_description
+        data_type: varchar
+        description: "{{ doc('map_plm_colorway_description') }}"
+      - name: color_key
+        data_type: varchar
+        description: "{{ doc('map_color_key') }}"
+      - name: color_name
+        data_type: varchar
+        description: "{{ doc('map_color_name') }}"
+      - name: color_family
+        data_type: varchar
+        description: "{{ doc('map_color_family') }}"
+      - name: color_hue
+        data_type: varchar
+        description: "{{ doc('map_color_hue') }}"
+      - name: channel
+        data_type: varchar
+        description: "{{ doc('map_channel') }}"
+      - name: body_length
+        data_type: varchar
+        description: "{{ doc('map_body_length') }}"
+      - name: boy_girl
+        data_type: varchar
+        description: "{{ doc('map_boy_girl') }}"
+      - name: construction
+        data_type: varchar
+        description: "{{ doc('map_construction') }}"
+      - name: costing_channel
+        data_type: varchar
+        description: "{{ doc('map_costing_channel') }}"
+      - name: customer
+        data_type: varchar
+        description: "{{ doc('map_customer') }}"
+      - name: denim_wash_heel_mw_group
+        data_type: varchar
+        description: "{{ doc('map_denim_wash_heel_mw_group') }}"
+      - name: detail
+        data_type: varchar
+        description: "{{ doc('map_detail') }}"
+      - name: dignity
+        data_type: varchar
+        description: "{{ doc('map_dignity') }}"
+      - name: fabric_main
+        data_type: varchar
+        description: "{{ doc('map_fabric_main') }}"
+      - name: fabric_specific
+        data_type: varchar
+        description: "{{ doc('map_fabric_specific') }}"
+      - name: franchise
+        data_type: varchar
+        description: "{{ doc('map_franchise') }}"
+      - name: hem
+        data_type: varchar
+        description: "{{ doc('map_hem') }}"
+      - name: label
+        data_type: varchar
+        description: "{{ doc('map_label') }}"
+      - name: longevity
+        data_type: varchar
+        description: "{{ doc('map_longevity') }}"
+      - name: merchfit
+        data_type: varchar
+        description: "{{ doc('map_merchfit') }}"
+      - name: neck_line_rise
+        data_type: varchar
+        description: "{{ doc('map_neck_line_rise') }}"
+      - name: occasion
+        data_type: varchar
+        description: "{{ doc('map_occasion') }}"
+      - name: pattern
+        data_type: varchar
+        description: "{{ doc('map_pattern') }}"
+      - name: price_point
+        data_type: varchar
+        description: "{{ doc('map_price_point') }}"
+      - name: direct_rollout_code
+        data_type: varchar
+        description: "{{ doc('map_direct_rollout_code') }}"
+      - name: retail_rollout_code
+        data_type: varchar
+        description: "{{ doc('map_retail_rollout_code') }}"
+      - name: price_position
+        data_type: varchar
+        description: "{{ doc('map_price_position') }}"
+      - name: silhouette_description
+        data_type: varchar
+        description: "{{ doc('map_silhouette_description') }}"
+      - name: sleeve_fit_box
+        data_type: varchar
+        description: "{{ doc('map_sleeve_fit_box') }}"
+      - name: stretch
+        data_type: varchar
+        description: "{{ doc('map_stretch') }}"
+      - name: sustainability
+        data_type: varchar
+        description: "{{ doc('map_sustainability') }}"
+      - name: waist
+        data_type: varchar
+        description: "{{ doc('map_waist') }}"
+      - name: store_directive
+        data_type: varchar
+        description: "{{ doc('map_store_directive') }}"
+      - name: big_idea
+        data_type: varchar
+        description: "{{ doc('map_big_idea') }}"
+      - name: custom_attribute1
+        data_type: varchar
+        description: custom_attribute1
+      - name: custom_attribute2
+        data_type: varchar
+        description: custom_attribute2
+      - name: custom_attribute3
+        data_type: varchar
+        description: custom_attribute3
+      - name: custom_attribute4
+        data_type: varchar
+        description: custom_attribute4
+      - name: base_style_desc
+        data_type: varchar
+        description: "{{ doc('map_base_style_desc') }}"
+      - name: base_style
+        data_type: varchar
+        description: "{{ doc('map_base_style') }}"
+      - name: charitable
+        data_type: varchar
+        description: "{{ doc('map_charitable') }}"
+      - name: extended_size_type
+        data_type: varchar
+        description: "{{ doc('map_extended_size_type') }}"
+      - name: gift_box_option_code
+        data_type: varchar
+        description: "Gift box option code for product packaging"
+      - name: hem_option_code
+        data_type: varchar
+        description: "Hem option code for garment hemming"
+      - name: knit_woven_option_code
+        data_type: varchar
+        description: "Knit/woven option code indicating fabric construction type (K=Knit, W=Woven, etc.)"
+      - name: retail_ticket_type
+        data_type: varchar
+        description: "Retail ticket type for product labeling"
+      - name: factory_ticket_type
+        data_type: varchar
+        description: "Factory ticket type for manufacturing tracking"
+      - name: technical_desc_line_1
+        data_type: varchar
+        description: "Technical description line 1 for detailed product specifications"
+      - name: technical_desc_line_2
+        data_type: varchar
+        description: "Technical description line 2 for detailed product specifications"
+      - name: technical_desc_line_3
+        data_type: varchar
+        description: "Technical description line 3 for detailed product specifications"
+      - name: technical_desc_line_4
+        data_type: varchar
+        description: "Technical description line 4 for detailed product specifications"
+      - name: technical_desc_line_5
+        data_type: varchar
+        description: "Technical description line 5 for detailed product specifications"

@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: ecom_traffic
+    description: >
+      This mart provides an overview of online traffic from JCG websites and APPs, seggregated by brand and day. 
+      The mart is intended as a replacement for ecomm traffic portion of legacy t_traffic. 
+      It fetches the latest ecomm traffic information from Google's GA4 tables for data since FY2024 onwards.
+      It fetches FY2023 ecomm traffic from Google's Universal Analytics (UA) tables.
+      Then it gets historical data from legacy t_traffic and combines it with GA data.
+      To be noted that the historical data was originally fetched from Adobe 
+      but since we do not have access to that source anymore, we are sourcing it from legacy t_traffic.
+    columns:
+      - name: brand
+        data_type: varchar
+        description: '{{doc("ga360_brand")}}'
+
+      - name: traffic_date
+        data_type: date
+        description: '{{doc("ga360_traffic_date")}}'
+
+      - name: traffic_platform
+        data_type: varchar
+        description: '{{doc("ga360_traffic_platform")}}. Legacy ecom traffic only has Web since there was no app earlier.'
+
+      - name: traffic_count
+        data_type: integer
+        description: '{{doc("ga360_traffic_count")}}'
+        tests:
+          - dbt_expectations.expect_column_values_to_be_within_n_moving_stdevs:
+              date_column_name: traffic_date # date column used for lookback
+              period: day # unit of measurement for periods
+              lookback_periods: 30 # we want to look back 30 days worth of data to calculate moving average and deviation
+              test_periods: 2 # we want to test last 2 days worth of data
+              sigma_threshold: 3 # defines the sesitivity level(1-5):
+                                 # how far is traffic_count from the mean in terms of standard deviation,before it’s considered outlier.
+              take_diffs: true # We want to detect unusual changes rather than unusual values
+              severity: warn
+              #config:
+               # vars:
+                # dbt_date:time_zone: 'America/New_York'
+
+      - name: traffic_source
+        data_type: varchar
+        description: >
+         Field to distinguish if the data is from Google Analytics (GA) or 
+         the legacy t_traffic which itself fetched it from Adobe before 2022/01/29
+      - name: traffic_pk
+        data_type: varchar
+        description: '{{doc("ga360_traffic_pk")}}'
+        data_tests:
+          - unique
+
+      - name: updated_at
+        data_type: timestamp_ntz
+        description: '{{doc("ga360_updated_at")}} The source system could be either - Google Analytics or legacy t_traffic'

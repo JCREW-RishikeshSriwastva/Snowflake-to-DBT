@@ -1,0 +1,88 @@
+{% snapshot snapshot_sharepoint__store_attribute_list %}
+    {{
+        config(
+            unique_key='store_number',
+            strategy='check',
+            check_cols = [  'exp_fw_bags',
+                            'womens_suiting',
+                            'es_curbside_pick_up_open_date',
+                            'temp_closure_date',
+                            'store_kids_level',
+                            'womens_outerwear',
+                            'womens_swim',
+                            'store_concept',
+                            'w_cash_top',
+                            'md_transfer_store',
+                            'mw_luxe',
+                            'store_mall_type',
+                            'w_sf',
+                            'men_s_specialty',
+                            'shorts_group',
+                            'mens_suiting',
+                            'mall_rank',
+                            'promo_holdout_group',
+                            'covid_re_open_date',
+                            'm_sf',
+                            'm_cash_top',
+                            'cc_uniform',
+                            'w_denim_level',
+                            'covid_close_date',
+                            'total_level',
+                            'store_lattitude',
+                            'store_longitude',
+                            'test_group',
+                            'men_s_level_balance_of_depts',
+                            'resort',
+                            'store',
+                            'store_m_level',
+                            'store_number',
+                            'temp_re_open_date',
+                            'collab_stores',
+                            'store_w_level',
+                            'monogram',
+                            'dress_group',
+                            'segment_traffic',
+                            'cc_sf',
+                            'comp_noncomp',
+                            'men_s_level_fw',
+                            'segment_fashion',
+                            'men_s_level_denim',
+                            'assortment_change',
+                            'fty_sister_store',
+                            'jcrew_sister_store',
+                            'market',
+                            'mw_sister_store',
+                            'mw_sneaker_shop ',
+                            'plus',
+                            'climate_q_1',
+                            'climate_q_2',
+                            'climate_q_3',
+                            'climate_q_4',
+                            'total_selling_sf'
+                    ]
+                    
+        )
+    }}
+
+    select * 
+    --excluding the not needed columns
+    exclude 
+    (_file,
+    _line,
+    _sheet_name,
+    _modified,
+    _fivetran_synced,
+    company_code,
+    store_open_date,
+    brand,
+    region,
+    store_close_date,
+    store_postal_code,
+    district,
+    store_city,
+    store_state,
+    store_street_name,
+    total_store_sf)
+
+     from {{ source('src_sharepoint_mpa', 'store_attribute_list') }}
+ {% endsnapshot %}

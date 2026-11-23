@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: data_science
+    database: ds
+    schema: public
+    description: "Data from Data Science team workflows"
+    tables:
+      - name: persona_jc_mcid
+        description: "Placeholder"
+      - name: persona_jc_mcid_all
+        description: "Placeholder"
+
+    

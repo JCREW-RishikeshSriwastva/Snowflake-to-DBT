@@ -1,0 +1,19 @@
+version: 2
+
+macros:
+  - name: get_brand
+    description: >
+      Normalises any brand representation to a requested output format.
+      Accepts short codes (J, M, F), two-character codes (JC, MW, FA) and
+      full names (JCREW, MADEWELL, FACTORY) as input, case-insensitive.
+      Can be chained with get_distribution_channel_brand() for distribution
+      channel to brand name conversion.
+    arguments:
+      - name: input_col
+        description: Column or expression containing any supported brand representation.
+      - name: output_format
+        description: >
+          Output format. One of:
+            'brand'            (default) - returns JCREW, MADEWELL, FACTORY
+            'brand_code'                 - returns JC, MW, FA
+            'brand_code_short'           - returns J, M, F

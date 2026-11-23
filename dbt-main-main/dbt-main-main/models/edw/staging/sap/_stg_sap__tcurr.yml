@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_sap__tcurr
+    description: "This model extracts and stages SAP Exchange Rates"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: '{{doc("sap_exchange_rate_pk")}}'
+        tests:
+          - unique
+      - name: exchange_rate_type
+        data_type: varchar
+        description: '{{doc("sap_exchange_rate_type")}}'
+      - name: exchange_rate_date
+        data_type: date
+        description: "Exchange Rate Date. SAP stores this date in Number format i.e. 99999999-gdatu field gives you a date in YYYYMMDD format"
+      - name: source_currency
+        data_type: varchar
+        description: "Source Currency"
+      - name: target_currency
+        data_type: varchar
+        description: "Target Currency"
+      - name: exchange_rate
+        data_type: number
+        description: "Exchange Rate"
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: '{{doc("sap_last_synced_at")}}'

@@ -1,0 +1,27 @@
+version: 2
+
+macros:
+  - name: is_deleted_flag
+    description: "Transformation for all instances of gldelflag. Turns this column into a boolean value where 'D' = True."
+
+  - name: general_indicator_flag
+    description: >
+      General transformation for all instances of an indicator column.
+      Turns any input column into a boolean value where the specified flag value = True.
+      Default flag value is 'X', but can be overridden (e.g., use 'L' for EKKO/EKPO LOEKZ deletion indicators).
+
+      Note to Dev: 
+      Please alias the column name in your code when using this macro.
+      When called as general_indicator_flag('column_name') it compiles to:
+      COALESCE(column_name = 'X', false). Only X makes it true. Any other flag value makes it false including null, blnk or L
+      When called with custom flag in argument like general_indicator_flag('loekz', 'L')
+      it compiles to COALESCE(loekz = 'L', false). Only L makes it true. Any other flag value makes it false including null, blank or X
+
+
+    arguments:
+      - name: column_name
+        description: Column name of an indicator column
+      - name: flag
+        description: > 
+         The flag value to check for (default 'X'). Use 'L' or other flag value as second arguement 
+         for other use cases example 'L' for purchase order deletion indicators.

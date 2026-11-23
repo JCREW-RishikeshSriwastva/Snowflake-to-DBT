@@ -1,0 +1,34 @@
+version: 2
+
+macros:
+
+  - name: create_xtd_agg_load_join
+    description: |
+      This macro creates a select statement to create XTD Load Join records.  These records are used to join to a given fact
+      to load an XTD based aggregate table.  The aggregate approach is accordian, meaning multiple dates are summed and stored
+      in a given date field.  The aggregation process uses the least amount of stored dates to support all the XTDs loaded into 
+      the XTD aggregate table.  With all the various XTDs and shifted calendars etc, many variations of this SQL statement is 
+      needed, hence the many arguments.
+    arguments:
+      - name: year_mode
+        description: "the name of the cte where the macro will query dates related data"
+      - name: to_xtd_name_date
+        description: "the name of the XTD that will be created"
+      - name: xtd_date_key
+        description: "the sort given to the XTD that will be created"
+      - name: date_key
+        description: "indicates if the XTD is a weekly tpye of XTD, and if so, an extra filter is added to the SQL generated"
+      - name: cte_name
+        description: "the name of the cte where the macro will query dates related data"
+      - name: xtd_name
+        description: "the name of the XTD that will be created"
+      - name: other_xtd_name
+        description: "the sort given to the XTD that will be created"
+      - name: date_compare_field
+        description: "indicates if the XTD is a weekly tpye of XTD, and if so, an extra filter is added to the SQL generated"
+      - name: is_not_null
+        description: "the name of the XTD that will be created"
+      - name: skip_53
+        description: "the sort given to the XTD that will be created"
+      - name: eow
+        description: "indicates if the XTD is a weekly tpye of XTD, and if so, an extra filter is added to the SQL generated"

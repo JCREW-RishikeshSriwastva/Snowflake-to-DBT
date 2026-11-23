@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: jcrew_cdp_master_customer
+    description: >
+      This model provides the one-to-many mapping between customer ID and master_customer ID.
+      A customer can register via different channels: Online, POS etc
+      with slightly varying addresses and contact information.
+      This can generate different customer IDs for the same customer.
+      IRE is a business logic which creates a unified view with single master customer ID 
+      having all the relevant customer details against one ID considered as master customer ID (MCID)
+      Currently TransUnion helps us with Individual IRE. 
+      We send  data to Transunion through views built on top of raw tables and 
+      get 'IRE resolved' data back in another view.
+      We store this "IRE Resolved" data in one of our tables 
+      and access the same as the source for this model.
+          # to add custom test to check one-to-many relationship between MCID vs CID
+          #select customer_id, count(distinct master_customer_id) c from dbt_dev.dbt_9atripat.jcrew_cdp_master_customer 
+          #group by all
+          #having c >1
+          #order by c desc;
+    data_tests: #to be added back once TU responds on our concern for one to many CID to MCID
+       - dbt_expectations.expect_compound_columns_to_be_unique:
+          column_list: ["customer_id", "master_customer_id"]
+          severity: warn
+          #description: > commented out test description as this is causing pre-commit check failure
+           #This test ensures that the combo of customer_id and master_customer_id 
+           #identifies each row uniquely.
+
+    columns:
+      - name: customer_id
+        data_type: varchar
+        description: '{{doc("cdp_customer_id")}}'
+
+      - name: master_customer_id
+        data_type: varchar
+        description: '{{doc("cdp_master_customer_id")}}'
+
+      - name: updated_at
+        data_type: timestamp_ltz
+        description: >
+         Based on current_timestamp,
+         it indicates the date-time when the record was last updated in dbt.

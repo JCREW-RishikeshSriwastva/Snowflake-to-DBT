@@ -1,0 +1,142 @@
+models:
+- name: mkt_jc_product_upcoming_base_en_alldesc
+  description: This model provides a comprehensive view of upcoming J.Crew products,
+    integrating data from various sources to offer detailed product information, pricing,
+    availability, and promotional status. It is designed to support marketing and
+    sales strategies by offering insights into product readiness and market positioning.
+  columns:
+  - name: sku
+    description: The stock keeping unit, a unique identifier for each product variant.
+    tests:
+      - not_null
+      - unique
+  - name: title
+    description: The short description or name of the product.
+  - name: desc
+    description: The base description of the product.
+  - name: google_product_category
+    description: The category of the product as defined by Google for product listing
+      ads.
+  - name: product_type
+    description: The type of product, often used for categorization in marketing.
+  - name: link
+    description: The URL link to the product page on the US site.
+  - name: ca_link
+    description: The URL link to the product page on the Canadian site.
+  - name: image_link
+    description: The URL link to the product's image.
+  - name: condition
+    description: The condition of the product, typically 'New'.
+  - name: price
+    description: The list price of the product in the US market.
+  - name: sale
+    description: The sale price of the product in the US market.
+  - name: ca_price
+    description: The list price of the product in the Canadian market.
+  - name: ca_sale
+    description: The sale price of the product in the Canadian market.
+  - name: brand
+    description: The brand of the product, typically 'J.Crew'.
+  - name: mpn
+    description: The manufacturer's part number, often the same as the SKU.
+  - name: item_group_id
+    description: The identifier for the group of items that are variations of the
+      same product.
+  - name: gender
+    description: The intended gender for the product.
+  - name: age_group
+    description: The intended age group for the product.
+  - name: color
+    description: The color of the product.
+  - name: size
+    description: The size of the product.
+  - name: availability
+    description: The availability status of the product in the US market.
+  - name: ca_availability
+    description: The availability status of the product in the Canadian market.
+  - name: cog
+    description: Cost of goods, typically left blank.
+  - name: adwords_redirect
+    description: The URL for AdWords redirect, typically left blank.
+  - name: image_link_ext
+    description: The extension of the image link.
+  - name: size_type
+    description: The type of size, such as regular, petite, or plus.
+  - name: availability_date
+    description: The date when the product becomes available.
+  - name: variant
+    description: The variant of the product, such as color or size variation.
+  - name: custom_label
+    description: A custom label for the product, often used for internal categorization.
+  - name: release_date
+    description: The release date of the product.
+  - name: is_promo
+    description: Indicates if the product is on promotion in the US market.
+  - name: is_markdown
+    description: Indicates if the product is marked down in the US market.
+  - name: ca_is_promo
+    description: Indicates if the product is on promotion in the Canadian market.
+  - name: ca_is_markdown
+    description: Indicates if the product is marked down in the Canadian market.
+  - name: merchattrchoices_brand
+    description: The brand attribute choices for merchandising.
+  - name: base_style
+    description: The base style identifier for the product.
+  - name: long_description
+    description: The detailed description of the product.
+  - name: long_description_tech
+    description: The technical description of the product.
+  - name: long_description_fit
+    description: The fit description of the product.
+  - name: color_family_desc
+    description: The description of the color family.
+  - name: oh
+    description: The on-hand inventory count.
+  - name: color_cd
+    description: The color code of the product.
+  - name: is_backordered
+    description: Indicates if the product is backordered.
+  - name: gender2
+    description: An additional gender field for the product.
+  - name: cost
+    description: The cost of the product.
+  - name: is_fairtrade
+    description: Indicates if the product is fair trade certified.
+  - name: is_sustainable
+    description: Indicates if the product is sustainable.
+  - name: is_organic
+    description: Indicates if the product is organic.
+  - name: is_recycled
+    description: Indicates if the product is made from recycled materials.
+  - name: is_final_sale
+    description: Indicates if the product is a final sale item.
+  - name: exclude_promo
+    description: Indicates if the product is excluded from promotions.
+  - name: styled_with_base
+    description: The base style with which the product is styled.
+  - name: styled_with
+    description: Other products with which this product is styled.
+  - name: inventory_debut_date
+    description: The date when the product inventory debuted.
+  - name: oo
+    description: The on-order inventory count.
+  - name: product_gender
+    description: The gender classification of the product.
+  - name: ship_method_excl
+    description: Shipping methods excluded for this product.
+  - name: styled_with_skus
+    description: SKUs of products styled with this product.
+  - name: ship_restricted
+    description: Indicates if the product has shipping restrictions.
+  - name: label
+    description: The raw label of the product.
+  - name: sku_sale
+    description: Indicates if the SKU is on sale.
+  - name: style_occasion
+    description: The occasion for which the style is suitable.
+  - name: style_occasion_2
+    description: An additional occasion for which the style is suitable.
+  - name: oh_intl
+    description: The international on-hand inventory count.
+  - name: br_flag
+    description: A flag for business rules or branding.

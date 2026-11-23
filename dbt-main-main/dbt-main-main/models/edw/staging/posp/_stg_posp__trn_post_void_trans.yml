@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_posp__trn_post_void_trans
+    description: "This model contains information about voided transactions by organization/store/register"
+    columns:
+      - name: Voided_Transaction_ID
+        description: '{{ doc("POSP_Transaction_ID") }}'
+        tests:
+          - unique:
+              config:
+                where: "voided_transaction_sequence IS NOT NULL"
+                severity: warn
+      - name: Transaction_Sequence
+        description: '{{ doc("POSP_Transaction_Sequence")}}. This refers specifically to the transaction of voiding items within the source system.'
+        tests:
+          - not_null
+      - name: Voided_Organization_ID
+        description: "The ID of the voided organization."
+        tests:
+          - accepted_values:
+              values: [1,2]
+      - name: Voided_Store_Number
+        description: "The ID of the voided retail store."
+      - name: Voided_Business_Date
+        description: "The business date of the voided transaction."
+      - name: Voided_Workstation_ID
+        description: "The ID of the workstation where the transaction was voided."
+      - name: Voided_Transaction_Sequence
+        description: "The ID of the voided transaction. If the transaction sequence here is NULL then all the rest of the voided fields will also be NULL"

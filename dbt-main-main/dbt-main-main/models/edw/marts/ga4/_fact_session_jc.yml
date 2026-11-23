@@ -1,0 +1,152 @@
+version: 2
+
+models:
+  - name: fact_session_jc
+    description: >
+      ## Overview
+
+      This mart-level fact table provides comprehensive session-level analytics by aggregating GA4 events and enriching them with transaction data. The model serves as the primary fact table for session-based analysis, offering detailed engagement metrics, behavioral counts, and financial performance at the session level.
+
+      Key transformations include:
+        - **Session-level aggregation**: Consolidates all events within a session to create comprehensive session metrics
+        - **Behavioral event counting**: Tracks specific user actions (page views, cart actions, purchases) per session
+        - **Temporal calculations**: Computes session duration and identifies long-running sessions (>24 hours)
+        - **Transaction enrichment**: Joins with transaction data to add financial metrics (revenue, quantity, cost)
+        - **Data quality flags**: Creates a long running session flag for sessions that last more than a day and a flag when a session contains more than 5 distinct user_ids
+
+      **Joins to other GA4 models:**
+        - Joins to `fact_item_transaction_jc` for session-level transaction metrics
+        - Can be joined to `dim_session_jc` on session_key for additional session attributes
+
+      ## Granularity
+
+      The table is at **session-level granularity**, with each row representing a unique user session. The unique key is `session_key`, which groups all events and transactions within a single user session.
+
+      
+    columns:
+      - name: session_key
+        description: '{{ doc("stg_ga4_session_key") }}'
+        data_type: varchar
+        data_tests:
+          - unique
+          - not_null
+          
+      - name: user_id
+        description: '{{ doc("stg_ga4_user_id") }}'
+        data_type: varchar
+        
+      - name: user_pseudo_id
+        description: '{{ doc("stg_ga4_user_pseudo_id") }}'
+        data_type: varchar
+          
+      - name: sfcc_id
+        description: 'Salesforce Commerce Cloud user identifier'
+        data_type: varchar
+        
+      - name: session_date
+        description: 'Date when the session started (derived from session_start event)'
+        data_type: date
+        data_tests:
+          - not_null
+          
+      - name: is_session_engaged
+        description: '{{ doc("stg_ga4_is_engaged_session") }}'
+        data_type: boolean
+        
+      - name: session_start
+        description: 'Timestamp when the session started (first event in session)'
+        data_type: timestamp
+          
+      - name: session_end
+        description: 'Timestamp when the session ended (last event in session)'
+        data_type: timestamp
+          
+      - name: session_duration_in_seconds
+        description: 'Total session duration calculated as difference between session_start and session_end'
+        data_type: integer
+
+      - name: is_long_running_session
+        description: 'Sessions with duration more than 24 hours'
+        data_type: boolean
+                
+      - name: count_events_in_session
+        description: 'Total number of events recorded during the session'
+        data_type: integer
+              
+      - name: total_page_views
+        description: 'Number of page_view events in the session'
+        data_type: integer
+              
+      - name: login
+        description: 'Number of login events in the session'
+        data_type: integer
+        
+      - name: welcome
+        description: 'Number of welcome events in the session'
+        data_type: integer
+        
+      - name: pdp_views
+        description: 'Number of product detail page views in the session. {{ doc("pdp_view_definition") }}'
+        data_type: integer
+              
+      - name: search_results_views
+        description: 'Number of search results page views in the session'
+        data_type: integer
+        
+      - name: view_item
+        description: 'Number of view_item events in the session'
+        data_type: integer
+        
+      - name: select_item
+        description: 'Number of select_item events in the session'
+        data_type: integer
+        
+      # E-commerce activity metrics
+      - name: add_to_cart
+        description: 'Number of add_to_cart events in the session'
+        data_type: integer
+              
+      - name: remove_from_cart
+        description: 'Number of remove_from_cart events in the session'
+        data_type: integer
+        
+      - name: view_cart
+        description: 'Number of view_cart events in the session'
+        data_type: integer
+        
+      - name: add_to_favorite
+        description: 'Number of add_to_favorite events in the session'
+        data_type: integer
+        
+      - name: remove_from_favorite
+        description: 'Number of remove_from_favorite events in the session'
+        data_type: integer
+        
+      - name: number_of_transactions
+        description: 'Count of distinct transaction IDs associated with the session'
+        data_type: integer
+
+      - name: distinct_user_id_in_session
+        description: 'Count of distinct user_ids in a session (>1 indicates login/logout, >5 could be bot activity)'
+        data_type: integer
+        
+      - name: is_likely_bot_session
+        description: 'Flag indicating sessions with >5 distinct user_ids (likely manual or automated testing)'
+        data_type: boolean
+                    
+      # Transaction financial metrics
+      - name: units_sold
+        description: 'Total quantity of items sold in the session (from transaction data)'
+        data_type: integer
+              
+      - name: revenue
+        description: 'Total revenue generated from the session (from transaction data)'
+        data_type: number(38,2)
+                
+      - name: unit_cost
+        description: 'Total unit cost for items sold in the session (from transaction data)'
+        data_type: number(38,2)
+
+      - name: updated_at
+        description: 'Latest timestamp of row update/create'
+        data_type: timestamp

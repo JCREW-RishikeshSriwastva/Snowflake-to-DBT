@@ -1,0 +1,1371 @@
+# SAP staging column glossary (canonical names, source fields, aliases).
+# Maintained manually. CI: validate_sap_glossary_yaml.py; column naming: check_sap_column_naming.py.
+# See README.md in this folder.
+schema_version: 2
+columns:
+  season_description:
+    source_field: VTEXT
+    flexible: false
+    # probably an error
+  consecutive_counter:
+    source_field: CNT02
+    flexible: false
+  stock_type_goods_movement_complementary:
+    source_field: KBBSA
+    flexible: false
+  stock_type_goods_movement_primary:
+    source_field: LBBSA
+    flexible: false
+  is_reversal_movement_type:
+    source_field: XSTBW
+    flexible: false
+  article_provided_to_vendor_in_quality_inspection:
+    source_field: XMSQBO
+    flexible: false
+  article_provided_to_vendor_restricted_use_stock:
+    source_field: XMSEBO
+    flexible: false
+  blocked_consignment_stock:
+    source_field: XKSPEM
+    flexible: false
+  blocked_sales_order_stock:
+    source_field: XMEIKS
+    flexible: false
+  blocked_stock:
+    source_field: XSPEME
+    flexible: false
+  blocked_stock_returns:
+    source_field: XRETME
+    flexible: false
+  consignment_at_customer_in_quality_inspection:
+    source_field: XMKQKK
+    flexible: false
+  consignment_at_customer_restricted_use_stock:
+    source_field: XMKEKK
+    flexible: false
+  consignment_restricted_use_stock:
+    source_field: XKEINM
+    flexible: false
+  customer_consignment:
+    source_field: XMKLKK
+    flexible: false
+  customer_consignment_stock_in_transfer:
+    source_field: XMKUKK
+    flexible: false
+  customer_returnable_packaging_in_quality_inspection:
+    source_field: XMKQKL
+    flexible: false
+  project_stock_blocked:
+    source_field: XMSPRS
+    flexible: false
+  project_stock_in_quality_inspection:
+    source_field: XMSPRQ
+    flexible: false
+  project_stock_restricted_use:
+    source_field: XMSPRE
+    flexible: false
+  project_stock_unrestricted_use:
+    source_field: XMSPRL
+    flexible: false
+  quality_inspection_stock_consignment:
+    source_field: XKINSM
+    flexible: false
+  restricted_use_stock:
+    source_field: XEINME
+    flexible: false
+  returnable_packaging_at_customer_restricted_use_stock:
+    source_field: XMKEKL
+    flexible: false
+  returnable_packaging_with_customer:
+    source_field: XMKLKL
+    flexible: false
+  returnable_transport_packaging_blocked_stock:
+    source_field: XMTVSP
+    flexible: false
+  returnable_transport_packaging_in_qi:
+    source_field: XMTVQU
+    flexible: false
+  returnable_transport_packaging_restricted_use_stock:
+    source_field: XMTVEI
+    flexible: false
+  returnable_transport_packaging_unrestricted_use_stock:
+    source_field: XMTVLA
+    flexible: false
+  sales_order_restricted_use_stock:
+    source_field: XMEIKE
+    flexible: false
+  sales_order_stock:
+    source_field: XMEIKL
+    flexible: false
+  sales_order_stock_in_quality_inspection:
+    source_field: XMEIKQ
+    flexible: false
+  stock_in_quality_inspection:
+    source_field: XINSME
+    flexible: false
+  stock_in_transfer_at_site_level:
+    source_field: XUMLMC
+    flexible: false
+  stock_in_transfer_at_storage_location_level:
+    source_field: XUMLME
+    flexible: false
+  stock_in_transit_1:
+    source_field: XTRAME
+    flexible: false
+  stock_in_transit_2:
+    source_field: XSATRA
+    flexible: false
+  stock_in_transit_3:
+    source_field: XSQTRA
+    flexible: false
+  stock_of_article_provided_by_customer:
+    source_field: XMKUBL
+    flexible: false
+  stock_of_article_provided_to_vendor:
+    source_field: XMSLBO
+    flexible: false
+  subcontractor_stock_in_transfer:
+    source_field: XMSLBU
+    flexible: false
+  tied_empties_stock:
+    source_field: XGLGMG
+    flexible: false
+  unrestricted_use_consignment_stock:
+    source_field: XKLABS
+    flexible: false
+  unrestricted_use_stock:
+    source_field: XLABST
+    flexible: false
+  valuated_goods_receipt_blocked_stock:
+    source_field: XBWESB
+    flexible: false
+  valuated_goods_receipt_blocked_stock_batch:
+    source_field: XCWESB
+    flexible: false
+  valuated_goods_receipt_blocked_stock_project:
+    source_field: XSQBWE
+    flexible: false
+  valuated_goods_receipt_blocked_stock_project_batch:
+    source_field: XQWESB
+    flexible: false
+  valuated_goods_receipt_blocked_stock_sales_order:
+    source_field: XSABWE
+    flexible: false
+  valuated_goods_received_blocked_stock_sd_batch:
+    source_field: XEWESB
+    flexible: false
+  material_type_description:
+    source_field: MTBEZ
+    flexible: false
+  material_group_description:
+    source_field: WGBEZ
+    flexible: false
+  delivery_costs_in_local_currency:
+    source_field: BNBTR
+    flexible: false
+  value_at_sales_prices_excluding_vat:
+    source_field: VKWRA
+    flexible: false
+  value_at_sales_prices_including_vat:
+    source_field: VKWRT
+    flexible: false
+  stock_type_modification:
+    source_fields: 
+    - ZUSTD_T156M
+    - ZUSTD
+    flexible: false
+  component_material_id:
+    source_field: IDNRK
+    flexible: false
+  bill_of_material_line_item_id:
+    source_field: STPOZ
+    flexible: false
+  bill_of_material_item_node_number:
+    source_field: STLKN
+    flexible: false
+  chart_of_accounts:
+    source_field: KTOPL
+    flexible: false
+  company_code_description:
+    source_field: BUTXT
+    flexible: false
+  store_language:
+    source_field: LANGU
+    flexible: false
+  fax_number:
+    source_field: FAX_NUMBER
+    flexible: false
+  domain_name:
+    source_field: DOMNAME
+    flexible: false
+  domain_value_key:
+    source_field: VALPOS
+    flexible: false
+  entry_version:
+    source_field: AS4VERS
+    flexible: false
+  language_specific_value:
+    source_field: DOMVALUE_L
+    flexible: false
+  value_description:
+    source_field: DDTEXT
+    flexible: false
+  price_unit:
+    source_field: PEINH
+    flexible: false
+  price_uom:
+    source_field: BPRME
+    flexible: false
+  estimated_goods_receipt_date:
+    source_field: EST_EINDT
+    flexible: false
+  pk:
+    source_field: null
+    flexible: false
+    description: Surrogate primary key derived from natural key fields
+  country_code:
+    source_field: COUNTRY
+    flexible: false
+  vendor_name:
+    source_field: NAME1
+    flexible: true
+    aliases:
+      - store_name
+  vendor_type_code:
+    source_field: KTOKK
+    flexible: false
+  hierarchy_node:
+    source_field: NODE
+    flexible: false
+  hierarchy_id:
+    source_field: HIER_ID
+    flexible: false
+  is_stock_transfer:
+    source_field: UMLKZ
+    flexible: false
+  is_return:
+    source_field: RETKZ
+    flexible: false
+  is_physical_inventory:
+    source_field: INVKZ
+    flexible: false
+  is_inventory_correction:
+    source_field: KORR
+    flexible: false
+  target_currency:
+    source_field: TCURR
+    flexible: false
+  source_currency:
+    source_field: FCURR
+    flexible: false
+  exchange_rate:
+    source_field: UKURS
+    flexible: false
+  exchange_rate_date:
+    source_field: GDATU
+    flexible: false
+  exchange_rate_type:
+    source_field: KURST
+    flexible: false
+  account_assignment_category:
+    source_fields:
+    - KNTTP
+    flexible: false
+    description: Account Assignment Category
+  accounting_document_id:
+    source_fields:
+    - BELNR
+    flexible: false
+    description: Number of Article Document; Accounting Document Number
+  accounting_group:
+    source_fields:
+    - KTGRM
+    flexible: false
+    description: Account assignment group for this article
+  address_number:
+    source_fields:
+    - ADDRNUMBER
+    - ADRNR
+    flexible: false
+    description: Manual address number in purchasing document item; Address; Address number | Address number
+  alternative_bill_of_material:
+    source_fields:
+    - STLAL
+    flexible: false
+    description: Alternative BOM
+  amount:
+    source_fields:
+    - DMBTR
+    flexible: true
+    description: Amount in Local Currency
+    aliases:
+    - amount_in_local_currency
+    - amount_local_currency
+  application_id:
+    source_fields:
+    - KAPPL
+    flexible: false
+    description: Application
+  asn_number:
+    source_fields:
+    - ZASN_NUMBER
+    flexible: false
+    description: PO ASN (Allocatiion purpose)
+  base_uom:
+    source_fields:
+    - MEINS
+    flexible: false
+    description: Purchase Order Unit of Measure; Base Unit of Measure; Component unit of measure
+  batch_number:
+    source_fields:
+    - CHARG
+    flexible: false
+    description: Batch Number
+  bill_of_material_category:
+    source_fields:
+    - STLTY
+    flexible: false
+    description: BOM category
+  bill_of_material_id:
+    source_fields:
+    - STLNR
+    flexible: false
+    description: Bill of material
+  bill_of_material_usage:
+    source_fields:
+    - STLAN
+    flexible: false
+    description: BOM Usage
+  billing_date:
+    source_fields:
+    - FKDAT
+    flexible: false
+    description: Billing date for billing index and printout
+  billing_division:
+    source_fields:
+    - SPART
+    flexible: true
+    description: Division for intercompany billing; Division
+    aliases:
+    - product_division
+  billing_type_code:
+    source_fields:
+    - FKART
+    flexible: false
+    description: Billing Type
+  book_quantity:
+    source_fields:
+    - BUCHM
+    flexible: false
+    description: Book quantity immediately prior to count (ISEG)
+  book_value_at_cost:
+    source_fields:
+    - WRTBM
+    flexible: false
+    description: Value of book quantity (ISEG)
+  book_value_at_retail:
+    source_fields:
+    - BUCHW
+    flexible: false
+    description: Book value based on sales prices at time of count (ISEG)
+  business_area:
+    source_fields:
+    - GSBER
+    flexible: false
+    description: Business Area
+  city:
+    source_fields:
+    - CITY1
+    flexible: false
+    description: City
+  city2:
+    source_fields:
+    - CITY2
+    flexible: false
+    description: District
+  class_id:
+    source_fields:
+    - CLASS
+    flexible: false
+    description: Class number
+  class_type:
+    source_fields:
+    - KLART
+    flexible: false
+    description: Class Type
+  client_id:
+    source_fields:
+    - MANDT
+    flexible: false
+    description: Client
+  color_code:
+    source_fields:
+    - COLOR
+    flexible: true
+    description: Characteristic Value for Colors of Variants
+    aliases:
+    - color_id
+  commodity_code:
+    source_fields:
+    - STAWN
+    flexible: false
+    description: Commodity Code/Import Code Number for Foreign Trade
+  company_code:
+    source_fields:
+    - BUKRS
+    - BUKRS_VF
+    flexible: false
+    description: Company Code | Company code to be billed
+  condition_item_number:
+    source_fields:
+    - KPOSN
+    flexible: false
+    description: Condition item number
+  condition_number:
+    source_fields:
+    - KNUMH
+    flexible: false
+    description: Number of condition record from batch determination; Condition record number
+  condition_type:
+    source_fields:
+    - KSCHL
+    flexible: true
+    description: Condition type, sales; Condition type; Keywords
+    aliases:
+    - characteristic_name
+  controlling_area:
+    source_fields:
+    - KOKRS
+    flexible: false
+    description: Controlling Area
+  conversion_denominator:
+    source_fields:
+    - BPUMN
+    flexible: false
+    description: Denominator for Conv. of Order Price Unit into Order Unit
+  cost_center:
+    source_fields:
+    - KOSTL
+    flexible: false
+    description: Cost Center
+  cost_object:
+    source_fields:
+    - KSTRG
+    flexible: false
+    description: Cost Object
+  count_date:
+    source_fields:
+    - ZLDAT
+    flexible: false
+    description: Date of last count (ISEG)
+  count_value_at_cost:
+    source_fields:
+    - WRTZL
+    flexible: false
+    description: Value of physical inventory count (ISEG)
+  counted_quantity:
+    source_fields:
+    - ERFMG
+    flexible: false
+    description: Quantity in unit of entry (physical inventory) (ISEG)
+  country:
+    source_fields:
+    - LAND1
+    flexible: false
+    description: Country of Destination; Country Key
+  created_at:
+    source_fields:
+    - CPUTM_MKPF
+    - ERDAT
+    - ERSDA
+    flexible: true
+    description: Date on Which Record Was Created; Date on which the Record Was Created; Creation Date of Confirmation | Created On | Time of Entry
+    aliases:
+    - created_at_date
+  created_by:
+    source_fields:
+    - ERNAM
+    flexible: false
+    description: Name of Person who Created the Object
+  cross_channel_indicator:
+    source_fields:
+    - MVGR5
+    flexible: false
+    description: Merchandise category 5
+  currency:
+    source_fields:
+    - WAERS
+    flexible: false
+    description: Currency Key
+  customer_id:
+    source_fields:
+    - KUNNR
+    - LOCNR
+    flexible: false
+    description: Customer; Customer number; Competitor; Customer number (rebate recipient); Ship-to party; Sold-to party; Customer Number; Customer number of site; Account Number of Customer | Customer Number
+  debit_credit_indicator:
+    source_fields:
+    - SHKZG
+    flexible: false
+    description: Returns Item; Debit/Credit Indicator; Returns item
+  deletion_indicator:
+    source_fields:
+    - LOEKZ
+    flexible: false
+    description: 'Deletion Indicator in Purchasing Document; Vendor confirmation deletion indicator; Purch. info: Purch. organization data flagged for deletion; Deletion flag for BOMs; Purchasing info: General data flagged for deletion'
+  delivery_indicator:
+    source_fields:
+    - ELIKZ
+    flexible: false
+    description: '"Delivery Completed" Indicator'
+  delivery_schedule:
+    source_fields:
+    - KDEIN
+    flexible: false
+    description: Delivery Schedule for Sales Order
+  distribution_channel:
+    source_fields:
+    - VTWEG
+    - VTWEG_AUFT
+    flexible: false
+    description: Distribution channel for intercompany billing; Distribution Channel | Distribution channel of sales order
+  distribution_channel_sold_from:
+    source_fields:
+    - VDVZL
+    flexible: false
+    description: Date from which sold in the distribution center
+  distribution_channel_sold_until:
+    source_fields:
+    - VDBZL
+    flexible: false
+    description: Date to which sold in the distribution center
+  division:
+    source_fields:
+    - SPAIV
+    - SPARA
+    flexible: false
+    description: Division for intercompany billing | Division for order header
+  doc_updated_at:
+    source_fields:
+    - AEDAT
+    flexible: false
+    description: Changed On; Date on Which Record Was Created; Purchasing Document Item Change Date
+  document_condition_number:
+    source_fields:
+    - KNUMV
+    flexible: false
+    description: Number of the document condition
+  document_currency:
+    source_fields:
+    - WAERK
+    flexible: false
+    description: SD Document Currency
+  document_date:
+    source_fields:
+    - BEDAT
+    flexible: false
+    description: Order date of schedule line; Purchasing Document Date
+  document_posting_date:
+    source_fields:
+    - BUDAT
+    - BUDAT_MKPF
+    flexible: false
+    description: Posting Date in the Document
+  document_status:
+    source_fields:
+    - STATU
+    flexible: true
+    description: Status of Purchasing Document; RFQ status
+    aliases:
+    - class_status
+    - document_line_status
+  document_type:
+    source_fields:
+    - BSART
+    flexible: false
+    description: Purchasing Document Type
+  eanupc:
+    source_fields:
+    - EAN11
+    flexible: true
+    description: Global Trade Item Number (GTIN)
+    aliases:
+    - trade_item_id
+  eanupc_type:
+    source_fields:
+    - EANTP
+    flexible: false
+    description: Category of International Article Number (EAN)
+  effective_value:
+    source_fields:
+    - EFFWR
+    flexible: false
+    description: Effective value of item
+  email_address:
+    source_fields:
+    - SMTP_ADDR
+    flexible: false
+    description: E-Mail Address
+  expected_delivery_date:
+    source_fields:
+    - EINDT
+    flexible: false
+    description: Item Delivery Date; Delivery Date of Vendor Confirmation
+  fabric:
+    source_fields:
+    - FABRIC
+    flexible: false
+    description: Fabric Type (used for reporting in BW)
+  factcal_id:
+    source_fields:
+    - NSNID
+    flexible: false
+    description: NATO Stock Number
+  final_invoice_indicator:
+    source_fields:
+    - EREKZ
+    flexible: false
+    description: Final Invoice Indicator
+  fiscal_period:
+    source_fields:
+    - LFMON
+    flexible: false
+    description: Current period (posting period)
+  fiscal_year:
+    source_fields:
+    - LFGJA
+    flexible: false
+    description: Fiscal Year of a Reference Document; Fiscal Year of Current Period
+  foreign_trade_item_number:
+    source_fields:
+    - EXPOS
+    flexible: false
+    description: Internal item number for foreign trade data in MM and SD
+  foreign_trade_number:
+    source_fields:
+    - EXNUM
+    flexible: false
+    description: Number of foreign trade data in MM and SD documents
+  gl_account_id:
+    source_fields:
+    - SAKTO
+    flexible: false
+    description: Cost element; G/L Account Number
+  goods_receipt_indicator:
+    source_fields:
+    - WEPOS
+    flexible: false
+    description: Goods Receipt Indicator
+  gross_weight:
+    source_fields:
+    - BRGEW
+    flexible: false
+    description: Gross weight; Gross Weight of the Item; Gross Weight
+  home_city:
+    source_fields:
+    - HOME_CITY
+    flexible: false
+    description: City (different from postal city)
+  house_num1:
+    source_fields:
+    - HOUSE_NUM1
+    flexible: false
+    description: House Number
+  house_number_street:
+    source_fields:
+    - STRAS
+    flexible: false
+    description: House number and street
+  in_store_date:
+    source_fields:
+    - IHRAN
+    flexible: false
+    description: In Store Date
+  incoterms:
+    source_fields:
+    - INCO1
+    flexible: false
+    description: Incoterms (Part 1)
+  industry_sector:
+    source_fields:
+    - MBRSH
+    flexible: false
+    description: Industry sector
+  internal_class_id:
+    source_fields:
+    - CLINT
+    flexible: false
+    description: Internal Class Number
+  invoice_receipt_indicator:
+    source_fields:
+    - REPOS
+    flexible: false
+    description: Invoice Receipt Indicator
+  invoice_verified_indicator:
+    source_fields:
+    - WEBRE
+    flexible: false
+    description: 'Indicator: GR-Based Invoice Verification'
+  is_automatically_created:
+    source_fields:
+    - XAUTO
+    flexible: true
+    description: 'Item automatically created; Indicator: Line Item Automatically Created'
+    aliases:
+    - item_automatically_created
+  is_deleted:
+    source_fields:
+    - GLDELFLAG
+    flexible: false
+    description: Deletion flag
+  issuing_material_id:
+    source_fields:
+    - UMMAT
+    flexible: false
+    description: Receiving/Issuing Article
+  issuing_store_number:
+    source_fields:
+    - UMWRK
+    flexible: false
+    description: Receiving/Issuing Site
+  item_number:
+    source_fields:
+    - POSNR
+    flexible: true
+    description: BOM Item Number; Delivery Item; Sales Document Item; Billing item; Item number of the SD document
+    aliases:
+    - billing_item_number
+    - sales_line_item_number
+  item_shipping_method:
+    source_fields:
+    - EXPVZ
+    flexible: false
+    description: Mode of Transport for Foreign Trade
+  language_key:
+    source_fields:
+    - SPRAS
+    flexible: false
+    description: Language Key
+  last_change_timestamp:
+    source_fields:
+    - TIMESTAMP
+    flexible: false
+    description: Timestamp of the last change to the record
+  last_interest_calc_date:
+    source_fields:
+    - ZINDT
+    flexible: false
+    description: Key date of the last interest calculation
+  last_synced_at:
+    source_fields:
+    - GLCHANGETIME
+    flexible: false
+    description: Glue change time
+  layout:
+    source_fields:
+    - LAYVR
+    flexible: false
+    description: Layout
+  local_currency:
+    source_fields:
+    - HWAER
+    flexible: false
+    description: Local Currency
+  location:
+    source_fields:
+    - LOCATION
+    flexible: false
+    description: Street 5
+  markdown_status:
+    source_fields:
+    - VMSTA
+    flexible: false
+    description: Distribution-chain-specific article status
+  material_category:
+    source_fields:
+    - ATTYP
+    flexible: false
+    description: Article Category
+  material_description:
+    source_fields:
+    - SGTXT
+    flexible: false
+    description: Item Text
+  material_document_id:
+    source_fields:
+    - MBLNR
+    flexible: false
+    description: Number of Article Document
+  material_document_year:
+    source_fields:
+    - MJAHR
+    flexible: false
+    description: Article Document Year
+  material_group:
+    source_fields:
+    - MATKL
+    flexible: true
+    description: Merchandise Category
+    aliases:
+    - material_group_code
+  material_id:
+    source_fields:
+    - MATNR
+    flexible: false
+    description: Article Number
+  material_line_item_id:
+    source_fields:
+    - ZEILE
+    flexible: false
+    description: Item in Article Document
+  material_origin_country:
+    source_fields:
+    - HERKL
+    flexible: false
+    description: Country of origin of the article
+  material_type:
+    source_fields:
+    - MTART
+    flexible: false
+    description: Article Type
+  meinh:
+    source_fields:
+    - MEINH
+    flexible: false
+    description: Alternative Unit of Measure for Stockkeeping Unit
+  movement_indicator:
+    source_fields:
+    - KZBEW
+    flexible: false
+    description: Movement Indicator
+  movement_reason:
+    source_fields:
+    - GRUND
+    flexible: false
+    description: Reason for Movement; Reason for goods movment
+  movement_type:
+    source_fields:
+    - BWART
+    flexible: false
+    description: Movement Type (Inventory Management)
+  net_price:
+    source_fields:
+    - NETPR
+    flexible: false
+    description: Net Price in Purchasing Document (in Document Currency); Net Price in Purchasing Info Record; Net price
+  net_value:
+    source_fields:
+    - NETWR
+    - WAVWR
+    flexible: true
+    description: Net value of the order item in document currency; Net Order Value in PO Currency; Net Value in Document Currency; Net Value of the Sales Order in Document Currency; Net value of the billing item in document currency | Cost in document currency
+    aliases:
+    - line_item_net_value
+  order_date:
+    source_fields:
+    - BSTDK
+    flexible: false
+    description: Customer purchase order date
+  order_id:
+    source_fields:
+    - AUFNR
+    flexible: false
+    description: Order Number
+  order_quantity:
+    source_fields:
+    - KWMENG
+    flexible: false
+    description: Cumulative Order Quantity in Sales Units
+  original_ship_date:
+    source_fields:
+    - SHPDT
+    flexible: false
+    description: Ship Date
+  partner_function:
+    source_fields:
+    - PARVW
+    flexible: false
+    description: Partner Function
+  partner_line_number:
+    source_fields:
+    - PARZA
+    flexible: false
+    description: Partner counter
+  payment_terms_id:
+    source_fields:
+    - ZTERM
+    flexible: false
+    description: Terms of Payment Key
+  physical_inventory_document_id:
+    source_fields:
+    - IBLNR
+    flexible: false
+    description: Physical inventory document number
+  physical_inventory_document_year:
+    source_fields:
+    - GJAHR
+    flexible: false
+    description: Fiscal year of the physical inventory document (ISEG)
+  physical_inventory_line_item_id:
+    source_fields:
+    - ZEILI
+    flexible: false
+    description: Line/item number within the physical inventory document (ISEG)
+  postal_code:
+    source_fields:
+    - PSTLZ
+    flexible: false
+    description: Postal Code
+  posting_string_for_quantities:
+    source_fields:
+    - BUSTM
+    flexible: false
+    description: Posting string for quantities
+  prepack_generic_material_id:
+    source_fields:
+    - GENNR
+    flexible: false
+    description: Article Number of the Generic Article in Prepack Articles
+  pricing_method_code:
+    source_fields:
+    - KALSM
+    flexible: false
+    description: 'Sales and Distribution: Pricing Procedure in Pricing; Procedure (Pricing, Output Control, Acct. Det., Costing,...)'
+  pricing_reference_material_id:
+    source_fields:
+    - PMATA
+    - PMATN
+    flexible: false
+    description: Pricing Reference Article
+  procurement_rule:
+    source_fields:
+    - BWVOR
+    flexible: false
+    description: Procurement rule
+  procurement_type:
+    source_fields:
+    - ANGNR
+    flexible: false
+    description: Initial/Reorder
+  product_development_id:
+    source_fields:
+    - PROD_DEVLOP_NUM
+    flexible: false
+    description: Product Development Number
+  profit_center:
+    source_fields:
+    - PRCTR
+    flexible: false
+    description: Profit Center
+  promised_date:
+    source_fields:
+    - VDATU
+    flexible: false
+    description: Requested delivery date
+  promotion:
+    source_fields:
+    - AKTNR
+    flexible: false
+    description: Promotion
+  purchase_document_id:
+    source_fields:
+    - EBELN
+    flexible: false
+    description: Purchasing Document Number; Purchase Order Number
+  purchasing_document_category:
+    source_fields:
+    - BSTYP
+    flexible: false
+    description: Purchasing Document Category
+  purchase_line_item_id:
+    source_fields:
+    - EBELP
+    flexible: false
+    description: Item Number of Purchasing Document
+  purchasing_category:
+    source_fields:
+    - ESOKZ
+    flexible: false
+    description: Purchasing info record category
+  purchasing_group:
+    source_fields:
+    - EKGRP
+    flexible: false
+    description: Purchasing Group
+  purchasing_number:
+    source_fields:
+    - INFNR
+    flexible: false
+    description: Number of Purchasing Info Record
+  purchasing_org:
+    source_fields:
+    - EKORG
+    flexible: false
+    description: Purchasing Organization
+  quantity:
+    source_fields:
+    - MENGE
+    flexible: false
+    description: Quantity with +/- sign in base unit of measure; Scheduled Quantity; Quantity; Component quantity; Quantity as Per Vendor Confirmation; Purchase Order Quantity
+  quantity_issued:
+    source_fields:
+    - WAMNG
+    flexible: false
+    description: Issued Quantity
+  quantity_received:
+    source_fields:
+    - WEMNG
+    flexible: false
+    description: Quantity of Goods Received
+  rate:
+    source_fields:
+    - KBETR
+    flexible: false
+    description: Rate (condition amount or percentage); Rate (condition amount or percentage) where no scale exists
+  rate_unit:
+    source_fields:
+    - KONWA
+    flexible: false
+    description: Rate unit (currency or percentage)
+  reference_document_number:
+    source_fields:
+    - XBLNR
+    flexible: false
+    description: Reference Document Number (for Dependencies see Long Text); Reference Document Number
+  region_group:
+    source_fields:
+    - REGIOGROUP
+    flexible: false
+    description: Regional structure grouping
+  release_indicator:
+    source_fields:
+    - FRGKE
+    flexible: false
+    description: 'Release Indicator: Purchasing Document'
+  revised_ship_date:
+    source_fields:
+    - SHPD2
+    flexible: false
+    description: Revised Ship Date
+  route_number:
+    source_fields:
+    - AUFPL
+    flexible: false
+    description: Routing number of operations in the order; Task List Number for Operations in Order
+  sales_document_id:
+    source_fields:
+    - AUBEL
+    - VBELN
+    flexible: true
+    description: Billing Document; Delivery; Sales Document; Sales and Distribution Document Number | Sales Document
+    aliases:
+    - billing_document_id
+    - delivery_document_id
+  sales_document_item_number:
+    source_fields:
+    - AUPOS
+    flexible: false
+    description: Sales Document Item
+  sales_document_type:
+    source_fields:
+    - AUART
+    flexible: false
+    description: Sales Document Type
+  sales_line_item_id:
+    source_fields:
+    - KDPOS
+    flexible: false
+    description: Item Number in Sales Order
+  sales_order_id:
+    source_fields:
+    - KDAUF
+    flexible: false
+    description: Sales Order Number
+  sales_organization:
+    source_fields:
+    - VKORG
+    flexible: true
+    description: Sales Organization; Sales organization for intercompany billing
+    aliases:
+    - sales_org
+  sales_uom:
+    source_fields:
+    - VRKME
+    flexible: false
+    description: Sales unit of measure
+  schedule_line_number:
+    source_fields:
+    - ETENR
+    flexible: false
+    description: Delivery Schedule Line Counter
+  season_code:
+    source_fields:
+    - SAISO
+    flexible: false
+    description: Season Category
+  season_year:
+    source_fields:
+    - SAISJ
+    flexible: false
+    description: Season Year
+  secondary_vendor_id:
+    source_fields:
+    - LIFN2
+    flexible: false
+    description: Reference to other vendor
+  sequence_number:
+    source_fields:
+    - KOPOS
+    flexible: false
+    description: Sequential number of the condition
+  ship_to_order_number:
+    source_fields:
+    - BSTKD_E
+    flexible: false
+    description: Ship-to Party's Purchase Order Number
+  shipping_instructions:
+    source_fields:
+    - EVERS
+    flexible: false
+    description: Shipping Instructions
+  sold_to_order_number:
+    source_fields:
+    - BSTKD
+    flexible: false
+    description: Customer purchase order number
+  special_stock_indicator:
+    source_fields:
+    - SOBKZ
+    flexible: false
+    description: Special Stock Indicator
+  state:
+    source_fields:
+    - REGION
+    flexible: false
+    description: Region (State, Province, County)
+  stock_indicator:
+    source_fields:
+    - KZBWS
+    flexible: false
+    description: Valuation of Special Stock
+  storage_bin:
+    source_fields:
+    - LGPLA
+    flexible: false
+    description: Storage Bin
+  storage_location:
+    source_fields:
+    - LGORT
+    flexible: false
+    description: Storage Location; Issue location for production order
+  storage_location_description:
+    source_fields:
+    - LGOBE
+    flexible: false
+    description: Description of Storage Location
+  storage_type:
+    source_fields:
+    - LGTYP
+    flexible: false
+    description: Storage Type
+  store_category:
+    source_fields:
+    - VLFKZ
+    flexible: false
+    description: Site category
+  store_closed_date:
+    source_fields:
+    - SCHLD
+    flexible: false
+    description: Closing date
+  store_currency:
+    source_fields:
+    - POSWS
+    flexible: false
+    description: Currency of POS systems
+  store_number:
+    source_fields:
+    - WERKS
+    flexible: false
+    description: Site (Own or External); Receiving site for deliveries; Site
+  store_opened_date:
+    source_fields:
+    - EROED
+    flexible: false
+    description: Opening date
+  store_total_size:
+    source_fields:
+    - VERFL
+    flexible: false
+    description: Sales area (floor space)
+  street:
+    source_fields:
+    - STREET
+    flexible: true
+    description: Street
+    aliases:
+    - store_street_name
+  style_material_id:
+    source_fields:
+    - SATNR
+    flexible: false
+    description: Cross-Site Configurable Article
+  subtotal_discount_price_1:
+    source_fields:
+    - KZWI3
+    flexible: false
+    description: Subtotal 3 from pricing procedure for condition
+  subtotal_discount_price_2:
+    source_fields:
+    - KZWI4
+    flexible: false
+    description: Subtotal 4 from pricing procedure for condition
+  subtotal_original_price:
+    source_fields:
+    - KZWI1
+    flexible: false
+    description: Subtotal 1 from pricing procedure for condition
+  subtotal_retail_price:
+    source_fields:
+    - KZWI2
+    flexible: false
+    description: Subtotal 2 from pricing procedure for condition
+  supplying_vendor:
+    source_fields:
+    - LLIEF
+    flexible: true
+    description: Supplying Vendor
+    aliases:
+    - supplying_vendor_id
+  time_zone:
+    source_fields:
+    - TIME_ZONE
+    flexible: false
+    description: Address time zone
+  tracking_number:
+    source_fields:
+    - BEDNR
+    flexible: false
+    description: Requirement Tracking Number
+  unit_cost:
+    source_fields:
+    - VERPR
+    flexible: false
+    description: Moving Average Price/Periodic Unit Price
+  valid_from:
+    source_fields:
+    - DATAB
+    flexible: false
+    description: Valid-From Date; Validity start date of the condition record
+  valid_to:
+    source_fields:
+    - DATBI
+    flexible: false
+    description: Validity end date of the condition record
+  valuation_deletion_indicator:
+    source_fields:
+    - LVORM
+    flexible: false
+    description: Deletion flag for material valuation data
+  valuation_type:
+    source_fields:
+    - BWTAR
+    flexible: false
+    description: Valuation Type
+  vendor_id:
+    source_fields:
+    - LIFNR
+    flexible: false
+    description: Account Number of Vendor or Creditor; Vendor number of site; Vendor Account Number
+  warehouse_number:
+    source_fields:
+    - LGNUM
+    flexible: false
+    description: Warehouse Number / Warehouse Complex
+  wbs_element_id:
+    source_fields:
+    - PS_PSP_PNR
+    flexible: false
+    description: Work Breakdown Structure Element (WBS Element)
+  purchase_event_type:
+    source_field: VGBAE
+    flexible: false
+  document_revision:
+    source_fields:
+    - COUNTER
+    flexible: false
+    description: Paxar send/revision counter for a purchase document (/JCREW/PAXAR_LOG)
+  glue_request:
+    source_fields:
+    - GLREQUEST
+    flexible: false
+    description: Glue replication request identifier
+  generic_id:
+    source_fields:
+    - STYLE
+    flexible: false
+    description: Generic/style article identifier on a Paxar price ticket push
+  push_price:
+    source_fields:
+    - COMP_PRICE
+    flexible: false
+    description: Comparison/original retail price pushed to Paxar
+  sell_price:
+    source_fields:
+    - SALES_PRICE
+    flexible: false
+    description: Sales/virtual retail price pushed to Paxar
+  push_timestamp:
+    source_fields:
+    - SEND_DATE_TIME
+    flexible: false
+    description: Timestamp a price ticket was sent to Paxar (VARCHAR YYYYMMDDHH24MISS)
+  changed_by:
+    source_fields:
+    - CHANGED_BY
+    flexible: false
+    description: SAP user who last changed the record
+  retail_price_ticket_code:
+    source_fields:
+    - PRICE_RETAIL
+    flexible: false
+    description: Retail price ticket indicator on a Paxar price ticket push
+  merged_at:
+    source_fields:
+    - MERGE_TIMESTAMP
+    flexible: false
+    description: Replication merge timestamp
+  document_type_desc:
+    source_fields:
+    - BATXT
+    flexible: false
+    description: Language-dependent purchasing document type description
+    # doesn't follow the _name/_description suffix convention; consider renaming to document_type_description
+  country_description:
+    source_fields:
+    - LANDX
+    flexible: false
+    description: SAP country name (T005T.LANDX, 15-character country text)
+  release_indicator_description:
+    source_fields:
+    - FRGET
+    flexible: false
+    description: Language-dependent description of the purchasing document release indicator (T16FE)
+  purchasing_group_description:
+    source_fields:
+    - EKNAM
+    flexible: false
+    description: Purchasing group description from T024
+  shipping_instruction_description:
+    source_fields:
+    - EVTXT
+    flexible: false
+    description: Language-dependent shipping instructions text (T027B)
+  bezei_text:
+    source_fields:
+    - BEZEI
+    flexible: true
+    description: SAP short description (BEZEI) on language-dependent code lists
+    aliases:
+    - incoterm_description
+    - mode_of_transport_description

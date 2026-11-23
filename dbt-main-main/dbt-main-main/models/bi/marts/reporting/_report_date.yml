@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: report_date
+    description: PBI view that indicates the current date and hour of the Intraday report
+    columns: 
+      - name: Date Name
+        data_type: varchar
+        description: special name for the given date (e.g. Today)
+        quote: true
+        tests:
+          - not_null
+    
+      - name: Report Date
+        data_type: date
+        description: date for the report in date format
+        quote: true
+        tests:
+          - not_null
+    
+      - name: Report Hour
+        data_type: varchar
+        description: hour for the report in H AMPM format
+        quote: true
+        
+      - name: Date Key
+        data_type: number
+        description: '{{ doc("datetime_date_key")}}'
+        quote: true

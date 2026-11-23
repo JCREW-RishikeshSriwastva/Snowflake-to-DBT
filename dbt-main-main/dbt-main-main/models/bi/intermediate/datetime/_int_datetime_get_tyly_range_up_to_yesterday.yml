@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: int_datetime_get_tyly_range_up_to_yesterday
+    description: gets a range of dates for LY up through yesterday
+    columns: 
+      - name: calendar_date
+        data_type: date
+        description: calendar date in date format
+        tests:
+          - not_null
+    
+      - name: date_text
+        data_type: varchar
+        description: calendar date in YYYYMMDD format cast as text
+        tests:
+          - not_null

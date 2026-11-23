@@ -1,0 +1,21 @@
+version: 2
+
+macros:
+
+  - name: get_markdown_status
+    description: |
+      This macro constructs the SQL clause that determines the markdown status by using 3 inputs:
+        - the markdown status column name from the source table
+        - the markdown status column name from the store-level pricing table
+        - the markdown status column name from the channel-level pricing table
+      The markdown status from the store-level pricing table has first priority,
+      followed by the channel-level pricing table, and if neither is found then
+      the markdown status from the source table is returned.
+
+    arguments:
+      - name: markdown_status_source_col
+        description: "The markdown status column name from the source table"
+      - name: markdown_status_store_col
+        description: "The markdown status column name from the store-level pricing table"
+      - name: markdown_status_channel_col
+        description: "The markdown status column name from the channel-level pricing table"

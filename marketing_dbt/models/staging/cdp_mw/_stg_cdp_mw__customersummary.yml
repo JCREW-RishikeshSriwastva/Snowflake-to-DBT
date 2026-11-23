@@ -1,0 +1,189 @@
+version: 2
+
+models:
+  - name: stg_cdp_mw__customersummary
+    description: "One row per master customer with lifetime, loyalty, employee and data-science attributes. Staged from CDP.PUBLIC.CUSTOMERSUMMARY; columns limited to those used by the marketing stored procedures."
+    config:
+      meta:
+        contains_pii: true
+    columns:
+      - name: mastercustomerid
+        data_type: varchar
+        description: "Source column MASTERCUSTOMERID."
+        data_tests:
+          - not_null
+          - unique
+      - name: firsttransactiondate
+        data_type: timestamp
+        description: "Source column FIRSTTRANSACTIONDATE."
+      - name: lasttransactiondate
+        data_type: timestamp
+        description: "Source column LASTTRANSACTIONDATE."
+      - name: primarybrand
+        data_type: varchar
+        description: "Source column PRIMARYBRAND."
+      - name: primaryorganization
+        data_type: varchar
+        description: "Source column PRIMARYORGANIZATION."
+      - name: country
+        data_type: varchar
+        description: "Source column COUNTRY."
+      - name: state
+        data_type: varchar
+        description: "Source column STATE."
+      - name: city
+        data_type: varchar
+        description: "Source column CITY."
+      - name: gender
+        data_type: varchar
+        description: "Source column GENDER."
+      - name: tenuredays
+        data_type: number
+        description: "Source column TENUREDAYS."
+      - name: age
+        data_type: number
+        description: "Source column AGE."
+      - name: closeststore
+        data_type: varchar
+        description: "Source column CLOSESTSTORE."
+      - name: closeststoredistancegroup
+        data_type: varchar
+        description: "Source column CLOSESTSTOREDISTANCEGROUP."
+      - name: firsttransactionorganization
+        data_type: varchar
+        description: "Source column FIRSTTRANSACTIONORGANIZATION."
+      - name: lasttransactionorganization
+        data_type: varchar
+        description: "Source column LASTTRANSACTIONORGANIZATION."
+      - name: primarystore
+        data_type: varchar
+        description: "Source column PRIMARYSTORE."
+      - name: email
+        data_type: varchar
+        description: "Source column EMAIL."
+      - name: buyeridentification
+        data_type: varchar
+        description: "Source column BUYERIDENTIFICATION."
+      - name: recencydays
+        data_type: number
+        description: "Source column RECENCYDAYS."
+      - name: emailstatus
+        data_type: varchar
+        description: "Source column EMAILSTATUS."
+      - name: donotemail
+        data_type: varchar
+        description: "Source column DONOTEMAIL."
+      - name: donotmail
+        data_type: varchar
+        description: "Source column DONOTMAIL."
+      - name: firsttransactiondatedigital
+        data_type: timestamp
+        description: "Source column FIRSTTRANSACTIONDATEDIGITAL."
+      - name: lasttransactiondatedigital
+        data_type: timestamp
+        description: "Source column LASTTRANSACTIONDATEDIGITAL."
+      - name: firsttransactiondatephysical
+        data_type: timestamp
+        description: "Source column FIRSTTRANSACTIONDATEPHYSICAL."
+      - name: lasttransactiondatephysical
+        data_type: timestamp
+        description: "Source column LASTTRANSACTIONDATEPHYSICAL."
+      - name: c_loyaltyid
+        data_type: varchar
+        description: "Source column C_LOYALTYID."
+      - name: c_loyaltyflag
+        data_type: varchar
+        description: "Source column C_LOYALTYFLAG."
+      - name: c_loyaltysignupdate
+        data_type: timestamp
+        description: "Source column C_LOYALTYSIGNUPDATE."
+      - name: c_loyaltytier
+        data_type: varchar
+        description: "Source column C_LOYALTYTIER."
+      - name: c_rewarddollarsavailable
+        data_type: number
+        description: "Source column C_REWARDDOLLARSAVAILABLE."
+      - name: c_loyaltynextpointexpirationdate
+        data_type: timestamp
+        description: "Source column C_LOYALTYNEXTPOINTEXPIRATIONDATE."
+      - name: c_loyaltysignupstore
+        data_type: varchar
+        description: "Source column C_LOYALTYSIGNUPSTORE."
+      - name: c_loyaltysignupchannel
+        data_type: varchar
+        description: "Source column C_LOYALTYSIGNUPCHANNEL."
+      - name: c_employeeflag
+        data_type: varchar
+        description: "Source column C_EMPLOYEEFLAG."
+      - name: c_loyaltypointsredeemed
+        data_type: number
+        description: "Source column C_LOYALTYPOINTSREDEEMED."
+      - name: c_loyaltypointsexpired
+        data_type: number
+        description: "Source column C_LOYALTYPOINTSEXPIRED."
+      - name: c_lastredemptiondate
+        data_type: timestamp
+        description: "Source column C_LASTREDEMPTIONDATE."
+      - name: c_suspectflag
+        data_type: varchar
+        description: "Source column C_SUSPECTFLAG."
+      - name: c_employeestartdate
+        data_type: timestamp
+        description: "Source column C_EMPLOYEESTARTDATE."
+      - name: c_employeeenddate
+        data_type: timestamp
+        description: "Source column C_EMPLOYEEENDDATE."
+      - name: c_mostcommonchannel
+        data_type: varchar
+        description: "Source column C_MOSTCOMMONCHANNEL."
+      - name: c_prioreoytier
+        data_type: varchar
+        description: "Source column C_PRIOREOYTIER."
+      - name: c_nextrewardexpirationdate
+        data_type: timestamp
+        description: "Source column C_NEXTREWARDEXPIRATIONDATE."
+      - name: c_rewardsexpired
+        data_type: number
+        description: "Source column C_REWARDSEXPIRED."
+      - name: c_dschurnsegment
+        data_type: varchar
+        description: "Source column C_DSCHURNSEGMENT."
+      - name: c_dsclvrevenue1year
+        data_type: float
+        description: "Source column C_DSCLVREVENUE1YEAR."
+      - name: c_dsclvprofit1year
+        data_type: float
+        description: "Source column C_DSCLVPROFIT1YEAR."
+      - name: c_dsdiscountsensitivitysegment
+        data_type: varchar
+        description: "Source column C_DSDISCOUNTSENSITIVITYSEGMENT."
+      - name: c_dsdepartmentaffinity1
+        data_type: varchar
+        description: "Source column C_DSDEPARTMENTAFFINITY1."
+      - name: c_dsdepartmentaffinity2
+        data_type: varchar
+        description: "Source column C_DSDEPARTMENTAFFINITY2."
+      - name: c_dsdepartmentaffinity3
+        data_type: varchar
+        description: "Source column C_DSDEPARTMENTAFFINITY3."
+      - name: c_dsclassaffinity1
+        data_type: varchar
+        description: "Source column C_DSCLASSAFFINITY1."
+      - name: c_dsclassaffinity2
+        data_type: varchar
+        description: "Source column C_DSCLASSAFFINITY2."
+      - name: c_dsclassaffinity3
+        data_type: varchar
+        description: "Source column C_DSCLASSAFFINITY3."
+      - name: c_dsflex2
+        data_type: varchar
+        description: "Source column C_DSFLEX2."
+      - name: c_dsflex3
+        data_type: varchar
+        description: "Source column C_DSFLEX3."
+      - name: c_dsflex4
+        data_type: varchar
+        description: "Source column C_DSFLEX4."
+      - name: c_dsflex5
+        data_type: varchar
+        description: "Source column C_DSFLEX5."

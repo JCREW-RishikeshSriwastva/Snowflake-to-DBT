@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: stg_sap__paxar_log
+    description: |
+      Staging for J.Crew Paxar price ticket log (/JCREW/PAXAR_LOG_V).
+      One row per purchase document revision, plant (store), and generic/style
+      pushed to Paxar for price ticket printing.
+
+      Source columns: MANDT, EBELN, COUNTER, GLREQUEST, BSART, LIFNR, STYLE, WERKS,
+      SALES_PRICE, COMP_PRICE, SEND_DATE_TIME, CHANGED_BY, PRICE_RETAIL,
+      GLCHANGETIME, MERGE_TIMESTAMP, GLDELFLAG.
+
+      Grain: client_id + purchase_document_id + document_revision + store_number + generic_id
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - purchase_document_id
+            - document_revision
+            - store_number
+            - generic_id
+          config:
+            severity: warn
+    columns:
+      - name: pk
+        description: Surrogate key from client_id, purchase_document_id, document_revision, store_number, and generic_id.
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+        data_tests:
+          - not_null
+      - name: purchase_document_id
+        description: "{{ doc('sap_purchase_document_id') }}. Source EBELN (PO number)."
+        data_tests:
+          - not_null
+      - name: document_revision
+        description: Paxar send/record counter for the purchase document (source COUNTER VARCHAR), cast to integer.
+        data_tests:
+          - not_null
+      - name: glue_request
+        description: Glue request id from replication (source GLREQUEST).
+      - name: document_type
+        description: Purchasing document type / order type (source BSART).
+      - name: vendor_id
+        description: "{{ doc('sap_vendor_id') }}. Source LIFNR."
+      - name: generic_id
+        description: Generic/style article sent on the price ticket (source STYLE).
+        data_tests:
+          - not_null
+      - name: store_number
+        description: "{{ doc('sap_store_number') }}. Plant/site on the Paxar push (source WERKS)."
+        data_tests:
+          - not_null
+      - name: push_price
+        description: Comparison/original retail price pushed to Paxar (source COMP_PRICE NUMBER(11,2)), rounded to 2 decimals. Called push_price in BI.
+      - name: sell_price
+        description: Sales price pushed to Paxar (source SALES_PRICE NUMBER(11,2)), rounded to 2 decimals. Called sell_price in BI.
+      - name: push_timestamp
+        description: Timestamp the price ticket was sent to Paxar (source SEND_DATE_TIME VARCHAR YYYYMMDDHH24MISS).
+      - name: changed_by
+        description: SAP user who changed the record (source CHANGED_BY). Parallel to glossary created_by (ERNAM).
+      - name: retail_price_ticket_code
+        description: Retail price ticket indicator (source PRICE_RETAIL).
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: merged_at
+        description: Replication merge timestamp (source MERGE_TIMESTAMP).
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

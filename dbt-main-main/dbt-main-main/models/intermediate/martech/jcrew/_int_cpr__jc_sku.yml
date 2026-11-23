@@ -1,0 +1,261 @@
+version: 2
+
+models:
+  - name: int_cpr__jc_sku
+    description: Intermediate table for consolidated SKU details.
+    columns:
+      - name: style
+        description: SKU style information.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: sku
+        description: Unique available skus and primary key for the table.
+        data_type: varchar
+        tests:
+          - unique
+          - not_null
+      
+      - name: variant
+        description: SKU Variant information.
+        data_type: varchar
+
+      - name: gtin
+        description: Global Trade Item Number from the CPR jc_sku feed.
+        data_type: varchar
+      
+      - name: web_active_flag
+        description: Style web active flag.
+        data_type: varchar
+      
+      - name: color_cd
+        description: SKU color code information.
+        data_type: varchar
+      
+      - name: color_abrev
+        description: SKU color code abbreviation.
+        data_type: varchar
+      
+      - name: color_number
+        description: SKU color number.
+        data_type: varchar
+      
+      - name: color_name
+        description: SKU color name.
+        data_type: varchar
+      
+      - name: color_family_desc
+        description: SKU color family description.
+        data_type: varchar
+      
+      - name: size_cd
+        description: SKU size code.
+        data_type: varchar
+      
+      - name: size_desc
+        description: SKU size description.
+        data_type: varchar
+      
+      - name: brand
+        description: SKU associated Brand.
+        data_type: varchar
+        tests:
+          - not_null:
+              config:
+                severity: warn
+          - accepted_values:
+              values:
+                - MW
+                - FA
+                - JC
+              config:
+                severity: warn
+      
+      - name: us_list_price
+        description: SKU list price in US.
+        data_type: varchar
+      
+      - name: us_sale_price
+        description: SKU sale price in US.
+        data_type: varchar
+      
+      - name: ca_list_price
+        description: SKU list price in Canada.
+        data_type: varchar
+      
+      - name: ca_sale_price
+        description: SKU sale price in Canada.
+        data_type: varchar
+      
+      - name: us_product_url
+        description: SKU product url for US.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: ca_product_url
+        description: SKU product url for Canada.
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: cost
+        description: SKU cost.
+        data_type: varchar
+
+      - name: base_style
+        description: SKU's base style.
+        data_type: varchar
+      
+      - name: style_inseam
+        data_type: varchar
+        description: "Style inseam information"
+
+      - name: size_type
+        data_type: varchar
+        description: "Style size type"
+
+      - name: label
+        data_type: varchar
+        description: "style label"
+
+      - name: gender
+        description: Column contains style gender information such as Male, Female & Unisex.
+        data_type: varchar
+
+      - name: age
+        description: Column contains style age information such as Kids, Infant & Adult.
+        data_type: varchar
+
+      - name: category
+        description: Column contains information about style category.
+        data_type: varchar
+
+      - name: description
+        description: Style's descripton.
+        data_type: varchar
+
+      - name: div_name
+        description: Style's division name.
+        data_type: varchar
+
+      - name: div_cd_m
+        description: Style's division code.
+        data_type: varchar
+      
+      - name: line_name
+        description: Style's line name.
+        data_type: varchar
+      
+      - name: line_cd_m
+        description: Style's line code.
+        data_type: varchar
+
+      - name: dept_name
+        description: Style's department name.
+        data_type: varchar
+
+      - name: dept_cd_m
+        description: Style's department code.
+        data_type: varchar
+
+      - name: class_name
+        description: Style's class name.
+        data_type: varchar
+
+      - name: class_cd_m
+        description: Style's class code.
+        data_type: varchar
+      
+      - name: cat_name
+        description: Style's category name.
+        data_type: varchar
+      
+      - name: cat_cd_m
+        description: Style's category code.
+        data_type: varchar
+
+      - name: short_description
+        data_type: varchar
+        description: "Style short description"
+
+      - name: long_description_base
+        data_type: varchar
+        description: "Style base long description"
+
+      - name: long_description
+        data_type: varchar
+        description: "Style long description"
+
+      - name: long_description_tech
+        data_type: varchar
+        description: "Style tech long description"
+
+      - name: long_description_fit
+        data_type: varchar
+        description: "Style fit long description"
+
+      - name: online_flag
+        data_type: varchar
+        description: "Style online flag"
+
+      - name: delete_flag
+        data_type: varchar
+        description: "Style delete flag"
+
+      - name: debut_date
+        data_type: timestamp_ntz
+        description: "Style debut date"
+
+      - name: ship_restricted
+        data_type: varchar
+        description: "Style ship restricted regions"
+
+      - name: extended_size
+        data_type: varchar
+        description: "Style extended size"
+
+      - name: parentproduct_extended_size
+        data_type: varchar
+        description: "Style parent style extended size"
+
+      - name: merchattrchoices_brand
+        data_type: varchar
+        description: "Style Merchant brand"
+
+      - name: oh
+        data_type: float
+        description: "SKU Sellable OH quantity."
+
+      - name: oo
+        data_type: number
+        description: "SKU Sellable OO quantity."
+
+      - name: us_availability
+        data_type: varchar
+        description: "SKU availability for US region."
+
+      - name: intl_availability
+        data_type: varchar
+        description: "SKU availability for region other than US"
+
+      - name: image_link
+        data_type: varchar
+        description: "SKU's image link"
+      
+      - name: image_ext
+        data_type: varchar
+        description: "SKU's additional image link."
+      
+      - name: style_occasion
+        data_type: varchar
+        description: Occasion attribute 1 of the style.
+
+      - name: style_occasion_2
+        data_type: varchar
+        description: Occasion attribute 2 of the style.
+
+      - name: oo_intl
+        data_type: number
+        description: "SKU Sellable international quantity."

@@ -1,0 +1,27 @@
+version: 2
+
+models:
+- name: int_cpr__fa_canonical_mixed_cat_bv
+  description: This model consolidates and filters style data from various sources
+    to provide a comprehensive view of styles associated with categories. It ensures
+    that styles are accurately represented by removing special characters from descriptions
+    and excluding styles already present in the canonical category list. This model
+    is useful for generating a clean and unified dataset of styles linked to categories,
+    which can be used for further analysis or reporting.
+  columns:
+  - name: style
+    description: A unique identifier for each style, used to link style data across
+      different datasets.
+    tests:
+      - not_null
+  - name: style_title
+    description: The title of the style, with special characters removed for consistency
+      and clarity.
+    tests:
+      - not_null
+  - name: long_description
+    description: A detailed description of the style, with special characters removed
+      to ensure uniformity.
+  - name: canonical_url
+    description: The URL associated with the style, indicating its canonical category
+      or feature.

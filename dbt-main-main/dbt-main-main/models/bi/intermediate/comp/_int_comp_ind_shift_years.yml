@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: int_comp_ind_shift_years
+    description: this model loads all the reference dates across comp years for a given date 
+    columns: 
+      - name: CALENDAR_DATE
+        data_type: date
+        description: '{{ doc("comp_calendar_date")}}'
+        tests:
+          - not_null
+
+      - name: DATE_NY
+        data_type: date
+        description: '{{ doc("comp_date_ny")}}'
+
+      - name: DATE_NNY
+        data_type: date
+        description: '{{ doc("comp_date_nny")}}'
+
+      - name: DATE_NNNY
+        data_type: date
+        description: '{{ doc("comp_date_nnny")}}'
+
+      - name: DATE_NNNNY
+        data_type: date
+        description: '{{ doc("comp_date_nnnny")}}'
+
+      - name: DATE_NY_S
+        data_type: date
+        description: '{{ doc("comp_date_ny_s")}}'
+
+      - name: DATE_NNY_S
+        data_type: date
+        description: '{{ doc("comp_date_nny_s")}}'
+
+      - name: DATE_KEY
+        data_type: number
+        description: '{{ doc("comp_date_key")}}'
+
+      - name: DATE_KEY_NY
+        data_type: number
+        description: '{{ doc("comp_date_key_ny")}}'
+
+      - name: DATE_KEY_NNY
+        data_type: number
+        description: '{{ doc("comp_date_key_nny")}}'
+
+      - name: DATE_KEY_NNNY
+        data_type: number
+        description: '{{ doc("comp_date_key_nnny")}}'
+
+      - name: DATE_KEY_NNNNY
+        data_type: number
+        description: '{{ doc("comp_date_key_nnnny")}}'
+
+      - name: DATE_KEY_NY_S
+        data_type: number
+        description: '{{ doc("comp_date_key_ny_s")}}'
+
+      - name: DATE_KEY_NNY_S
+        data_type: number
+        description: '{{ doc("comp_date_key_nny_s")}}'
+
+      - name: FISC_DAY_NUM
+        data_type: number
+        description: '{{ doc("comp_fisc_day_num")}}'
+        tests:
+          - not_null
+
+      - name: FISC_DAY_NUM_NY_S
+        data_type: number
+        description: '{{ doc("comp_fisc_day_num_ny_s")}}'
+
+      - name: NY_S
+        data_type: number
+        description: '{{ doc("comp_ny_s")}}'
+
+      - name: FISC_DAY_NUM_NNY_S
+        data_type: number
+        description: '{{ doc("comp_fisc_day_num_nny_s")}}'
+
+      - name: NNY_S
+        data_type: number
+        description: '{{ doc("comp_nny_s")}}'
+
+      - name: TY
+        data_type: number
+        description: '{{ doc("comp_ty")}}'
+
+      - name: NY
+        data_type: number
+        description: '{{ doc("comp_ny")}}'
+
+      - name: NNY
+        data_type: number
+        description: '{{ doc("comp_nny")}}'
+
+      - name: NNNY
+        data_type: number
+        description: '{{ doc("comp_nnny")}}'
+
+      - name: NNNNY
+        data_type: number
+        description: '{{ doc("comp_nnnny")}}'

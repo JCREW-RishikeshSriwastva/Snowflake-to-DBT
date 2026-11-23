@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_sap__t001
+    description: "This model extracts and stages SAP Company Code data."
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list:
+            [
+              "client_id",
+              "company_code",
+            ]
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for SAP T001, a surrogate key based on MANDT and BUKRS."
+        tests:
+          - unique
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id')}}"
+      - name: company_code
+        data_type: varchar
+        description: "{{ doc('sap_company_code') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 4
+      - name: company_code_description
+        data_type: varchar
+        description: "Description of Company Code"
+      - name: country
+        data_type: varchar
+        description: "{{ doc('sap_country') }}"
+      - name: currency
+        data_type: varchar
+        description: "{{ doc('sap_currency') }}"
+      - name: language_key
+        data_type: varchar
+        description: "{{ doc('sap_store_language') }}"
+      - name: chart_of_accounts
+        data_type: varchar
+        description: "{{ doc('sap_chart_of_accounts') }}"
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("sap_is_deleted") }}'

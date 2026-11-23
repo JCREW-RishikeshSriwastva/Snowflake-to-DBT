@@ -1,0 +1,159 @@
+version: 2
+
+models:
+  - name: product_summary__jc
+    description: "Staging model for product-level data with transactional and attribute details"
+    columns:
+      - name: product_id
+        description: "Unique identifier for the product in the source system"
+        data_type: text
+        data_tests:
+          - unique
+
+      - name: parent_product_id
+        description: "Identifier for the parent product"
+        data_type: text
+
+      - name: name
+        description: "Name of the product"
+        data_type: text
+
+      - name: description
+        description: "Description of the product"
+        data_type: text
+
+      # Prices
+      - name: list_price
+        description: "List price of the product"
+        data_type: numeric
+
+      - name: sale_price
+        description: "Sale price of the product"
+        data_type: numeric
+
+      # Transaction figures
+      - name: first_transaction_date
+        description: "Date of the first transaction"
+        data_type: date
+
+      - name: last_transaction_date
+        description: "Date of the most recent transaction"
+        data_type: date
+
+      - name: total_transaction_count
+        description: "Total number of transactions"
+        data_type: integer
+
+      - name: total_transaction_count_last_30_days
+        description: "Transaction count in the last 30 days"
+        data_type: integer
+
+      - name: total_transaction_count_last_12_months
+        description: "Transaction count in the last 12 months"
+        data_type: integer
+
+      - name: total_transaction_count_last_13_24_months
+        description: "Transaction count between months 13 and 24"
+        data_type: integer
+
+      # Sales figures
+      - name: total_revenue
+        description: "Total revenue generated"
+        data_type: numeric
+
+      - name: total_revenue_last_12_months
+        description: "Revenue generated in the last 12 months"
+        data_type: numeric
+
+      - name: total_revenue_13_24_months
+        description: "Revenue generated between months 13 and 24"
+        data_type: numeric
+
+      - name: total_revenue_decile_last_12_months
+        description: "Revenue decile ranking in the last 12 months"
+        data_type: integer
+
+      - name: total_revenue_decile_13_24_months
+        description: "Revenue decile ranking between months 13 and 24"
+        data_type: integer
+
+      - name: quantity_sold
+        description: "Total quantity of items sold"
+        data_type: integer
+
+      - name: quantity_sold_last_12_months
+        description: "Quantity sold in the last 12 months"
+        data_type: integer
+
+      - name: quantity_sold_13_24_months
+        description: "Quantity sold between months 13 and 24"
+        data_type: integer
+
+      # Other product attributes
+      - name: brand
+        description: "Brand name of the product"
+        data_type: text
+
+      - name: brand_id
+        description: "Brand ID of the product"
+        data_type: text
+
+      - name: size
+        description: "Size of the product"
+        data_type: text
+
+      - name: color
+        description: "Color of the product"
+        data_type: text
+
+      - name: weight
+        description: "Weight of the product"
+        data_type: numeric
+
+      - name: color_description
+        description: "Extended color description"
+        data_type: text
+
+      - name: silhouette
+        description: "Shape of the product"
+        data_type: text
+
+      - name: pattern
+        description: "Pattern of the product"
+        data_type: text
+
+      - name: customer
+        description: "Target Customer segment for the product"
+        data_type: text
+
+      - name: label
+        description: "Product label"
+        data_type: text
+
+      - name: upc_code
+        description: "Universal Product Code (UPC)"
+        data_type: text
+
+      - name: occasion
+        description: "Occasion for which the product is intended"
+        data_type: text
+
+      - name: marketplace_flag
+        description: "Flag indicating if it's a marketplace item"
+        data_type: boolean
+
+      - name: row_created
+        description: "Date on which the row was created in CDP table"
+        data_type: timestamp
+
+      - name: row_modified
+        description: "Date on which the row was last modified in CDP table"
+        data_type: timestamp
+
+      - name: image_url
+        data_type: varchar
+        description: "URL or path to the style's main image"
+
+      - name: product_url
+        data_type: varchar
+        description: "URL or path to the color specific image of the product"

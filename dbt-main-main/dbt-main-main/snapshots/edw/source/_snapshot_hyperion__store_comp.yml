@@ -1,0 +1,45 @@
+version: 2
+
+snapshots:
+  - name: snapshot_hyperion__store_comp
+    description: >
+      "This snapshot generates a primary key by combining the values of `ac_comp_flag`, `data_load_cube_name`, `period_day` and 
+      `point_of_view`. The 'check' strategy is employed to monitor changes in these specific columns, defined in the `check_cols` 
+      within the config block."
+
+    columns:
+      - name: period_day
+        data_type: varchar
+        description: "Stores the period or date relevant to the data."
+
+      - name: ac_comp_flag
+        data_type: varchar
+        description: "A comparison flag, hardcoded as '1'. The actual `is_comp_flag` is derived from the `point_of_view` after pivoting."
+
+      - name: point_of_view
+        data_type: varchar
+        description: "The perspective from which the data is extracted."
+
+      - name: data_load_cube_name
+        data_type: varchar
+        description: "The name of the data load cube being used."
+
+      - name: update_ts
+        data_type: timestamp_ntz
+        description: "Timestamp indicating when the Hyperion data was last updated."
+
+      - name: dbt_scd_id
+        data_type: varchar
+        description: "Identifier for the slowly changing dimension."
+
+      - name: dbt_updated_at
+        data_type: timestamp_ntz
+        description: "Timestamp of when the dbt model was last updated."
+
+      - name: dbt_valid_from
+        data_type: timestamp_ntz
+        description: "Timestamp indicating when the dbt model becomes valid."
+
+      - name: dbt_valid_to
+        data_type: timestamp_ntz
+        description: "Timestamp indicating when the dbt model is no longer valid."

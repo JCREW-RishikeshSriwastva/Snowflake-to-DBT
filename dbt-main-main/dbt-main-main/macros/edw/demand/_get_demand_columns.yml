@@ -1,0 +1,11 @@
+version: 2
+
+macros:
+  - name: get_demand_columns
+    description: |
+      This macro comprises the base demand columns used in the demand marts (mrt_demand, mrt_demand_intraday),
+      so that we list/transform this order/order line/item demand logic once but reuse across marts as needed.
+      Any transformed fields that could be done in the stage tables were done there.  In here are all the columns
+      from the stages needed, along with the new columns added, now that the order header and line and items 
+      have been joined together
+    

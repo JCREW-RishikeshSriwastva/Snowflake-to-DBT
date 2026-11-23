@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_cdp_jc__productcategoryxref
+    description: "Product to product category cross reference. Staged from CDP_JC.PUBLIC.PRODUCTCATEGORYXREF; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: productid
+        data_type: varchar
+        description: "Source column PRODUCTID."
+      - name: productcategoryid
+        data_type: varchar
+        description: "Source column PRODUCTCATEGORYID."
+      - name: source
+        data_type: varchar
+        description: "Source column SOURCE."

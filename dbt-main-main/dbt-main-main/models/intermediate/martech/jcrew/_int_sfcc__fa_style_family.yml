@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_sfcc__fa_style_family
+    description: "Intermediate model for Factory style family."
+    columns:
+      - name: product_id
+        data_type: varchar
+        description: "Product Style id"
+        tests:
+          - unique
+          - not_null
+
+      - name: family_id
+        data_type: varchar
+        description: "Style family id"

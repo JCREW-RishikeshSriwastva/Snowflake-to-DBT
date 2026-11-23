@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: stg_map__merworkingsetbasemasterdata
+    description: "stg_map__merworkingsetbasemasterdata"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for merworkingsetbasemasterdata, a surrogate key based on periodid and workingsetid."
+        tests:
+          - unique
+      - name: period_id
+        data_type: varchar
+        description: "{{ doc('map_period_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: working_set_id
+        data_type: varchar
+        description: "{{ doc('map_working_set_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: class_id
+        data_type: varchar
+        description: "{{ doc('map_class_id') }}"
+
+      - name: subclass_id
+        data_type: varchar
+        description: "{{ doc('map_subclass_id') }}"
+
+      - name: direct_rollout_id
+        data_type: varchar
+        description: "direct_rollout_id in join condition"
+
+      - name: retail_rollout_id
+        data_type: varchar
+        description: "retail_rollout_id in join condition"
+
+      - name: season_id
+        data_type: varchar
+        description: "{{ doc('map_season_id') }}"

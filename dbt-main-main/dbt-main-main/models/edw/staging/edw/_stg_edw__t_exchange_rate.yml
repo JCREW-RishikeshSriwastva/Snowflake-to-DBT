@@ -1,0 +1,25 @@
+models:
+  - name: stg_edw__t_exchange_rate
+    description: "This model extracts and stages legacy exchange rates from BW"
+
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for EDW.analytics.t_exchange_rate, a surrogate key based on EXCHANGE RATE TYPE, EXCHANGE RATE DATE, SOURCE CURRENCY, TARGET CURRENCY"
+        tests:
+          - unique
+      - name: exchange_rate_type
+        data_type: varchar
+        description: "Exchange Rate Type. Common Values 'M':Average Market Rate, 'P':Planning Specific Rate. We Store only M rate type for PBI Reports"
+      - name: exchange_rate_date
+        data_type: date
+        description: "Exchange Rate Date"
+      - name: source_currency
+        data_type: varchar
+        description: "Source Currency"
+      - name: target_currency
+        data_type: varchar
+        description: "Target Currency"
+      - name: exchange_rate
+        data_type: number
+        description: "Exchange Rate"

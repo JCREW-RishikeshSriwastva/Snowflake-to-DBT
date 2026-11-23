@@ -1,0 +1,117 @@
+version: 2
+
+models:
+  - name: stg_workday__store_director_roster_info
+    description: >
+      Current Workday store director roster from WORKDAY.RAW.STORE_DIRECTOR_ROSTER_INFO.
+      Filtered to the latest S3 file (max ingested_date). Load metadata columns
+      ingested_date and file_name are not exposed. Snapshot SCD2 reads this
+      model; it does not backfill the ~21M RAW rows with null ingested_date.
+    columns:
+      - name: employee_id
+        description: '{{ doc("workday_employee_id") }}'
+        tests:
+          - not_null
+          - unique
+      - name: first_name
+        description: '{{ doc("workday_first_name") }}'
+        tests:
+          - not_null
+      - name: last_name
+        description: '{{ doc("workday_last_name") }}'
+        tests:
+          - not_null
+      - name: store_number
+        description: '{{ doc("workday_store_number") }}'
+        tests:
+          - not_null
+      - name: store
+        description: '{{ doc("workday_store") }}'
+        tests:
+          - not_null
+      - name: district
+        description: '{{ doc("workday_district") }}'
+      - name: region
+        description: '{{ doc("workday_region") }}'
+      - name: brand
+        description: '{{ doc("workday_brand") }}'
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - Factory
+                - Madewell
+                - J.Crew
+      - name: original_hire_date
+        description: '{{ doc("workday_original_hire_date") }}'
+        tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+          - not_null
+      - name: hire_date
+        description: '{{ doc("workday_hire_date") }}'
+        tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+          - not_null
+      - name: time_type
+        description: '{{ doc("workday_time_type") }}'
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - Part time
+                - Full time
+      - name: position_name
+        description: '{{ doc("workday_position_name") }}'
+        tests:
+          - not_null
+      - name: associate_type
+        description: '{{ doc("workday_associate_type") }}'
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - Regular
+                - Temporary
+                - Seasonal
+      - name: job_profile
+        description: '{{ doc("workday_job_profile") }}'
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - Stock Supervisor
+                - Sales Associate
+                - Friends & Family Associate
+                - Stylist
+                - Stock Associate
+                - Store Director
+                - Associate Manager
+                - Visual Associate
+                - Assistant Manager
+                - Acting Assistant Manager
+                - Acting Store Director
+      - name: job_family
+        description: '{{ doc("workday_job_family") }}'
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - Store Management
+                - Store Non-Management
+      - name: email_primary_work
+        description: '{{ doc("workday_email_primary_work") }}'
+      - name: employee_status
+        description: '{{ doc("workday_employee_status") }}'
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - Active
+                - Withdrawn
+      - name: terminate_date
+        description: '{{ doc("workday_terminate_date") }}'
+        tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date

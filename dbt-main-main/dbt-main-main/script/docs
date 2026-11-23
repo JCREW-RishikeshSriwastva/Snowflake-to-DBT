@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# script/docs
+#
+# Generate and serve documentation
+#
+# Usage: script/docs
+
+set -e
+
+cd "$(dirname "$0")/.."
+
+# configure environment variables
+eval "$(
+  cat .env | awk '!/^\s*#/' | awk '!/^\s*$/' | while IFS='' read -r line; do
+    key=$(echo "$line" | cut -d '=' -f 1)
+    value=$(echo "$line" | cut -d '=' -f 2-)
+    echo "export $key=\"$value\""
+  done
+)"
+
+# generate and serve
+dbt docs generate && dbt docs serve

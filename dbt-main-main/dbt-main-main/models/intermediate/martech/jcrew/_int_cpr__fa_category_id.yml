@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_cpr__fa_category_id
+    description: "Intermediate model for Factory category id."
+    columns:
+      - name: product_id
+        data_type: varchar
+        description: "Product id."
+        tests:
+          - unique
+          - not_null
+
+      - name: category_id
+        data_type: varchar
+        description: "Product's category id."

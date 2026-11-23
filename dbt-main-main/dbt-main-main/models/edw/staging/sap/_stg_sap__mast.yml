@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: stg_sap__mast
+    description: >
+      **Purpose**:
+      MAST links a finished or semi‑finished material to the Bill of Material (BOM) that defines its components. 
+      It stores: (1) material identification (MATNR → material_id), (2) which BOM to use (STLNR → bill_of_material_id), 
+      (3) which variant of that BOM (STLAL → alternative_bill_of_material), 
+      and (4) the business context for using that BOM (STLAN → bill_of_material_usage, e.g., production or sales). 
+      Think of it as the “which BOM applies to this product and for what purpose?” lookup.
+
+      **Grain**:
+      One row represents one assignment of a material to a specific BOM and alternative for a given usage within a client. 
+      Uniqueness in this model is: MANDT + MATNR + STLAN + STLNR + STLAL (client_id + material_id + bill_of_material_usage + bill_of_material_id + alternative_bill_of_material).
+
+      **Common Joins**:
+      - STKO (BOM Header): to get BOM header details (validity, status). Join on MAST.STLNR = STKO.STLNR (bill_of_material_id), MAST.STLAL = STKO.STLAL (alternative_bill_of_material), and MAST.STLAN = STKO.STLAN (bill_of_material_usage); also match client via MAST.MANDT = STKO.MANDT (client_id).
+      - STPO (BOM Items): to list the component materials and quantities that make up the parent. Commonly reached via STKO, or directly on MAST.STLNR = STPO.STLNR (bill_of_material_id) and MAST.STLAL = STPO.STLAL (alternative_bill_of_material), plus MANDT (client_id).
+      - MARA (Material Master): to enrich the parent material with product attributes. Join on MAST.MATNR = MARA.MATNR (material_id) and MAST.MANDT = MARA.MANDT (client_id).
+      - T418/T415 (BOM Usage/Control, if used): to decode BOM usage meanings or selection controls. Join on MAST.STLAN = T418.STLAN (bill_of_material_usage) with client MANDT.
+
+      **SAP Module**:
+      Production Planning (Bills of Material). 
+      Frequently used alongside Materials Management and Sales & Distribution when analyzing sales kits/prepacks.
+
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list:
+            [
+              "client_id",
+              "material_id",
+              "bill_of_material_usage",
+              "bill_of_material_id",
+              "alternative_bill_of_material"
+            ]
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for SAP MAST, a surrogate key based on MANDT, MATNR and STLNR."
+        tests:
+          - unique
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id')}}"
+      - name: material_id
+        data_type: varchar
+        description: "{{ doc('sap_material_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+          - relationships:
+              field: material_id
+              to: ref('stg_sap__mara')
+      - name: bill_of_material_usage
+        data_type: varchar
+        description: '{{doc("sap_bill_of_material_usage")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+      - name: bill_of_material_id
+        data_type: varchar
+        description: '{{doc("sap_bill_of_material_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+      - name: alternative_bill_of_material
+        data_type: varchar
+        description: '{{doc("sap_alternative_bill_of_material")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("sap_is_deleted") }}'

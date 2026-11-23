@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_map__mapbranddivisiondepartmentclass
+    description: "stg_map__mapbranddivisiondepartmentclass"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for mapbranddivisiondepartmentclass, a surrogate key based on classid."
+        tests:
+          - unique
+      - name: class_id
+        data_type: varchar
+        description: '{{doc("map_class_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: class_code
+        data_type: varchar
+        description: "class_code"
+
+      - name: class_name
+        data_type: varchar
+        description: "class_name"

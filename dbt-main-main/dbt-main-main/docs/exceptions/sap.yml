@@ -1,0 +1,139 @@
+# Per-model exceptions for SAP staging column naming CI.
+# Suppresses hard failures only for the listed (model, column) pairs; does not add columns to the glossary.
+# Validate: python .github/workflows/scripts/validate_sap_glossary_yaml.py
+#
+# Tighten or remove as glossary aliases, model renames, or dbt enablement catch up.
+schema_version: 1
+
+exceptions:
+  # Model is config(enabled=False); dbt does not emit compiled SQL — token matches failures.csv.
+  - model: stg_sap__bkpf
+    column: "(compiled_sql_missing:models/edw/staging/sap/stg_sap__bkpf.sql)"
+    reason: Staging model disabled in dbt; no compiled artifact until enabled or check adjusted.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__mean
+    column: "(compiled_sql_missing:models/edw/staging/sap/stg_sap__mean.sql)"
+    reason: Model removed by revert of accidental direct push (a9bab01); compile artifact absent.
+    approved_by: data-governance-pending
+    approved_date: "2026-06-29"
+
+  - model: stg_sap__ekko
+    column: delete_flag
+    reason: LOEKZ mapped to delete_flag vs glossary deletion_indicator; temporary.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__ekko
+    column: document_release_indicator
+    reason: FRGKE mapped to document_release_indicator vs glossary release_indicator; temporary.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__ekpo
+    column: delete_flag
+    reason: LOEKZ mapped to delete_flag vs glossary deletion_indicator; temporary.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__ekpo
+    column: style_id
+    reason: SATNR mapped to style_id vs glossary style_material_id; temporary.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__vbrp
+    column: is_return
+    reason: SHKZG mapped to is_return vs glossary debit_credit_indicator; temporary.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__adrc
+    column: region_code
+    reason: Output name differs from glossary canonical for HOME_CITY; temporary until rename or glossary update.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__adrc
+    column: district_code
+    reason: CASE on CITY2; output district_code vs glossary canonical city2; temporary until glossary alias or rename.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__adrc
+    column: region
+    reason: CASE on HOME_CITY/LOCATION; output region vs glossary canonical home_city; temporary until glossary alias or rename.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__mara
+    column: parent_material_id
+    reason: PMAT/PMATA maps to pricing_reference_material_id in glossary; alias parent_material_id allowed temporarily.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__mara
+    column: comp_price
+    reason: >-
+      MARA source column literally named COMP_PRICE (material cost/component price) collides with
+      the unrelated /JCREW/PAXAR_LOG COMP_PRICE field, which the glossary maps non-flexibly to
+      push_price for the Paxar price ticket context. Same SAP technical code, two different business
+      concepts on two different source tables; comp_price is correct here and should not be renamed
+      to push_price.
+    approved_by: Erik Ferguson
+    approved_date: "2026-08-13"
+
+  - model: stg_sap__mseg
+    column: document_posting_year
+    reason: BUDAT_MKPF lineage uses document_posting_year vs glossary document_posting_date; temporary.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__vbrp
+    column: blue_martini_po
+    reason: SGTXT-derived alias not matching material_description; temporary business alias.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__wrf1
+    column: store_opened_year
+    reason: EROED-derived year column vs glossary store_opened_date; temporary.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-02"
+
+  - model: stg_sap__eina
+    column: agreement_record_id
+    reason: Ashutosh - Cannot be purchasing_number as the table is not fact and doesn't contain purchase event info but agreement/relationship so table record identifier cannot be called purchasing_number.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-28"
+
+  - model: stg_sap__eine
+    column: agreement_record_id
+    reason: Ashutosh - Cannot be purchasing_number as the table is not fact and doesn't contain purchase event info but agreement/relationship so table record identifier cannot be called purchasing_number.
+    approved_by: data-governance-pending
+    approved_date: "2026-04-28"
+
+  - model: stg_sap__t005
+    column: country_code
+    reason: LAND1 stays country_code. Glossary country is the store-address column on STORE and STORE_TRAFFIC.
+    approved_by: data-governance-pending
+    approved_date: "2026-09-24"
+
+  - model: stg_sap__t005t
+    column: country_code
+    reason: LAND1 stays country_code. Glossary country is the store-address column on STORE and STORE_TRAFFIC.
+    approved_by: data-governance-pending
+    approved_date: "2026-09-24"
+
+  - model: stg_sap__t618
+    column: country_code
+    reason: LAND1 stays country_code. Glossary country is the store-address column on STORE and STORE_TRAFFIC.
+    approved_by: data-governance-pending
+    approved_date: "2026-09-24"
+
+  - model: stg_sap__t618t
+    column: country_code
+    reason: LAND1 stays country_code. Glossary country is the store-address column on STORE and STORE_TRAFFIC.
+    approved_by: data-governance-pending
+    approved_date: "2026-09-24"

@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_sap__vbak
+    description: "Extracts and stages SAP sales document header data from the VBAK table, typically related to sales orders and quotes."
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list: ["order_date", "sales_document_id"]
+    columns:
+      - name: order_date
+        data_type: date
+        description: "{{ doc('sap_order_date') }}" 
+
+      - name: created_at
+        data_type: date
+        description: "{{ doc('sap_created_at') }}" 
+
+      - name: client_id
+        data_type: string
+        description: "{{ doc('sap_client_id') }}"
+
+      - name: sales_document_id
+        data_type: string
+        description: "{{ doc('sap_sales_document_id') }}"
+        tests:
+          - not_null
+
+      - name: distribution_channel
+        data_type: string
+        description: "{{ doc('sap_distribution_channel') }}"
+
+      - name: sales_organization
+        data_type: string
+        description: "{{ doc('sap_sales_organization') }}"
+    
+      - name: sales_document_type
+        data_type: string
+        description: "{{ doc('sap_sales_document_type') }}"
+
+      - name: document_currency
+        data_type: string
+        description: "{{ doc('sap_document_currency') }}"
+  
+      - name: promised_date
+        data_type: string
+        description: "{{ doc('sap_promised_date') }}"
+
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: '{{ doc("sap_last_synced_at") }}'
+
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("sap_is_deleted") }}'

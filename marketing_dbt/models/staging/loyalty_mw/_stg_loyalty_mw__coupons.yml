@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: stg_loyalty_mw__coupons
+    description: "Loyalty coupons / rewards issued to members. Staged from LOYALTY.MW_PRD.PRD_MW_COUPONS; columns limited to those used by the marketing stored procedures."
+    config:
+      meta:
+        contains_pii: true
+    columns:
+      - name: record_created_date
+        data_type: timestamp
+        description: "Source column RECORD_CREATED_DATE."
+      - name: loyalty_coupon_id
+        data_type: number
+        description: "Source column LOYALTY_COUPON_ID."
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                severity: warn
+      - name: code
+        data_type: varchar
+        description: "Source column CODE."
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_type: timestamp
+        description: "Source column UPDATED_AT."
+      - name: loyalty_customer_id
+        data_type: number
+        description: "Source column LOYALTY_CUSTOMER_ID."
+      - name: email
+        data_type: varchar
+        description: "Source column EMAIL."
+      - name: external_customer_id
+        data_type: varchar
+        description: "Source column EXTERNAL_CUSTOMER_ID."
+      - name: status
+        data_type: varchar
+        description: "Source column STATUS."
+      - name: redeemed_at
+        data_type: timestamp
+        description: "Source column REDEEMED_AT."
+      - name: expires_at
+        data_type: timestamp
+        description: "Source column EXPIRES_AT."
+      - name: used_at
+        data_type: timestamp
+        description: "Source column USED_AT."
+      - name: pos_code
+        data_type: varchar
+        description: "Source column POS_CODE."

@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: snowflake_account_usage
+    database: SNOWFLAKE
+    schema: ACCOUNT_USAGE
+    description: >
+      Snowflake's own account telemetry. Every view here lags real time by roughly
+      45 minutes to 3 hours, so anything scheduled against these should run late
+      enough in the day that "yesterday" is fully settled.
+    tables:
+      - name: tables
+        description: Current-state metadata for every table (row_count, bytes, DDL timestamps). No history.
+      - name: users
+        description: Current-state metadata for every user (created_on, last_login, name, role, etc.). No history.
+      - name: table_storage_metrics
+        description: Current-state storage byte breakdown (active/time_travel/failsafe). No history.
+      - name: access_history
+        description: >
+          One row per query. OBJECTS_MODIFIED (array) lists tables written to by DML.
+          OBJECT_MODIFIED_BY_DDL (object) is populated when the query was itself a DDL
+          operation (CREATE/ALTER/DROP/DESCRIBE) affecting an object.
+          Retains roughly 365 days. Requires Enterprise edition.
+      - name: query_history
+        description: One row per query. QUERY_TYPE, ROWS_INSERTED/UPDATED/DELETED, timestamps, user.

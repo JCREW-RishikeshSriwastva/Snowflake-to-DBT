@@ -1,0 +1,41 @@
+models:
+- name: mkt_fa_lily_product_base_en_temp
+  description: This model processes and aggregates product data for the Lily brand,
+    focusing on current and previous product attributes and images. It compares current
+    product details with the last known state to determine if re-processing is needed,
+    and organizes image URLs for efficient access.
+  columns:
+  - name: brand
+    description: The brand name of the product.
+  - name: style_color_code
+    description: A unique identifier combining style and color for the product.
+    tests:
+      - not_null
+      - unique
+  - name: parent_id
+    description: The identifier for the parent product, if applicable.
+  - name: title
+    description: The title or name of the product.
+  - name: description
+    description: A detailed description of the product.
+  - name: gender
+    description: The intended gender for the product, such as men's, women's, or unisex.
+  - name: product_type
+    description: The general category of the product, such as clothing or accessories.
+  - name: internal_product_type
+    description: The internal classification of the product type used within the organization.
+  - name: class_name
+    description: The class or category name of the product.
+  - name: cat_name
+    description: The catalog name or category under which the product is listed.
+  - name: color_id
+    description: The identifier for the product's color.
+  - name: color_name
+    description: The name of the product's color.
+  - name: attributes
+    description: JSON formatted attributes indicating if the product needs re-processing
+      based on changes in title, description, or images.
+  - name: urls
+    description: The URLs associated with the product images.
+  - name: occasion
+    description: The occasion or event for which the product is suitable.

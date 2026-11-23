@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: int_zebra_outbound__build_product_spine
+    description: >
+      Product spine for the Zebra outbound feed. Materialized as a table so downstream
+      assembly models read from a pre-built snapshot rather than re-scanning the source.
+
+      Grain: one row per basestyle_id_norm + generic_id_norm + color_code.
+
+      Sources: stg_edw__t_product (single scan for both spine keys and markdown date roll-up),
+      stg_edw__t_pricing (markdown dates at material grain, joined to t_product).
+
+      Filter: season_year >= YEAR(CURRENT_DATE) - 4. Excludes prepacks (material_category = 11)
+      and NC9999 placeholder colors.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - basestyle_id_norm
+            - generic_id_norm
+            - color_code
+    columns:
+      - name: basestyle_id_norm
+        description: "{{ doc('zebra_outbound__base_style_id') }}"
+        data_tests:
+          - not_null
+
+      - name: generic_id_norm
+        description: "{{ doc('product_generic_id') }}"
+        data_tests:
+          - not_null
+
+      - name: color_code
+        description: "{{ doc('sap_color_code') }}"
+
+      - name: basestyle_id
+        description: "{{ doc('zebra_outbound__base_style_id') }}"
+
+      - name: generic_id
+        description: "{{ doc('product_generic_id') }}"
+
+      - name: vendor_id
+        description: "{{ doc('sap_vendor_id') }}"
+
+      - name: customer
+        description: "{{ doc('edw_customer') }}"
+
+      - name: new_repeat
+        description: "{{ doc('zebra_outbound__new_repeat') }}"
+
+      - name: initial_ticket_price
+        description: "{{ doc('edw__initial_ticket_price') }}"
+
+      - name: extended_size_name
+        description: "{{ doc('edw_extended_size_name') }}"
+
+      - name: first_md_date_direct
+        description: "{{ doc('zebra_outbound__first_md_date_direct') }}"
+
+      - name: last_md_date_direct
+        description: "{{ doc('zebra_outbound__last_md_date_direct') }}"
+
+      - name: first_md_date_retail
+        description: "{{ doc('zebra_outbound__first_md_date_retail') }}"
+
+      - name: last_md_date_retail
+        description: "{{ doc('zebra_outbound__last_md_date_retail') }}"

@@ -1,0 +1,75 @@
+version: 2
+
+models:
+- name: int_fa_bv_products
+  description: This model integrates product data from various sources to provide
+    a comprehensive view of product attributes, styles, and hierarchies. It is used
+    to support product catalog management and enhance product data visibility across
+    different platforms.
+  columns:
+  - name: style
+    description: The unique identifier for the product style.
+    tests:
+      - not_null
+      - unique
+  - name: upcs_or_eans
+    description: The UPC or EAN codes associated with the product.
+  - name: upcs_or_eans_xml
+    description: The XML formatted UPC or EAN codes for the product.
+  - name: sku_source
+    description: The source of the SKU information.
+  - name: attribute_highest_price
+    description: The highest price recorded for the product.
+  - name: attribute_lowest_price
+    description: The lowest price recorded for the product.
+  - name: attribute_inventory
+    description: The current inventory level of the product.
+  - name: attribute_full_price_product
+    description: Indicates if the product is sold at full price.
+  - name: attribute_highest_price_xml
+    description: The XML formatted highest price for the product.
+  - name: attribute_lowest_price_xml
+    description: The XML formatted lowest price for the product.
+  - name: attribute_inventory_xml
+    description: The XML formatted inventory level of the product.
+  - name: attribute_full_price_product_xml
+    description: The XML formatted indicator of whether the product is sold at full
+      price.
+  - name: canonical_url
+    description: The canonical URL for the product page.
+  - name: style_title
+    description: The title of the product style.
+  - name: long_description
+    description: A detailed description of the product.
+  - name: externalid_xml
+    description: The XML formatted external identifier for the product style.
+  - name: productpageurl_xml
+    description: The XML formatted URL for the product page.
+  - name: name_xml
+    description: The XML formatted name of the product style.
+  - name: description_xml
+    description: The XML formatted description of the product.
+  - name: brandexternalid_xml
+    description: The XML formatted external identifier for the brand.
+  - name: image_link
+    description: The link to the product image.
+  - name: final_eiec
+    description: The final EIEC code for the product.
+  - name: image_url
+    description: The URL of the product image.
+  - name: dept
+    description: The department code associated with the product.
+  - name: dept_name_xml
+    description: The XML formatted name of the department.
+  - name: cat_ext_id_xml
+    description: The XML formatted external category identifier.
+  - name: cat_cd_m
+    description: The category code for the product.
+  - name: cat_name_m
+    description: The name of the product category.
+  - name: family_id
+    description: The identifier for the product family.
+  - name: bv_fe_family_xml
+    description: The XML formatted family attribute for Bazaarvoice.
+  - name: bv_fe_expand_xml
+    description: The XML formatted expand attribute for Bazaarvoice.

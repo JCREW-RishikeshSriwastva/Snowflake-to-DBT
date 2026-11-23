@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: dim_season
+    description: >
+      Season code/decode dimension. One row per SAP season indicator (SAISO), English text only.
+      Replaces T_TEXT_CODE_DESC rows for the T6WSP/T6WST slice. Inner-joins existing
+      stg_sap__t6wst to stg_sap__t6wsp. Materialized as a full-refresh table.
+    columns:
+      - name: season_code
+        description: "{{ doc('sap_season_code') }}"
+        data_tests:
+          - unique
+          - not_null
+      - name: season_description
+        description: "{{ doc('sap_season_description') }}"
+      - name: updated_at
+        description: "{{ doc('text_code_updated_at') }}"

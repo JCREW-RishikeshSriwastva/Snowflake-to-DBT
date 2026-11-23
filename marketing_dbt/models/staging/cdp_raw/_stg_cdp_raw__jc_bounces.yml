@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_cdp_raw__jc_bounces
+    description: "SFMC email bounces (JC). Staged from CDP_PROD.RAW.JC_BOUNCES; columns limited to those used by the marketing stored procedures."
+    config:
+      meta:
+        contains_pii: true
+    columns:
+      - name: sendid
+        data_type: varchar
+        description: "Source column SENDID."
+        data_tests:
+          - not_null
+      - name: emailaddress
+        data_type: varchar
+        description: "Source column EMAILADDRESS."
+      - name: eventdate
+        data_type: timestamp
+        description: "Source column EVENTDATE."
+      - name: ingested_datetime
+        data_type: timestamp
+        description: "Source column INGESTED_DATETIME."

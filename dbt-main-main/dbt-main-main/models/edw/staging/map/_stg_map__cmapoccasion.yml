@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_map__cmapoccasion
+    description: "stg_map__cmapoccasion"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for occasion, a surrogate key based on brandid,occasionid"
+        tests:
+          - unique
+
+      - name: brand_id
+        data_type: varchar
+        description: "{{ doc('map_brand_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1        
+
+      - name: occasion_id
+        data_type: varchar
+        description: '{{doc("map_occasion_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1        
+
+      - name: occasion
+        data_type: varchar
+        description: "occasion name in select statement"

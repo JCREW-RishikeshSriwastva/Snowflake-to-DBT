@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: stg_sap__t156m
+    description: >
+      **Purpose**:
+      T156M is a configuration lookup that defines how inventory quantities shift between stock buckets during a goods movement. 
+      It maps a “posting string” to the stock categories that are decreased and increased. Column categories in our model:
+      - Keys and context: BUSTM (posting_string_for_quantities), ZUSTD (stock_type_modification), CNT02 (consecutive_counter)
+      - Stock bucket mapping: LBBSA (stock_type_goods_movement_primary) and KBBSA (stock_type_goods_movement_complementary) identify the stock categories affected by each step of the posting
+      - Operational metadata: is_deleted_flag()
+      Note: This table contains rules, not transaction quantities or values.
+
+      **Grain**:
+      One row per posting string and modifier step: BUSTM (posting_string_for_quantities) + ZUSTD (stock_type_modification) + CNT02 (consecutive_counter). 
+      Each row specifies one step in a quantity posting that reclassifies inventory between two stock categories (LBBSA/KBBSA).
+
+      **Common Joins**:
+      - T156 (Movement type control): join T156.BUSTM = T156M.BUSTM (posting_string_for_quantities) and T156.ZUSTD = T156M.ZUSTD (stock_type_modification) to tie movement types (T156.BWART) to the detailed stock reclassification steps defined in T156M.
+      - MSEG (Material document items) or MATDOC (S/4): use MSEG.BWART (movement_type) → T156.BWART, then T156.BUSTM/ZUSTD → T156M.BUSTM/ZUSTD to analyze how each goods movement reclassifies stock between buckets LBBSA/KBBSA.
+      - T156T (Movement type texts): T156T.BWART = T156.BWART and T156T.SPRAS = language to display readable movement type descriptions alongside the stock reclassification logic.
+      - T156C (Stock bucket rules by special stock): use the special stock indicator from movements (e.g., MSEG.SOBKZ) to join MSEG.SOBKZ = T156C.SOBKZ and map LBBSA/KBBSA = T156C.LBBSA for bucket relevance in special-stock scenarios.
+
+      **SAP Module**:
+      Materials Management (MM) – Inventory Management.
+
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list:
+            [
+              "posting_string_for_quantities",
+              "stock_type_modification",
+              "consecutive_counter",
+            ]
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for SAP T156M, a surrogate key based on BUSTM, ZUSTD and CNT02."
+        tests:
+          - unique
+      - name: posting_string_for_quantities
+        data_type: varchar
+        description: "{{ doc('sap_posting_string_for_quantities') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 4
+      - name: stock_type_modification
+        data_type: varchar
+        description: "{{ doc('sap_stock_type_modification') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 1
+      - name: consecutive_counter
+        data_type: varchar
+        description: "Consecutive counter in ATAB tables for inventory managment"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 2
+      - name: stock_type_goods_movement_primary
+        data_type: varchar
+        description: "{{ doc('sap_stock_type_goods_movement_primary')}}"
+      - name: stock_type_goods_movement_complementary
+        data_type: varchar
+        description: "{{ doc('sap_stock_type_goods_movement_complementary')}}"
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("sap_is_deleted") }}'

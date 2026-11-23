@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_ga360__ga4_prd_day_platform_sessions_mw
+    description: >
+     Staging model to fetch source data for MW brand
+     for datewise information on online traffic that Madewell's website and apps(iOS / Android) receieve.
+     This model will be used downstream to fetch traffic data from Google Analytics since FM1 2024 (2024/02/04 onwards). 
+     Data prior to that is fetched from Google's Universal Analytics (FY2023) 
+     and legacy t_traffic (FY2022 and before).
+    columns:
+      - name: brand
+        data_type: varchar
+        description: '{{doc("ga360_brand")}}'
+        data_tests:
+          - accepted_values:
+              values: ['MW']
+              severity: error
+
+      - name: traffic_date
+        data_type: date
+        description: '{{doc("ga360_traffic_date")}}'
+
+      - name: traffic_platform
+        data_type: varchar
+        description: '{{doc("ga360_traffic_platform")}}'
+        data_tests:
+          - accepted_values:
+              values: ['Web','iOS','Android']
+              severity: warn
+
+      - name: traffic_count
+        data_type: integer
+        description: '{{doc("ga360_traffic_count")}}'
+        data_tests:
+          - not_null:
+             severity: warn # test to warn in case due to invalid data from the source try_cast is not successful and returns null
+
+      - name: traffic_pk
+        data_type: varchar
+        description: '{{doc("ga360_traffic_pk")}}'
+        data_tests:
+          - unique
+
+      - name: updated_at
+        data_type: timestamp_ntz
+        description: '{{doc("ga360_updated_at")}}'

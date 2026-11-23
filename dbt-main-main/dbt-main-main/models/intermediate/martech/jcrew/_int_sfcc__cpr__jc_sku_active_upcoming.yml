@@ -1,0 +1,36 @@
+models:
+- name: int_sfcc__cpr__jc_sku_active_upcoming
+  description: This model consolidates upcoming SKU data with category information
+    and site eligibility status for JC products. It filters for active styles and
+    non-deleted records, ensuring only relevant SKUs are included for upcoming sales
+    and promotions.
+  columns:
+  - name: style
+    description: The style identifier for the product.
+  - name: sku
+    description: The stock keeping unit identifier for the product.
+    tests:
+      - not_null
+      - unique
+  - name: sku_status
+    description: The status of the SKU, indicating its availability.
+  - name: style_status
+    description: The status of the style, indicating if it is active.
+  - name: jc
+    description: A flag indicating JC-specific attributes.
+  - name: fa
+    description: A flag indicating FA-specific attributes.
+  - name: jcprv
+    description: A flag indicating JC product review status.
+  - name: faprv
+    description: A flag indicating FA product review status.
+  - name: sale
+    description: A flag indicating if the product is on sale.
+  - name: load_dt
+    description: The date the record was loaded into the system.
+  - name: delete_flag
+    description: A flag indicating if the record is marked for deletion.
+  - name: category_id
+    description: The identifier for the product category.
+  - name: sku_sale
+    description: A placeholder for SKU sale information, currently null.

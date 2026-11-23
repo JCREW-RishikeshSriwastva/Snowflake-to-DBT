@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_ds_dev_joan__zip_dma_cell
+    description: "ZIP code to DMA mapping. Staged from DS_DEV.JOAN.ZIP_DMA_CELL (personal dev schema, see source note); added because the geography dimension and both transaction facts join billing / store ZIPs to DMA. Columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: zip
+        data_type: varchar
+        description: "Source column ZIP."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+          - unique:
+              config:
+                severity: warn
+      - name: dma
+        data_type: varchar
+        description: "Source column DMA."

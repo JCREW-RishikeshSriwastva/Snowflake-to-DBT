@@ -1,0 +1,13 @@
+version: 2
+
+seeds:
+  - name: storemap_missing_plants
+    description: >
+     Contains the list of store, warehouse or location IDs which are NOT present in the legacy t_str_map
+     Hence these stores cannot be used for validation in the control report
+     where we compare the new store mart with consolidated CTE of t_store JOIN t_str_map
+
+    columns:
+      - name: missing_plant_id
+        description: >
+         Numerical identifier of a physical retail store, wholesale location or a warehouse

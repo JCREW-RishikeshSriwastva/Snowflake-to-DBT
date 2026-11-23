@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_map__cmapmerchfit
+    description: "stg_map__cmapmerchfit"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for cmapmerchfit, a surrogate key based on merchfitid and departmentid."
+        tests:
+          - unique
+      - name: merchfit_id
+        data_type: varchar
+        description: '{{doc("map_merchfit_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+      - name: department_id
+        data_type: varchar
+        description: "{{ doc('map_department_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: merchfit
+        data_type: varchar
+        description: "merchfit"

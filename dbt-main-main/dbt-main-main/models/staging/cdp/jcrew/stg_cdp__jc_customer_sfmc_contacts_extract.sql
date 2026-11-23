@@ -1,0 +1,118 @@
+{{
+    config(
+        materialized='view',
+        unique_key='source_customer_id',
+        tags=['cdp_customer','cdp']
+    )
+}}
+WITH
+jc_sfmc_contact AS (
+    SELECT * FROM {{ source('src_cdp_raw','jc_contacts_extract') }}
+    QUALIFY
+        ROW_NUMBER()
+            OVER (PARTITION BY contact_id ORDER BY file_name DESC NULLS LAST, ingested_datetime DESC NULLS LAST)
+        = 1
+),
+
+jc_sfmc_contact_customers AS (
+    SELECT
+        contact_id AS customer_id,
+        loyalty_id,
+        NULL AS uuid,
+        first_name,
+        NULL AS middle_name,
+        last_name,
+        email_address AS email,
+        mobile_phone AS primary_phone,
+        mobile_phone AS secondary_phone,
+        mobile_phone AS mobile_phone,
+        NULL AS birth_month,
+        NULL AS birth_day,
+        NULL AS do_not_mail,
+        NULL AS always_mail,
+        NULL AS do_not_rent,
+        NULL AS ds_churn_segment,
+        NULL AS ds_clv_revenue_one_year,
+        NULL AS clv_profit_one_year,
+        NULL AS ds_discount_sensitivity_segment,
+        NULL AS ds_department_affinity_1,
+        NULL AS ds_department_affinity_2,
+        NULL AS ds_department_affinity_3,
+        NULL AS ds_class_affinity_1,
+        NULL AS ds_class_affinity_2,
+        NULL AS ds_class_affinity_3,
+        NULL AS ds_head_room,
+        NULL AS ds_persona,
+        NULL AS ds_flex_1,
+        NULL AS ds_flex_2,
+        NULL AS ds_flex_3,
+        NULL AS ds_flex_4,
+        NULL AS ds_flex_5,
+        ingested_datetime AS last_updated_datetime,
+        'JC SFMC Contact' AS customer_source,
+        golden_id,
+        jc_optin,
+        jc_optin_update_date,
+        jc_optout_source,
+        jc_signup_source,
+        brand,
+        jc_womens,
+        jc_men,
+        jc_crewcuts,
+        jc_preference_update_date,
+        jc_frequency,
+        jc_frequency_update_date,
+        createddate,
+        lastmodifieddate,
+        gender,
+        jc_sign_up_store,
+        signup_source,
+        international,
+        city,
+        state,
+        postal_code,
+        country,
+        dateofbirth,
+        jc_sms_optin_date,
+        jc_sms_optout_source,
+        jc_sms_optin,
+        jc_sms_phone,
+        jc_sms_signupsource,
+        jc_sms_optout_date
+    FROM
+        jc_sfmc_contact
+)
+
+SELECT
+    {{ dbt_utils.generate_surrogate_key(['s.customer_source', 's.customer_id']) }} AS source_customer_id,
+    {{ native_customer_field_list_from('s') }},
+    s.golden_id,
+    s.jc_optin,
+    s.jc_optin_update_date,
+    s.jc_optout_source,
+    s.jc_signup_source,
+    s.brand,
+    s.jc_womens,
+    s.jc_men,
+    s.jc_crewcuts,
+    s.jc_preference_update_date,
+    s.jc_frequency,
+    s.jc_frequency_update_date,
+    s.createddate,
+    s.lastmodifieddate,
+    s.gender,
+    s.jc_sign_up_store,
+    s.signup_source,
+    s.international,
+    s.city,
+    s.state,
+    s.postal_code,
+    s.country,
+    s.dateofbirth,
+    s.jc_sms_optin_date,
+    s.jc_sms_optout_source,
+    s.jc_sms_optin,
+    s.jc_sms_phone,
+    s.jc_sms_signupsource,
+    s.jc_sms_optout_date
+FROM jc_sfmc_contact_customers AS s

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: lkp_xtd_agg_load_join_inventory
+    description: |
+      This model creates a table with a record for every date that is required for loading inventory-based
+      fact tables for the given run.  It determines the dates and the ranges, along with what sections
+      (TY, LY, LY SHFT) are needed for the run.
+
+    columns: 
+      - name: AS_OF_DATE_TEXT
+        data_type: varchar
+        description: '{{ doc("xtd_as_of_date_text")}}'
+        tests:
+          - not_null
+    
+      - name: YEAR_MODE
+        data_type: varchar
+        description: '{{ doc("xtd_year_mode")}}'
+        tests:
+          - not_null
+    
+      - name: MEASURE_TYPE
+        data_type: varchar
+        description: '{{ doc("xtd_measure_type")}}'
+    
+      - name: DATE_KEY
+        data_type: number
+        description: '{{ doc("xtd_date_key")}}'

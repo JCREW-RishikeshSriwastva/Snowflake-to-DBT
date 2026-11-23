@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: ctrl_open_purchase_orders
+    description: >
+      Audit to check if legacy data and new DBT open PO models align.
+      Compares legacy t_po_open_order to UNION of open_purchase_orders_sku + open_purchase_orders_prepack.
+      Uses audit-helper's compare_queries macro. If not equivalent, multiple rows will be produced.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_equal:
+          value: 1
+          config:
+            severity: "warn"
+    columns:
+      - name: in_a
+        description: "Boolean flag combined with column 'in_b' that tells whether the row is in the legacy query"
+      - name: in_b
+        description: "Boolean flag combined with column 'in_a' that tells whether the row is in the new DBT query"
+      - name: count
+        description: "Count of records in this state"
+      - name: percent_of_total
+        description: "Percentage of total records in the state determined by boolean flags from 'in_a' & 'in_b'"
+        data_tests:
+          - dbt_utils.expression_is_true: 
+              expression: " > 90" # matchrate moves between 96% to 93% throughout the day as data in SAP gets updated
+              config:
+                where: "in_a = True AND in_b = True"

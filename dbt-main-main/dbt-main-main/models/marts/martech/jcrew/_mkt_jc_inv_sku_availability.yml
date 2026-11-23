@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: mkt_jc_inv_sku_availability
+    description: "Jcrew/Factory Martech Mart Model for US availability details."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Jcrew/Factory Available SKUs."
+        tests:
+          - not_null
+          - unique
+
+      - name: availability
+        data_type: varchar
+        description: "SKU's US availability."

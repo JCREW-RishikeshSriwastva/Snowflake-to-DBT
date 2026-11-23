@@ -1,0 +1,32 @@
+models:
+- name: mkt_jc_zembula_product_base_en
+  description: this model serves as the final product base for zembula marketing data,
+    ensuring data quality by checking threshold conditions before loading data from
+    a temporary table. it is used to provide a reliable dataset for marketing analysis
+    and reporting.
+  columns:
+  - name: style
+    description: the style or design of the product.
+  - name: sku
+    description: the stock keeping unit, a unique identifier for each product.
+    tests:
+      - not_null
+      - unique
+  - name: title
+    description: the name or title of the product.
+  - name: sale_price
+    description: the current sale price of the product.
+  - name: full_price
+    description: the original full price of the product before any discounts.
+  - name: currency
+    description: the currency in which the product prices are listed.
+  - name: image_url
+    description: the url link to the product's image.
+  - name: pdp_url
+    description: the url link to the product detail page.
+  - name: inv
+    description: the inventory count of the product available.
+  - name: rating
+    description: the customer rating of the product.
+  - name: shots
+    description: additional images or shots of the product.

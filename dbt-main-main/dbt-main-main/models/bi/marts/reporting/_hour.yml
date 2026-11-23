@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: hour
+    description: PBI view that filters time of day to have just one record per hour of day
+    columns: 
+      - name: Time Key
+        data_type: number
+        description: '{{ doc("datetime_time_key")}}'
+        quote: true
+        tests:
+          - not_null
+    
+      - name: Time
+        data_type: varchar
+        description: '{{ doc("datetime_time")}}'
+        quote: true
+        tests:
+          - not_null
+    
+      - name: Time 24
+        data_type: varchar
+        description: '{{ doc("datetime_time24")}}'
+        quote: true
+    
+      - name: Hour Sort
+        data_type: number
+        description: '{{ doc("datetime_hour_sort")}}'
+        quote: true
+    
+      - name: Hour
+        data_type: varchar
+        description: '{{ doc("datetime_hour")}}'
+        quote: true
+    
+      - name: 24 Hour
+        data_type: number
+        description: '{{ doc("datetime_hour_24")}}'
+        quote: true
+    
+      - name: 12 Hour
+        data_type: number
+        description: '{{ doc("datetime_hour_12")}}'
+        quote: true
+    
+      - name: AM PM
+        data_type: varchar
+        description: '{{ doc("datetime_am_pm")}}'
+        quote: true
+    
+      - name: Sales Hour
+        data_type: varchar
+        description: '{{ doc("reporting_intraday_sales_hour")}}'
+        quote: true
+
+      - name: current_hour
+        data_type: varchar
+        description: "the hour date_part of the current timestamp, converted to est"
+
+      - name: current_minute
+        data_type: varchar
+        description: "the minute date_part of the current timestamp, converted to est"

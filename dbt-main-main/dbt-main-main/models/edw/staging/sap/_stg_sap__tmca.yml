@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: stg_sap__tmca
+    description: "This model extracts and stages SAP Movement Type data for Logistics Information System (LIS) updates."
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list:
+            [
+              "client_id",
+              "movement_type",
+              "special_stock_indicator",
+              "movement_indicator"
+            ]
+          transform: upper
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for SAP TMCA, a surrogate key based on MANDT, BWART, SOBKZ and KZBEW."
+        tests:
+          - unique
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id')}}"
+      - name: movement_type
+        data_type: varchar
+        description: "{{ doc('sap_movement_type') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 3
+      - name: special_stock_indicator
+        data_type: varchar
+        description: "{{ doc('sap_special_stock_indicator') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 1
+      - name: movement_indicator
+        data_type: varchar
+        description: "{{ doc('sap_movement_indicator') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 1
+      - name: is_stock_transfer
+        data_type: boolean
+        description: "{{ doc('sap_is_stock_transfer') }}"
+      - name: is_return
+        data_type: boolean
+        description: "{{ doc('sap_is_return') }}"
+      - name: is_physical_inventory
+        data_type: boolean
+        description: "{{ doc('sap_is_physical_inventory') }}"
+      - name: is_inventory_correction
+        data_type: boolean
+        description: "{{ doc('sap_is_inventory_correction') }}"
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("sap_is_deleted") }}'

@@ -1,0 +1,19 @@
+version: 2
+
+models:
+- name: int_sfcc__fa_mixed
+  description: This model extracts and provides a distinct list of categories and
+    styles from the stg_sfcc__fa_category_export table where the category ID contains
+    the term 'mixed'. It is used to identify and analyze mixed categories and their
+    associated styles.
+  columns:
+  - name: category_id
+    description: The identifier for the category, filtered to include only those containing
+      'mixed'.
+    tests:
+      - not_null
+  - name: style
+    description: The style associated with the category, providing a distinct list
+      of styles for mixed categories.
+    tests:
+      - not_null

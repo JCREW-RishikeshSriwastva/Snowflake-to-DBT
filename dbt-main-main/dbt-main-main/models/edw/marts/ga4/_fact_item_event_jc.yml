@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: fact_item_event_jc
+    description: >
+      ## Overview
+
+      This fact table captures all non-purchase item-level events from GA4, providing detailed product interaction analytics for browsing, cart management, and engagement behaviors. 
+      The model serves as the primary fact table for analyzing product-specific user behavior excluding transactions, 
+      which are handled separately in the transaction fact table.
+
+      Key transformations include:
+        - **Material ID standardization**: Uses COALESCE logic to create `material_id` which links to `dim_item_jc`
+        - **Event type focus**: Concentrates on key product interaction events (PDP views, add to cart, add to favorites)
+        - **Product hierarchy preservation**: Maintains style_id and color_id for product categorization and analysis
+
+      **Joins to other GA4 models:**
+        - Can be joined to `dim_item_jc` on material_id for enriched product attributes
+        - Can be joined to `dim_session_jc` on session_key for session context
+        - Complements `fact_item_transaction_jc` which handles purchase events
+
+      ## Granularity
+
+      The table is at **item-event granularity**, with each row representing a unique item interaction within a GA4 event (excluding purchases). The unique key is `item_key`, which combines event context with specific product variant information.
+
+      Key item-event identifiers include:
+        - `item_key`: Primary unique identifier combining event_key, variant_code, and style_id
+        - `event_key`: Links to the parent GA4 event
+        - `session_key`: Links to the user session
+        - `material_id`: Standardized product identifier (variant_code or style_id)
+        - `style_id`: Product style identifier
+        - `color_id`: Product color variant identifier
+
+      ## Filters
+
+      The model applies specific filtering to focus on non-transactional item interactions:
+
+      1. **Purchase Exclusion**: Explicitly excludes purchase events to separate behavioral from transactional analysis
+
+      2. **Inherited Filtering**: Inherits all filters from `int_ga4__unpack_item_events_jc`, including:
+        - Valid item presence (items is not null)
+        - Valid style IDs (style_id is not null and length < 24)
+        - Data quality improvements (null value handling) 
+
+    columns:
+      - name: item_key
+        description: '{{ doc("int_ga4_item_key") }}'
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "event_date >= current_date - 6"
+          
+      - name: event_key
+        description: '{{ doc("stg_ga4_event_key") }}'
+        data_type: varchar
+        data_tests:
+          - not_null
+          
+      - name: session_key
+        description: '{{ doc("stg_ga4_session_key") }}'
+        data_type: varchar
+        data_tests:
+          - not_null
+          
+      - name: event_name
+        description: '{{ doc("stg_ga4_event_name") }}'
+        data_type: varchar
+              
+      - name: event_date
+        description: '{{ doc("stg_ga4_event_date") }}'
+        data_type: date
+          
+      - name: material_id
+        description: '{{ doc("edw_material_id") }}'
+        data_type: varchar
+        
+      - name: style_id
+        description: '{{ doc("int_ga4_style_id") }}'
+        data_type: varchar
+        
+      - name: color_id
+        description: '{{ doc("int_ga4_color_id") }}'
+        data_type: varchar
+        
+      - name: is_app
+        description: '{{ doc("stg_ga4_is_app") }}'
+        data_type: boolean
+        
+      - name: is_add_to_cart
+        description: '{{ doc("stg_ga4_is_add_to_cart") }}'
+        data_type: boolean
+        
+      - name: is_pdp_view
+        description: '{{ doc("stg_ga4_is_pdp_view") }}'
+        data_type: boolean
+        
+      - name: is_add_to_favorite
+        description: '{{ doc("stg_ga4_is_add_to_favorite") }}. This not implemented, values are placeholder false.'
+        data_type: boolean
+
+      - name: updated_at
+        description: 'Latest timestamp of row update/create'
+        data_type: timestamp

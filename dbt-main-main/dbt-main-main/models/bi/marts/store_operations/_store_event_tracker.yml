@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: store_event_tracker
+    description: >
+        This model is used to aggregate self-reported store event sales and number of events by store number, date, and event type.
+        
+    columns: 
+      - name: date
+        data_type: date
+        description: '{{ doc("store_operations_date")}}'
+        tests:
+          - not_null
+    
+      - name: store_number
+        data_type: integer
+        description: '{{ doc("store_operations_store_number")}}'
+        tests:
+          - not_null
+
+      - name: event_type
+        data_type: string
+        description: '{{ doc("sharepoint_store_event_type") }}'
+        
+     
+      - name: event_sales
+        data_type: double
+        description: '{{ doc("sharepoint_store_event_sales") }}'
+      
+      - name: number_of_events
+        data_type: integer
+        description: '{{ doc("store_operations_number_of_events")}}'
+        

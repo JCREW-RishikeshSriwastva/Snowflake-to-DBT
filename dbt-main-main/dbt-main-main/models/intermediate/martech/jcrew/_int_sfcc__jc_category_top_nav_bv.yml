@@ -1,0 +1,20 @@
+version: 2
+
+models:
+- name: int_sfcc__jc_category_top_nav_bv
+  description: This model processes category navigation data from the J.Crew website,
+    excluding top navigation only categories. It generates links and XML formatted
+    links for categories, which can be used for further data processing or integration.
+  columns:
+  - name: link
+    description: The original link for the category.
+    tests:
+      - not_null
+  - name: cat_link
+    description: The full URL for the category on the J.Crew website.
+    tests:
+      - not_null
+  - name: cat_link_xml
+    description: The category link formatted in XML for integration purposes.
+  - name: hash_cat
+    description: A constant value used for hashing purposes, following existing logic.

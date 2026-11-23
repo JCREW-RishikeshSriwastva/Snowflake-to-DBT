@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_map__mapbranddivisiondepartment
+    description: "stg_map__mapbranddivisiondepartment"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for mapbranddivisiondepartment, a surrogate key based on brandid, departmentid and divisionid."
+        tests:
+          - unique
+      - name: brand_id
+        data_type: varchar
+        description: "{{ doc('map_brand_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: department_id
+        data_type: varchar
+        description: "{{ doc('map_department_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: division_id
+        data_type: varchar
+        description: "division_id in join condition"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: department_code
+        data_type: varchar
+        description: "department_code"
+
+      - name: department_name
+        data_type: varchar
+        description: "department_name"
+

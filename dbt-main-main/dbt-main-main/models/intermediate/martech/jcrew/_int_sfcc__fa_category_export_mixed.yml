@@ -1,0 +1,18 @@
+version: 2
+
+models:
+- name: int_sfcc__fa_category_export_mixed
+  description: This model standardizes the STYLE codes from the stg_sfcc__fa_mixed source by ensuring they are consistently formatted to a length of 5 characters. It is used to prepare data for further analysis or export by providing a uniform STYLE identifier.
+  columns:
+  - name: style
+    description: A standardized identifier for the style, formatted to ensure a consistent length of 5 characters.
+    tests:
+      - not_null
+  - name: canonical_url
+    description: The URL linking to the style on the factory website, formatted for consistency.
+    tests:
+      - not_null
+  - name: style_title
+    description: A cleaned and standardized short description of the style, used for display purposes.
+  - name: long_description
+    description: A cleaned and standardized long description of the style, providing detailed information for display purposes.

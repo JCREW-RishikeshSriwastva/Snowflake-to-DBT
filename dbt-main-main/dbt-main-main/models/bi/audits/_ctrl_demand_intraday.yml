@@ -1,0 +1,91 @@
+version: 2
+
+models:
+  - name: ctrl_demand_intraday
+    description: compares the demand_intraday model with the legacy version of the same model
+    tests:
+      - dbt_expectations.expect_table_row_count_to_equal:
+          value: 0
+          config: 
+            severity: warn
+
+    columns: 
+      - name: A_DATE
+        data_type: number
+        description: legacy table's calendar date
+
+      - name: A_HOUR
+        data_type: number
+        description: legacy table's hour
+
+      - name: A_BRAND
+        data_type: varchar
+        description: legacy table's  brand
+    
+      - name: A_DMD_ORD
+        data_type: number
+        description: legacy table's dmd_ord
+    
+      - name: A_DMD_U
+        data_type: number
+        description: legacy table's dmd_u
+    
+      - name: A_DMD_R
+        data_type: number
+        description: legacy table's dmd_r
+    
+      - name: A_DMD_C
+        data_type: number
+        description: legacy table's dmd_c
+    
+      - name: B_DATE
+        data_type: varchar
+        description: dbt model's date
+        tests:
+        - not_null:
+            config: 
+              severity: warn
+
+      - name: B_HOUR
+        data_type: number
+        description: dbt model's hour
+        tests:
+        - not_null:
+            config: 
+              severity: warn
+    
+      - name: B_BRAND
+        data_type: varchar
+        description: dbt model's brand
+    
+      - name: B_DMD_ORD
+        data_type: number
+        description: dbt model's dmd_ord
+    
+      - name: B_DMD_U
+        data_type: number
+        description: dbt model's dmd_u
+    
+      - name: B_DMD_R
+        data_type: number
+        description: dbt model's dmd_r
+    
+      - name: B_DMD_C
+        data_type: number
+        description: dbt model's dmd_c
+    
+      - name: DMD_ORD_DIFF
+        data_type: number
+        description: dmd_ord difference between legacy and dbt model
+    
+      - name: DMD_U_DIFF
+        data_type: number
+        description: dmd_u difference between legacy and dbt model
+    
+      - name: DMD_R_DIFF
+        data_type: number
+        description: dmd_r difference between legacy and dbt model
+    
+      - name: DMD_C_DIFF
+        data_type: number
+        description: dmd_c difference between legacy and dbt model

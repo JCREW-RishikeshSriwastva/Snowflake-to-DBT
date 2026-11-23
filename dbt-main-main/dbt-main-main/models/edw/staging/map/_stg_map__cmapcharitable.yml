@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_map__cmapcharitable
+    description: "stg_map__cmapcharitable"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for charitable, a surrogate key based on charitableid."
+        tests:
+          - unique
+
+      - name: charitable_id
+        data_type: varchar
+        description: "{{ doc('map_charitable_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: charitable
+        data_type: varchar
+        description: "charitable name in where condition"

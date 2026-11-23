@@ -1,0 +1,33 @@
+version: 2
+
+macros:
+
+  - name: create_xtd_agg_load_join_shift
+    description: |
+      This macro creates a select statement to create XTD Load Join records,specifically for the special
+      LY shifted year XTD types of WTD (rest), WTD (shift) and PD (shift)
+    arguments:
+      - name: table_prefix
+        description: "the abbreviation used to indicate the cte tables in the sql statment generated"
+      - name: year_mode
+        description: "the name of the cte where the macro will query dates related data"
+      - name: xtd_name_date
+        description: "the name of the XTD that will be created"
+      - name: load_into_date_key
+        description: "the date in which the summed date range will be loaded into, in the downstream XTD agg table"
+      - name: cte_name
+        description: "the name of the cte where the macro will query dates related data"
+      - name: LLY_Week_01
+        description: "indicates if the XTD type being created is related to the first week of the year two years after a 53 week year"
+      - name: from_xtd_name_date
+        description: "the xtd where the dates will be taken from to be summed"
+      - name: operator1
+        description: "generic operator used to compare ly_shft_date_key and field2"
+      - name: field2
+        description: "generic field in the where clause"
+      - name: field3
+        description: "generic field in the where clause"
+      - name: operator1
+        description: "generic operator used to compare field3 and field4"
+      - name: field4
+        description: "generic field in the where clause"

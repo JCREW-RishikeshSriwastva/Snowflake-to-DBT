@@ -1,0 +1,112 @@
+version: 2
+
+models:
+  - name: int_pricing__explode_channel_styles
+    description: >
+      **Overview**
+      This models enhances the A073 table with the material_type and then explodes all style_sku's into their component material_ids/
+      For example, material_id 'A7141' is a style_sku and will explode into rows with material_id 'A7141BK00012', 'A7141BL771414'...
+      The condition_number & therefore price is retained for the record with the style_sku
+
+      The logic for this happens in the 'exploded' CTE with the join to mvke_enhanced ON a071.material_id = mvke.pricing_reference_material_id
+
+      **Granularity**  
+            
+      Rows are maintained for each unique distribution channel, sales org, and Material ID combo.
+      We refer to this combination as the channel_pricing_key. This column identifies unique entities but is not unique on the table. 
+      No two channel_pricing_keys should have the same valid_to date.
+      
+    columns:
+      - name: channel_pricing_key
+        data_type: varchar
+        description: '{{ doc("pricing__channel_pricing_key") }}'
+      - name: sales_organization
+        data_type: varchar
+        description: '{{ doc("sap_sales_organization") }}'
+      - name: distribution_channel
+        data_type: varchar
+        description: '{{ doc("sap_distribution_channel") }}'
+      - name: material_id
+        data_type: varchar
+        description: '{{ doc("sap_material_id") }}'
+      - name: pricing_reference_material_id
+        data_type: varchar
+        description: '{{ doc("sap_pricing_reference_material_id") }}'
+      - name: material_type
+        data_type: varchar
+        description: '{{ doc("pricing__material_type") }}'
+      - name: condition_type
+        data_type: varchar
+        description: '{{ doc("sap_condition_type") }}'
+      - name: valid_from
+        data_type: date
+        description: '{{ doc("sap_valid_from") }}'
+      - name: valid_to
+        data_type: date
+        data_tests:
+          - not_null
+        description: '{{ doc("sap_valid_to") }}'
+      - name: amount #should be one amount for each pricing_reference_material_id
+        data_type: number(38,2)
+        description: '{{ doc("sap_rate") }}'
+        data_tests:
+          - not_null
+      - name: currency
+        data_type: varchar
+        description: '{{ doc("sap_currency") }}'
+      - name: price_type
+        data_type: varchar
+        description: '{{ doc("pricing__price_type") }}'
+
+unit_tests:
+  - name: test_channel_style_explosion
+    description: >
+      Check to make sure the hierarchy logic grabs the correct record
+        1. Store.Attached SKU
+        2. Store.SKU
+        3. Channel.Attached SKU
+        4. Channel.SKU
+      Also check that channels are exploded out into individual store rows
+      channel_pricing_key A - check that channel explodes out into multiple store records
+      channel_pricing_key B - check that channel.attached overrides channel.SKU
+      channel_pricing_key C - Only this store exists, it should get through
+      channel_pricing_key D - check that store.Attached SKU overrides store.SKU
+      channel_pricing_key E - check that store overrides channel
+      channel_pricing_key F - store doesn't exist in master data
+    model: int_pricing__explode_channel_styles
+    given:
+      - input: ref('stg_sap__a073')
+        rows:
+          - {client_id: 1, application_id: V, sales_organization: S200, distribution_channel: F4, material_id: B, condition_number: 100, condition_type: VKA0, valid_from: 1900-01-01, valid_to: 9999-01-01, is_deleted: false }
+          - {client_id: 1, application_id: V, sales_organization: S200, distribution_channel: F4, material_id: B1, condition_number: 101, condition_type: VKA0, valid_from: 1900-01-01, valid_to: 9999-01-01, is_deleted: false }
+          - {client_id: 1, application_id: V, sales_organization: S200, distribution_channel: F4, material_id: B4, condition_number: 102, condition_type: VKA0, valid_from: 1900-01-01, valid_to: 9999-01-01, is_deleted: false }
+          - {client_id: 1, application_id: V, sales_organization: S200, distribution_channel: F4, material_id: A, condition_number: 103, condition_type: VKA0, valid_from: 1900-01-01, valid_to: 2020-01-01, is_deleted: false }
+          - {client_id: 1, application_id: V, sales_organization: S200, distribution_channel: F4, material_id: A1, condition_number: 104, condition_type: VKA0, valid_from: 1900-01-01, valid_to: 9999-01-01, is_deleted: false }
+      - input: ref('int_pricing__categorize_materials')
+        rows:
+          - {client_id: 1, sales_organization: S200, distribution_channel: F4, material_id: B1, pricing_reference_material_id: B, material_type: ATTACHED_SKU}
+          - {client_id: 1, sales_organization: S200, distribution_channel: F4, material_id: B, pricing_reference_material_id: NULL, material_type: STYLE_SKU}
+          - {client_id: 1, sales_organization: S200, distribution_channel: F4, material_id: B2, pricing_reference_material_id: B, material_type: ATTACHED_SKU}
+          - {client_id: 1, sales_organization: S200, distribution_channel: F4, material_id: B3, pricing_reference_material_id: B, material_type: ATTACHED_SKU}
+          - {client_id: 1, sales_organization: S200, distribution_channel: F4, material_id: B4, pricing_reference_material_id: NULL, material_type: DETATCHED_SKU}
+          - {client_id: 1, sales_organization: S200, distribution_channel: F4, material_id: A, pricing_reference_material_id: NULL, material_type: STYLE_SKU}
+          - {client_id: 1, sales_organization: S200, distribution_channel: F4, material_id: A1, pricing_reference_material_id: A, material_type: ATTACHED_SKU}
+          - {client_id: 1, sales_organization: S200, distribution_channel: F4, material_id: A2, pricing_reference_material_id: A, material_type: ATTACHED_SKU}
+      - input: ref('stg_sap__konp')
+        rows:
+          - {client_id: 1, condition_type: VKA0, application_id: V, condition_number: 100, rate: 10, is_deleted: false}
+          - {client_id: 1, condition_type: VKA0, application_id: V, condition_number: 101, rate: 15, is_deleted: false}
+          - {client_id: 1, condition_type: VKA0, application_id: V, condition_number: 102, rate: 5, is_deleted: false}
+          - {client_id: 1, condition_type: VKA0, application_id: V, condition_number: 103, rate: 99, is_deleted: false}
+          - {client_id: 1, condition_type: VKA0, application_id: V, condition_number: 104, rate: 80, is_deleted: false}
+    overrides:
+      macros:
+        dbt_utils.star: client_id, sales_organization, distribution_channel, material_id, pricing_reference_material_id, material_type
+
+    expect:
+      rows:
+        - {sales_organization: S200, distribution_channel: F4, material_id: B1, valid_from: 1900-01-01, valid_to: 9999-01-01, amount: 10}
+        - {sales_organization: S200, distribution_channel: F4, material_id: B2, valid_from: 1900-01-01, valid_to: 9999-01-01, amount: 10}
+        - {sales_organization: S200, distribution_channel: F4, material_id: B3, valid_from: 1900-01-01, valid_to: 9999-01-01, amount: 10}
+        - {sales_organization: S200, distribution_channel: F4, material_id: A1, valid_from: 1900-01-01, valid_to: 2020-01-01, amount: 99}
+        - {sales_organization: S200, distribution_channel: F4, material_id: A2, valid_from: 1900-01-01, valid_to: 2020-01-01, amount: 99}     

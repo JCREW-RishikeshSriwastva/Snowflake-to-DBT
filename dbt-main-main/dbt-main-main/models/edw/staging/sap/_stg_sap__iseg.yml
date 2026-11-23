@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: stg_sap__iseg
+    description: >
+      **Purpose**:
+      ISEG holds the line items of a physical inventory document (a stocktake) in SAP Inventory
+      Management (MM-IM). Each row is one material/plant/storage-location being counted within a
+      physical inventory document, and carries both the book-side quantity/value the system
+      expected (BUCHM → book_quantity; WRTBM → book_value_at_cost; BUCHW → book_value_at_retail)
+      and the count-side quantity/value that was actually entered (ERFMG → counted_quantity;
+      WRTZL → count_value_at_cost; VKWRA → value_at_sales_prices_excluding_vat), plus when the
+      count was entered (ZLDAT → count_date). This is the transactional detail behind stocktake
+      reconciliation — comparing "what the books say" vs. "what was counted."
+
+      **Grain**:
+      One row represents one line item of a physical inventory document.
+      The business key is MANDT + IBLNR + GJAHR + ZEILI (client_id + physical_inventory_document_id
+      + physical_inventory_document_year + physical_inventory_line_item_id).
+
+      **SAP Module**:
+      Materials Management (Inventory Management)
+
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for SAP ISEG, a surrogate key based on IBLNR, MANDT, GJAHR and ZEILI."
+        data_tests:
+          - unique
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id') }}"
+      - name: physical_inventory_document_id
+        data_type: varchar
+        description: "{{ doc('sap_physical_inventory_document_id') }}"
+      - name: physical_inventory_document_year
+        data_type: number
+        data_tests:
+          - not_null
+        description: "{{ doc('sap_physical_inventory_document_year') }}"
+      - name: physical_inventory_line_item_id
+        data_type: varchar
+        description: "{{ doc('sap_physical_inventory_line_item_id') }}"
+      - name: count_date
+        data_type: date
+        description: "{{ doc('sap_count_date') }}"
+      - name: store_number
+        data_type: varchar
+        description: "{{ doc('sap_store_number') }}"
+      - name: material_id
+        data_type: varchar
+        description: "{{ doc('sap_material_id') }}"
+      - name: storage_location
+        data_type: varchar
+        description: "{{ doc('sap_storage_location') }}"
+      - name: base_uom
+        data_type: varchar
+        description: "{{ doc('sap_base_uom') }}"
+      - name: book_quantity
+        data_type: decimal
+        description: "{{ doc('sap_book_quantity') }}"
+      - name: counted_quantity
+        data_type: decimal
+        description: "{{ doc('sap_counted_quantity') }}"
+      - name: book_value_at_retail
+        data_type: decimal
+        description: "{{ doc('sap_book_value_at_retail') }}"
+      - name: book_value_at_cost
+        data_type: decimal
+        description: "{{ doc('sap_book_value_at_cost') }}"
+      - name: count_value_at_cost
+        data_type: decimal
+        description: "{{ doc('sap_count_value_at_cost') }}"
+      - name: value_at_sales_prices_excluding_vat
+        data_type: decimal
+        description: "{{ doc('sap_value_at_sales_prices_excluding_vat') }}"
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        data_type: boolean
+        description: "{{ doc('sap_is_deleted') }}"

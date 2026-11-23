@@ -1,0 +1,6 @@
+tap "homebrew/bundle"
+
+brew "pyenv"
+brew "python@3.11"
+
+cask "snowflake-snowsql"

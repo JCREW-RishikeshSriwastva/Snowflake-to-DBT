@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_mif__jc_bv_ratings
+    description: "Stage model of JCrew BV Ratings"
+    columns:
+      - name: _fivetran_id
+        data_type: varchar
+        description: "fivetran id"
+      - name: rating_range
+        data_type: varchar
+        description: "ratings range"
+      - name: load_dt
+        data_type: datetime
+        description: "load datetime"
+      - name: average_user_rating
+        data_type: varchar
+        description: "average user rating"
+      - name: product_page_url
+        data_type: varchar
+        description: "product page URL"
+      - name: product_name
+        data_type: varchar
+        description: "product name"
+      - name: category_name
+        data_type: varchar
+        description: "category name"
+      - name: total_reviews
+        data_type: varchar
+        description: "total reviews"
+      - name: is_in_stock
+        data_type: varchar
+        description: "In stock indicator"
+      - name: product_code
+        data_type: varchar
+        description: "Product Code or SKU"
+        tests:
+          - not_null
+          - unique
+      - name: image_url
+        data_type: varchar
+        description: "Image URL"
+      - name: brand
+        data_type: varchar
+        description: "Brand - jc or fa"
+      - name: _fivetran_deleted
+        data_type: varchar
+        description: "fivetran deleted indicator"
+      - name: _fivetran_synced
+        data_type: varchar
+        description: "fivetran synced"

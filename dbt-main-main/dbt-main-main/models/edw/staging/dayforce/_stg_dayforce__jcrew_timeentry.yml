@@ -1,0 +1,296 @@
+version: 2
+
+models:
+  - name: stg_dayforce__jcrew_timeentry
+    description: >
+      Staged Dayforce TimeEntry punches from INBOUND.DAYFORCE.JCREW_TIMEENTRY
+      (Fivetran CSV, daily). One row per punch / time-entry event.
+      Grain: store_number + punch_start_date + punch_start_time + punch_end_date
+      + punch_end_time + period_type + employee_number (BW ADSO MOVE key).
+      Typing, LPAD, name trims, boolean conversion, and numeric coercion happen
+      here. Incremental merge: new export dates from `_file` only (YYYYMMDD in
+      Jcrew_TimeEntryExport_YYYYMMDD.csv, not the full path), last-wins QUALIFY
+      in the batch, upsert new or changed keys on `time_entry_key`. Punches that
+      age out of the 30-day export window are not deleted. Store, fiscal
+      calendar, and hours-extract attributes are not joined. Plant-prefix
+      filters are deferred to later layers.
+      An existing punch is restaged only when punch_hash, net_hours,
+      labour_metric_hours, pay_code_name, or punch_cross_reference changes.
+      Employee, org, position, schedule, and pay-setup columns are sticky
+      until their dimensions exist — see ADR-0007.
+    meta:
+      decision_records:
+        - ADR-0007
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - store_number
+            - punch_start_date
+            - punch_start_time
+            - punch_end_date
+            - punch_end_time
+            - period_type
+            - employee_number
+          config:
+            severity: warn
+    columns:
+      - name: time_entry_key
+        data_type: varchar
+        description: >
+          Surrogate key for one Dayforce punch / time-entry row. Hash of
+          store_number, punch_start_date, punch_start_time, punch_end_date,
+          punch_end_time, period_type, and employee_number. Incremental merge
+          key; nullable end date/time cannot be used in a Snowflake MERGE ON.
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                severity: warn
+
+      - name: store_number
+        data_type: varchar
+        description: >
+          Store / location where the punch occurred (Dayforce ORG_CODE).
+          Identifies a physical retail location, not an SAP plant.
+          Trimmed; some plants (837-846) arrive with a trailing space.
+        data_tests:
+          - not_null
+
+      - name: punch_start_date
+        data_type: date
+        description: >
+          Start date of the punch (clock-in). Source YYYYMMDD; blank and 00000000
+          become null. Use this for calendar joins (replaces legacy CALDAY /
+          calendar_date).
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+
+      - name: punch_start_time
+        data_type: time
+        description: Start time of the punch (clock-in). Source HHMMSS.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: time
+
+      - name: punch_end_date
+        data_type: date
+        description: >
+          End date of the punch (clock-out). Source YYYYMMDD; blank and 00000000
+          become null. Open punches with no clock-out are null.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+
+      - name: punch_end_time
+        data_type: time
+        description: >
+          End time of the punch (clock-out). Source HHMMSS. Open punches with no
+          clock-out are null.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: time
+
+      - name: period_type
+        data_type: varchar
+        description: >
+          Period type for the shift. Values include SHIFT, MEAL, TRANSFER, and BREAK
+          (Dayforce PUNCH_SHIFTTYPE). Part of the punch grain.
+        data_tests:
+          - not_null
+
+      - name: employee_number
+        data_type: varchar
+        description: >
+          Dayforce employee number, left-padded with zeros to 8 characters.
+          Not a retail sales order; BW reused RT_SALESNO for this identifier.
+        data_tests:
+          - not_null
+
+      - name: employee_first_name
+        data_type: varchar
+        description: Employee first name from Dayforce, trimmed to 30 characters (BW length).
+
+      - name: employee_last_name
+        data_type: varchar
+        description: Employee last name from Dayforce, trimmed to 30 characters (BW length).
+
+      - name: hire_date
+        data_type: date
+        description: Employee hire date from Dayforce. Blank and 00000000 are stored as null.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+
+      - name: seniority_date
+        data_type: date
+        description: Employee seniority date from Dayforce. Blank and 00000000 are stored as null.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+
+      - name: org_name
+        data_type: varchar
+        description: >
+          Dayforce organization name, typically store number + store name + department
+          (ORG_NAME).
+
+      - name: org_code_detail
+        data_type: varchar
+        description: Organization code description from Dayforce (e.g. MGMT, Selling, Support).
+
+      - name: position_clock_code
+        data_type: varchar
+        description: Position clock code from Dayforce (e.g. Store Director, SELLING, MGMT).
+
+      - name: position_department
+        data_type: varchar
+        description: Position department name (e.g. Mgmt, Selling, Support).
+
+      - name: position_dept_reference
+        data_type: varchar
+        description: Position department cross-reference code (e.g. MGMT, SELLING).
+
+      - name: position_job_rank
+        data_type: varchar
+        description: >
+          Position job rank as a 2-character code (e.g. 02, 04, 06).
+          Legacy BW name ZPOS_JBRK referred to this as a break; it is rank.
+
+      - name: position_job_name
+        data_type: varchar
+        description: Position job name from Dayforce.
+
+      - name: position_job_reference
+        data_type: varchar
+        description: Position job cross-reference code from Dayforce.
+
+      - name: position_name
+        data_type: varchar
+        description: Position name (e.g. Store Director, Sales Associate).
+
+      - name: is_non_service_position
+        data_type: boolean
+        description: >
+          True when Dayforce flags the position as non-service
+          (POSITION_ISNONSERVICE). BW stored True/False strings.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: boolean
+
+      - name: punch_hash
+        data_type: varchar
+        description: Hash uniquely identifying the punch record (SHA-1, 40 characters). Not padded.
+
+      - name: schedule_hash
+        data_type: varchar
+        description: Hash identifying the associated schedule (SHA-1, 40 characters).
+
+      - name: schedule_meal_hash
+        data_type: varchar
+        description: Hash identifying the schedule meal / meal-break segment (SHA-1).
+
+      - name: punch_period_start_ts
+        data_type: timestamp_ntz
+        description: >
+          Punch pay-period start. Source is a 14-character stamp parsed as
+          YYYYMMDDHH24MISS; invalid values are null.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: timestamp_ntz
+
+      - name: punch_period_end_ts
+        data_type: timestamp_ntz
+        description: >
+          Punch pay-period end. Source is a 14-character stamp parsed as
+          YYYYMMDDHH24MISS; invalid values are null.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: timestamp_ntz
+
+      - name: transaction_time
+        data_type: date
+        description: >
+          Transaction date. Despite the name, the source contains only a date
+          in the last 8 characters of TRANSACTION_TIMESTAMP.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+
+      - name: store_docket
+        data_type: varchar
+        description: Store docket reference from Dayforce. Mostly null.
+
+      - name: pay_code_name
+        data_type: varchar
+        description: Pay code name (e.g. FAC, INV, MTP). About 4% of rows are populated.
+
+      - name: punch_cross_reference
+        data_type: varchar
+        description: Cross-reference identifier for the punch / pay code (Dayforce PCODE_XREF).
+
+      - name: pay_group
+        data_type: varchar
+        description: Pay group name (e.g. USA-Eastern, USA-Central, USA-Pacific).
+
+      - name: pay_group_reference
+        data_type: varchar
+        description: Pay group cross-reference (e.g. US_Eastern, US_Central).
+
+      - name: pay_type_name
+        data_type: varchar
+        description: Pay type name (e.g. Hourly Part-Time, Salary Full-Time).
+
+      - name: pay_type_reference
+        data_type: varchar
+        description: Pay type cross-reference (e.g. HourlyPT, SalaryFT).
+
+      - name: pay_period_start_date
+        data_type: date
+        description: Pay-group period start date from Dayforce.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+
+      - name: pay_period_end_date
+        data_type: date
+        description: Pay-group period end date from Dayforce.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+
+      - name: labour_metric_hours
+        data_type: number
+        description: Labour metric hours for the punch. Key workforce-planning measure.
+
+      - name: net_hours
+        data_type: number
+        description: >
+          Net hours worked on the punch after breaks. TRANSFER shifts with a null
+          source value are stored as 0, matching BW numeric coercion.
+
+      - name: source_file_date
+        data_type: date
+        description: >
+          Export date parsed from `_file` (`Jcrew_TimeEntryExport_YYYYMMDD.csv`).
+          Incremental watermark so path prefixes like `/archive/` cannot reorder files.
+
+      - name: source_file
+        data_type: varchar
+        description: >
+          Fivetran `_file` path, e.g.
+          `/jcrew/Export/PunchExport/archive/Jcrew_TimeEntryExport_20260822.csv`.
+          Audit only; delta filter uses `source_file_date`.
+
+      - name: last_synced_at
+        data_type: timestamp_tz
+        description: Timestamp at which Fivetran last synced this inbound row.
+
+      - name: is_deleted
+        data_type: boolean
+        description: >
+          Fivetran `_fivetran_deleted` when the connector exposes it; otherwise
+          null. Kept in staging for debugging only. This rolling-CSV load is
+          not expected to delete rows. Not passed to the intermediate or mart.

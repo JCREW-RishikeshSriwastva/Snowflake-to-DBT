@@ -1,0 +1,39 @@
+version: 2
+
+models:
+- name: int_fa_bv_products_styles_base
+  description: This model consolidates product style information, including unique
+    identifiers, pricing, inventory, and source data. It integrates data from various
+    sources to provide a comprehensive view of product styles, facilitating inventory
+    management and pricing strategies.
+  columns:
+  - name: style
+    description: The unique identifier for each product style.
+    tests:
+      - not_null
+      - unique
+  - name: upcs_or_eans
+    description: The universal product codes (UPCs) or European Article Numbers (EANs)
+      associated with the product style.
+  - name: upcs_or_eans_xml
+    description: The UPCs or EANs formatted as XML for the product style.
+  - name: sku_source
+    description: Indicates the source of the SKU, whether it is a GTIN or EAN.
+  - name: attribute_highest_price
+    description: The highest listed price for the product style in US dollars.
+  - name: attribute_lowest_price
+    description: The lowest sale price for the product style in US dollars.
+  - name: attribute_inventory
+    description: The total inventory available for the product style, including on-hand
+      and on-order quantities.
+  - name: attribute_full_price_product
+    description: A boolean indicating if the product style is sold at full price.
+  - name: attribute_highest_price_xml
+    description: The highest price formatted as XML for the product style.
+  - name: attribute_lowest_price_xml
+    description: The lowest price formatted as XML for the product style.
+  - name: attribute_inventory_xml
+    description: The inventory quantity formatted as XML for the product style.
+  - name: attribute_full_price_product_xml
+    description: Indicates if the product style is sold at full price, formatted as
+      XML.

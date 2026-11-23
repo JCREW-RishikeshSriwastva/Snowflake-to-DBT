@@ -1,0 +1,12 @@
+models:
+- name: mkt_mw_bv_categories
+  description: This model maps department names to their external identifiers, providing
+    a reference for categorizing products within the marketing data warehouse.
+  columns:
+  - name: externalid
+    description: The unique identifier for a department, used for external reference.
+    tests:
+      - not_null
+      - unique
+  - name: name
+    description: The name of the department, used for categorization purposes.

@@ -1,0 +1,37 @@
+models:
+- name: int_sfcc__cpr__jc_sku_active
+  description: This model identifies active SKUs for sale, integrating category and
+    eligibility data to determine sale-only items. It is used to manage and analyze
+    product availability and sales status.
+  columns:
+  - name: style
+    description: The style identifier for the product.
+  - name: sku
+    description: The stock keeping unit identifier for the product.
+    tests:
+      - not_null
+      - unique
+  - name: sku_status
+    description: The status of the SKU, indicating its availability.
+  - name: style_status
+    description: The status of the style, indicating its availability.
+  - name: jc
+    description: Flag indicating if the product is available in JC.
+  - name: fa
+    description: Flag indicating if the product is available in FA.
+  - name: jcprv
+    description: Flag indicating if the product is available in JCPRV.
+  - name: faprv
+    description: Flag indicating if the product is available in FAPRV.
+  - name: sale
+    description: Indicator of the sale status of the product.
+  - name: load_dt
+    description: The date the data was loaded.
+  - name: delete_flag
+    description: Flag indicating if the product is marked for deletion.
+  - name: category_id
+    description: The identifier for the product's category.
+  - name: canonical_cat_id
+    description: The canonical category identifier for the product.
+  - name: sale_only
+    description: Boolean indicating if the product is available for sale only.

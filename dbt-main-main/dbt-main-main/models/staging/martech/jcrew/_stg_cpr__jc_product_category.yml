@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_cpr__jc_product_category
+    description: "Stage model of JCrew And Factory Product Categort, derived from CPR's table \"jc_mh_category\"."
+    columns:
+      - name: cat_cd
+        data_type: varchar
+        description: "Unique key for the table."
+        tests:
+          - not_null
+          - unique
+
+      - name: cat_desc
+        data_type: varchar
+        description: "Description for cat_cd."
+      
+      - name: class_cd
+        data_type: varchar
+        description: "Class code associated with cat_cd."
+
+      - name: load_dt
+        data_type: timestamp_ntz
+        description: "Category load date."

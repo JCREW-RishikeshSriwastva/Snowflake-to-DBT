@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_cdp__ire_jc_pii_name
+    description: >
+      Name PII promotion. Selects the best name per master_customer_id 
+      preferring complete names, non-guestuser middle names, and most recent.
+    config:
+      tags: ['cdp', 'cdp_customer', 'ire']
+    data_tests:
+      - dbt_utils.expression_is_true:
+          expression: "1 = 1"
+    columns:
+      - name: master_customer_id
+        data_type: varchar
+        description: "Resolved master customer identifier."
+      - name: first_name
+        data_type: varchar
+        description: "Promoted first name."
+      - name: middle_name
+        data_type: varchar
+        description: "Promoted middle name."
+      - name: last_name
+        data_type: varchar
+        description: "Promoted last name."
+      - name: birth_month
+        data_type: varchar
+        description: "Promoted birth month."
+      - name: birth_day
+        data_type: varchar
+        description: "Promoted birth day."

@@ -1,0 +1,1577 @@
+version: 2
+
+models:
+  - name: stg_cdp_original_jc__c_customerappend
+    description: "J.Crew version of c_customerappend table"
+    columns:
+      - name: ID
+        description: "ID"
+        data_type: TEXT
+        data_tests:
+          - unique
+      - name: DELETEFLAG
+        description: "DELETEFLAG"
+        data_type: BOOLEAN
+      - name: TENANTID
+        description: "TENANTID"
+        data_type: NUMBER(38,0)
+      - name: SOURCESYSTEMID
+        description: "SOURCESYSTEMID"
+        data_type: TEXT
+      - name: BATCH
+        description: "BATCH"
+        data_type: TEXT
+      - name: ROWCREATED
+        description: "ROWCREATED"
+        data_type: TIMESTAMP_NTZ
+      - name: ROWMODIFIED
+        description: "ROWMODIFIED"
+        data_type: TIMESTAMP_NTZ
+      - name: SOURCEC_CUSTOMERAPPENDNUMBER
+        description: "SOURCEC_CUSTOMERAPPENDNUMBER"
+        data_type: TEXT
+      - name: C_MASTERCUSTOMERID
+        description: "C_MASTERCUSTOMERID"
+        data_type: TEXT
+      - name: C_FIRSTNAME
+        description: "C_FIRSTNAME"
+        data_type: TEXT
+      - name: C_MIDDLENAME
+        description: "C_MIDDLENAME"
+        data_type: TEXT
+      - name: C_LASTNAME
+        description: "C_LASTNAME"
+        data_type: TEXT
+      - name: C_EMAILADDRESS
+        description: "C_EMAILADDRESS"
+        data_type: TEXT
+      - name: C_ADDRESS1
+        description: "C_ADDRESS1"
+        data_type: TEXT
+      - name: C_ADDRESS2
+        description: "C_ADDRESS2"
+        data_type: TEXT
+      - name: C_CITY
+        description: "C_CITY"
+        data_type: TEXT
+      - name: C_STATE
+        description: "C_STATE"
+        data_type: TEXT
+      - name: C_ZIP
+        description: "C_ZIP"
+        data_type: TEXT
+      - name: C_COUNTRY
+        description: "C_COUNTRY"
+        data_type: TEXT
+      - name: C_PHONE
+        description: "C_PHONE"
+        data_type: TEXT
+      - name: C_SENDDATE
+        description: "C_SENDDATE"
+        data_type: TIMESTAMP_NTZ
+      - name: C_APPENDATTRIBUTE1
+        description: "C_APPENDATTRIBUTE1"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE2
+        description: "C_APPENDATTRIBUTE2"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE3
+        description: "C_APPENDATTRIBUTE3"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE4
+        description: "C_APPENDATTRIBUTE4"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE5
+        description: "C_APPENDATTRIBUTE5"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE6
+        description: "C_APPENDATTRIBUTE6"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE7
+        description: "C_APPENDATTRIBUTE7"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE8
+        description: "C_APPENDATTRIBUTE8"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE9
+        description: "C_APPENDATTRIBUTE9"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE10
+        description: "C_APPENDATTRIBUTE10"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE11
+        description: "C_APPENDATTRIBUTE11"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE12
+        description: "C_APPENDATTRIBUTE12"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE13
+        description: "C_APPENDATTRIBUTE13"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE14
+        description: "C_APPENDATTRIBUTE14"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE15
+        description: "C_APPENDATTRIBUTE15"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE16
+        description: "C_APPENDATTRIBUTE16"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE17
+        description: "C_APPENDATTRIBUTE17"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE18
+        description: "C_APPENDATTRIBUTE18"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE19
+        description: "C_APPENDATTRIBUTE19"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE20
+        description: "C_APPENDATTRIBUTE20"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE21
+        description: "C_APPENDATTRIBUTE21"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE22
+        description: "C_APPENDATTRIBUTE22"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE23
+        description: "C_APPENDATTRIBUTE23"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE24
+        description: "C_APPENDATTRIBUTE24"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE25
+        description: "C_APPENDATTRIBUTE25"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE26
+        description: "C_APPENDATTRIBUTE26"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE27
+        description: "C_APPENDATTRIBUTE27"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE28
+        description: "C_APPENDATTRIBUTE28"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE29
+        description: "C_APPENDATTRIBUTE29"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE30
+        description: "C_APPENDATTRIBUTE30"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE31
+        description: "C_APPENDATTRIBUTE31"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE32
+        description: "C_APPENDATTRIBUTE32"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE33
+        description: "C_APPENDATTRIBUTE33"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE34
+        description: "C_APPENDATTRIBUTE34"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE35
+        description: "C_APPENDATTRIBUTE35"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE36
+        description: "C_APPENDATTRIBUTE36"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE37
+        description: "C_APPENDATTRIBUTE37"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE38
+        description: "C_APPENDATTRIBUTE38"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE39
+        description: "C_APPENDATTRIBUTE39"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE40
+        description: "C_APPENDATTRIBUTE40"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE41
+        description: "C_APPENDATTRIBUTE41"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE42
+        description: "C_APPENDATTRIBUTE42"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE43
+        description: "C_APPENDATTRIBUTE43"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE44
+        description: "C_APPENDATTRIBUTE44"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE45
+        description: "C_APPENDATTRIBUTE45"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE46
+        description: "C_APPENDATTRIBUTE46"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE47
+        description: "C_APPENDATTRIBUTE47"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE48
+        description: "C_APPENDATTRIBUTE48"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE49
+        description: "C_APPENDATTRIBUTE49"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE50
+        description: "C_APPENDATTRIBUTE50"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE51
+        description: "C_APPENDATTRIBUTE51"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE52
+        description: "C_APPENDATTRIBUTE52"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE53
+        description: "C_APPENDATTRIBUTE53"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE54
+        description: "C_APPENDATTRIBUTE54"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE55
+        description: "C_APPENDATTRIBUTE55"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE56
+        description: "C_APPENDATTRIBUTE56"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE57
+        description: "C_APPENDATTRIBUTE57"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE58
+        description: "C_APPENDATTRIBUTE58"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE59
+        description: "C_APPENDATTRIBUTE59"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE60
+        description: "C_APPENDATTRIBUTE60"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE61
+        description: "C_APPENDATTRIBUTE61"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE62
+        description: "C_APPENDATTRIBUTE62"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE63
+        description: "C_APPENDATTRIBUTE63"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE64
+        description: "C_APPENDATTRIBUTE64"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE65
+        description: "C_APPENDATTRIBUTE65"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE66
+        description: "C_APPENDATTRIBUTE66"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE67
+        description: "C_APPENDATTRIBUTE67"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE68
+        description: "C_APPENDATTRIBUTE68"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE69
+        description: "C_APPENDATTRIBUTE69"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE70
+        description: "C_APPENDATTRIBUTE70"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE71
+        description: "C_APPENDATTRIBUTE71"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE72
+        description: "C_APPENDATTRIBUTE72"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE73
+        description: "C_APPENDATTRIBUTE73"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE74
+        description: "C_APPENDATTRIBUTE74"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE75
+        description: "C_APPENDATTRIBUTE75"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE76
+        description: "C_APPENDATTRIBUTE76"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE77
+        description: "C_APPENDATTRIBUTE77"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE78
+        description: "C_APPENDATTRIBUTE78"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE79
+        description: "C_APPENDATTRIBUTE79"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE80
+        description: "C_APPENDATTRIBUTE80"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE81
+        description: "C_APPENDATTRIBUTE81"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE82
+        description: "C_APPENDATTRIBUTE82"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE83
+        description: "C_APPENDATTRIBUTE83"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE84
+        description: "C_APPENDATTRIBUTE84"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE85
+        description: "C_APPENDATTRIBUTE85"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE86
+        description: "C_APPENDATTRIBUTE86"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE87
+        description: "C_APPENDATTRIBUTE87"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE88
+        description: "C_APPENDATTRIBUTE88"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE89
+        description: "C_APPENDATTRIBUTE89"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE90
+        description: "C_APPENDATTRIBUTE90"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE91
+        description: "C_APPENDATTRIBUTE91"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE92
+        description: "C_APPENDATTRIBUTE92"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE93
+        description: "C_APPENDATTRIBUTE93"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE94
+        description: "C_APPENDATTRIBUTE94"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE95
+        description: "C_APPENDATTRIBUTE95"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE96
+        description: "C_APPENDATTRIBUTE96"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE97
+        description: "C_APPENDATTRIBUTE97"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE98
+        description: "C_APPENDATTRIBUTE98"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE99
+        description: "C_APPENDATTRIBUTE99"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE100
+        description: "C_APPENDATTRIBUTE100"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE101
+        description: "C_APPENDATTRIBUTE101"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE102
+        description: "C_APPENDATTRIBUTE102"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE103
+        description: "C_APPENDATTRIBUTE103"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE104
+        description: "C_APPENDATTRIBUTE104"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE105
+        description: "C_APPENDATTRIBUTE105"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE106
+        description: "C_APPENDATTRIBUTE106"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE107
+        description: "C_APPENDATTRIBUTE107"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE108
+        description: "C_APPENDATTRIBUTE108"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE109
+        description: "C_APPENDATTRIBUTE109"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE110
+        description: "C_APPENDATTRIBUTE110"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE111
+        description: "C_APPENDATTRIBUTE111"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE112
+        description: "C_APPENDATTRIBUTE112"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE113
+        description: "C_APPENDATTRIBUTE113"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE114
+        description: "C_APPENDATTRIBUTE114"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE115
+        description: "C_APPENDATTRIBUTE115"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE116
+        description: "C_APPENDATTRIBUTE116"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE117
+        description: "C_APPENDATTRIBUTE117"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE118
+        description: "C_APPENDATTRIBUTE118"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE119
+        description: "C_APPENDATTRIBUTE119"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE120
+        description: "C_APPENDATTRIBUTE120"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE121
+        description: "C_APPENDATTRIBUTE121"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE122
+        description: "C_APPENDATTRIBUTE122"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE123
+        description: "C_APPENDATTRIBUTE123"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE124
+        description: "C_APPENDATTRIBUTE124"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE125
+        description: "C_APPENDATTRIBUTE125"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE126
+        description: "C_APPENDATTRIBUTE126"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE127
+        description: "C_APPENDATTRIBUTE127"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE128
+        description: "C_APPENDATTRIBUTE128"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE129
+        description: "C_APPENDATTRIBUTE129"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE130
+        description: "C_APPENDATTRIBUTE130"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE131
+        description: "C_APPENDATTRIBUTE131"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE132
+        description: "C_APPENDATTRIBUTE132"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE133
+        description: "C_APPENDATTRIBUTE133"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE134
+        description: "C_APPENDATTRIBUTE134"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE135
+        description: "C_APPENDATTRIBUTE135"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE136
+        description: "C_APPENDATTRIBUTE136"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE137
+        description: "C_APPENDATTRIBUTE137"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE138
+        description: "C_APPENDATTRIBUTE138"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE139
+        description: "C_APPENDATTRIBUTE139"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE140
+        description: "C_APPENDATTRIBUTE140"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE141
+        description: "C_APPENDATTRIBUTE141"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE142
+        description: "C_APPENDATTRIBUTE142"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE143
+        description: "C_APPENDATTRIBUTE143"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE144
+        description: "C_APPENDATTRIBUTE144"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE145
+        description: "C_APPENDATTRIBUTE145"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE146
+        description: "C_APPENDATTRIBUTE146"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE147
+        description: "C_APPENDATTRIBUTE147"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE148
+        description: "C_APPENDATTRIBUTE148"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE149
+        description: "C_APPENDATTRIBUTE149"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE150
+        description: "C_APPENDATTRIBUTE150"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE151
+        description: "C_APPENDATTRIBUTE151"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE152
+        description: "C_APPENDATTRIBUTE152"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE153
+        description: "C_APPENDATTRIBUTE153"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE154
+        description: "C_APPENDATTRIBUTE154"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE155
+        description: "C_APPENDATTRIBUTE155"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE156
+        description: "C_APPENDATTRIBUTE156"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE157
+        description: "C_APPENDATTRIBUTE157"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE158
+        description: "C_APPENDATTRIBUTE158"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE159
+        description: "C_APPENDATTRIBUTE159"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE160
+        description: "C_APPENDATTRIBUTE160"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE161
+        description: "C_APPENDATTRIBUTE161"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE162
+        description: "C_APPENDATTRIBUTE162"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE163
+        description: "C_APPENDATTRIBUTE163"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE164
+        description: "C_APPENDATTRIBUTE164"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE165
+        description: "C_APPENDATTRIBUTE165"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE166
+        description: "C_APPENDATTRIBUTE166"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE167
+        description: "C_APPENDATTRIBUTE167"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE168
+        description: "C_APPENDATTRIBUTE168"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE169
+        description: "C_APPENDATTRIBUTE169"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE170
+        description: "C_APPENDATTRIBUTE170"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE171
+        description: "C_APPENDATTRIBUTE171"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE172
+        description: "C_APPENDATTRIBUTE172"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE173
+        description: "C_APPENDATTRIBUTE173"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE174
+        description: "C_APPENDATTRIBUTE174"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE175
+        description: "C_APPENDATTRIBUTE175"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE176
+        description: "C_APPENDATTRIBUTE176"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE177
+        description: "C_APPENDATTRIBUTE177"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE178
+        description: "C_APPENDATTRIBUTE178"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE179
+        description: "C_APPENDATTRIBUTE179"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE180
+        description: "C_APPENDATTRIBUTE180"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE181
+        description: "C_APPENDATTRIBUTE181"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE182
+        description: "C_APPENDATTRIBUTE182"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE183
+        description: "C_APPENDATTRIBUTE183"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE184
+        description: "C_APPENDATTRIBUTE184"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE185
+        description: "C_APPENDATTRIBUTE185"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE186
+        description: "C_APPENDATTRIBUTE186"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE187
+        description: "C_APPENDATTRIBUTE187"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE188
+        description: "C_APPENDATTRIBUTE188"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE189
+        description: "C_APPENDATTRIBUTE189"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE190
+        description: "C_APPENDATTRIBUTE190"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE191
+        description: "C_APPENDATTRIBUTE191"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE192
+        description: "C_APPENDATTRIBUTE192"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE193
+        description: "C_APPENDATTRIBUTE193"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE194
+        description: "C_APPENDATTRIBUTE194"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE195
+        description: "C_APPENDATTRIBUTE195"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE196
+        description: "C_APPENDATTRIBUTE196"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE197
+        description: "C_APPENDATTRIBUTE197"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE198
+        description: "C_APPENDATTRIBUTE198"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE199
+        description: "C_APPENDATTRIBUTE199"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE200
+        description: "C_APPENDATTRIBUTE200"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE201
+        description: "C_APPENDATTRIBUTE201"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE202
+        description: "C_APPENDATTRIBUTE202"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE203
+        description: "C_APPENDATTRIBUTE203"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE204
+        description: "C_APPENDATTRIBUTE204"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE205
+        description: "C_APPENDATTRIBUTE205"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE206
+        description: "C_APPENDATTRIBUTE206"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE207
+        description: "C_APPENDATTRIBUTE207"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE208
+        description: "C_APPENDATTRIBUTE208"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE209
+        description: "C_APPENDATTRIBUTE209"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE210
+        description: "C_APPENDATTRIBUTE210"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE211
+        description: "C_APPENDATTRIBUTE211"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE212
+        description: "C_APPENDATTRIBUTE212"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE213
+        description: "C_APPENDATTRIBUTE213"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE214
+        description: "C_APPENDATTRIBUTE214"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE215
+        description: "C_APPENDATTRIBUTE215"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE216
+        description: "C_APPENDATTRIBUTE216"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE217
+        description: "C_APPENDATTRIBUTE217"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE218
+        description: "C_APPENDATTRIBUTE218"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE219
+        description: "C_APPENDATTRIBUTE219"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE220
+        description: "C_APPENDATTRIBUTE220"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE221
+        description: "C_APPENDATTRIBUTE221"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE222
+        description: "C_APPENDATTRIBUTE222"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE223
+        description: "C_APPENDATTRIBUTE223"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE224
+        description: "C_APPENDATTRIBUTE224"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE225
+        description: "C_APPENDATTRIBUTE225"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE226
+        description: "C_APPENDATTRIBUTE226"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE227
+        description: "C_APPENDATTRIBUTE227"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE228
+        description: "C_APPENDATTRIBUTE228"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE229
+        description: "C_APPENDATTRIBUTE229"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE230
+        description: "C_APPENDATTRIBUTE230"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE231
+        description: "C_APPENDATTRIBUTE231"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE232
+        description: "C_APPENDATTRIBUTE232"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE233
+        description: "C_APPENDATTRIBUTE233"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE234
+        description: "C_APPENDATTRIBUTE234"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE235
+        description: "C_APPENDATTRIBUTE235"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE236
+        description: "C_APPENDATTRIBUTE236"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE237
+        description: "C_APPENDATTRIBUTE237"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE238
+        description: "C_APPENDATTRIBUTE238"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE239
+        description: "C_APPENDATTRIBUTE239"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE240
+        description: "C_APPENDATTRIBUTE240"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE241
+        description: "C_APPENDATTRIBUTE241"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE242
+        description: "C_APPENDATTRIBUTE242"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE243
+        description: "C_APPENDATTRIBUTE243"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE244
+        description: "C_APPENDATTRIBUTE244"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE245
+        description: "C_APPENDATTRIBUTE245"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE246
+        description: "C_APPENDATTRIBUTE246"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE247
+        description: "C_APPENDATTRIBUTE247"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE248
+        description: "C_APPENDATTRIBUTE248"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE249
+        description: "C_APPENDATTRIBUTE249"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE250
+        description: "C_APPENDATTRIBUTE250"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE251
+        description: "C_APPENDATTRIBUTE251"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE252
+        description: "C_APPENDATTRIBUTE252"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE253
+        description: "C_APPENDATTRIBUTE253"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE254
+        description: "C_APPENDATTRIBUTE254"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE255
+        description: "C_APPENDATTRIBUTE255"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE256
+        description: "C_APPENDATTRIBUTE256"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE257
+        description: "C_APPENDATTRIBUTE257"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE258
+        description: "C_APPENDATTRIBUTE258"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE259
+        description: "C_APPENDATTRIBUTE259"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE260
+        description: "C_APPENDATTRIBUTE260"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE261
+        description: "C_APPENDATTRIBUTE261"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE262
+        description: "C_APPENDATTRIBUTE262"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE263
+        description: "C_APPENDATTRIBUTE263"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE264
+        description: "C_APPENDATTRIBUTE264"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE265
+        description: "C_APPENDATTRIBUTE265"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE266
+        description: "C_APPENDATTRIBUTE266"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE267
+        description: "C_APPENDATTRIBUTE267"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE268
+        description: "C_APPENDATTRIBUTE268"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE269
+        description: "C_APPENDATTRIBUTE269"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE270
+        description: "C_APPENDATTRIBUTE270"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE271
+        description: "C_APPENDATTRIBUTE271"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE272
+        description: "C_APPENDATTRIBUTE272"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE273
+        description: "C_APPENDATTRIBUTE273"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE274
+        description: "C_APPENDATTRIBUTE274"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE275
+        description: "C_APPENDATTRIBUTE275"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE276
+        description: "C_APPENDATTRIBUTE276"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE277
+        description: "C_APPENDATTRIBUTE277"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE278
+        description: "C_APPENDATTRIBUTE278"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE279
+        description: "C_APPENDATTRIBUTE279"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE280
+        description: "C_APPENDATTRIBUTE280"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE281
+        description: "C_APPENDATTRIBUTE281"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE282
+        description: "C_APPENDATTRIBUTE282"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE283
+        description: "C_APPENDATTRIBUTE283"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE284
+        description: "C_APPENDATTRIBUTE284"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE285
+        description: "C_APPENDATTRIBUTE285"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE286
+        description: "C_APPENDATTRIBUTE286"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE287
+        description: "C_APPENDATTRIBUTE287"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE288
+        description: "C_APPENDATTRIBUTE288"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE289
+        description: "C_APPENDATTRIBUTE289"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE290
+        description: "C_APPENDATTRIBUTE290"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE291
+        description: "C_APPENDATTRIBUTE291"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE292
+        description: "C_APPENDATTRIBUTE292"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE293
+        description: "C_APPENDATTRIBUTE293"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE294
+        description: "C_APPENDATTRIBUTE294"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE295
+        description: "C_APPENDATTRIBUTE295"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE296
+        description: "C_APPENDATTRIBUTE296"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE297
+        description: "C_APPENDATTRIBUTE297"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE298
+        description: "C_APPENDATTRIBUTE298"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE299
+        description: "C_APPENDATTRIBUTE299"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE300
+        description: "C_APPENDATTRIBUTE300"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE301
+        description: "C_APPENDATTRIBUTE301"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE302
+        description: "C_APPENDATTRIBUTE302"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE303
+        description: "C_APPENDATTRIBUTE303"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE304
+        description: "C_APPENDATTRIBUTE304"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE305
+        description: "C_APPENDATTRIBUTE305"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE306
+        description: "C_APPENDATTRIBUTE306"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE307
+        description: "C_APPENDATTRIBUTE307"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE308
+        description: "C_APPENDATTRIBUTE308"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE309
+        description: "C_APPENDATTRIBUTE309"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE310
+        description: "C_APPENDATTRIBUTE310"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE311
+        description: "C_APPENDATTRIBUTE311"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE312
+        description: "C_APPENDATTRIBUTE312"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE313
+        description: "C_APPENDATTRIBUTE313"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE314
+        description: "C_APPENDATTRIBUTE314"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE315
+        description: "C_APPENDATTRIBUTE315"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE316
+        description: "C_APPENDATTRIBUTE316"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE317
+        description: "C_APPENDATTRIBUTE317"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE318
+        description: "C_APPENDATTRIBUTE318"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE319
+        description: "C_APPENDATTRIBUTE319"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE320
+        description: "C_APPENDATTRIBUTE320"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE321
+        description: "C_APPENDATTRIBUTE321"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE322
+        description: "C_APPENDATTRIBUTE322"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE323
+        description: "C_APPENDATTRIBUTE323"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE324
+        description: "C_APPENDATTRIBUTE324"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE325
+        description: "C_APPENDATTRIBUTE325"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE326
+        description: "C_APPENDATTRIBUTE326"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE327
+        description: "C_APPENDATTRIBUTE327"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE328
+        description: "C_APPENDATTRIBUTE328"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE329
+        description: "C_APPENDATTRIBUTE329"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE330
+        description: "C_APPENDATTRIBUTE330"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE331
+        description: "C_APPENDATTRIBUTE331"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE332
+        description: "C_APPENDATTRIBUTE332"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE333
+        description: "C_APPENDATTRIBUTE333"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE334
+        description: "C_APPENDATTRIBUTE334"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE335
+        description: "C_APPENDATTRIBUTE335"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE336
+        description: "C_APPENDATTRIBUTE336"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE337
+        description: "C_APPENDATTRIBUTE337"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE338
+        description: "C_APPENDATTRIBUTE338"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE339
+        description: "C_APPENDATTRIBUTE339"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE340
+        description: "C_APPENDATTRIBUTE340"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE341
+        description: "C_APPENDATTRIBUTE341"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE342
+        description: "C_APPENDATTRIBUTE342"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE343
+        description: "C_APPENDATTRIBUTE343"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE344
+        description: "C_APPENDATTRIBUTE344"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE345
+        description: "C_APPENDATTRIBUTE345"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE346
+        description: "C_APPENDATTRIBUTE346"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE347
+        description: "C_APPENDATTRIBUTE347"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE348
+        description: "C_APPENDATTRIBUTE348"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE349
+        description: "C_APPENDATTRIBUTE349"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE350
+        description: "C_APPENDATTRIBUTE350"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE351
+        description: "C_APPENDATTRIBUTE351"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE352
+        description: "C_APPENDATTRIBUTE352"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE353
+        description: "C_APPENDATTRIBUTE353"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE354
+        description: "C_APPENDATTRIBUTE354"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE355
+        description: "C_APPENDATTRIBUTE355"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE356
+        description: "C_APPENDATTRIBUTE356"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE357
+        description: "C_APPENDATTRIBUTE357"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE358
+        description: "C_APPENDATTRIBUTE358"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE359
+        description: "C_APPENDATTRIBUTE359"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE360
+        description: "C_APPENDATTRIBUTE360"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE361
+        description: "C_APPENDATTRIBUTE361"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE362
+        description: "C_APPENDATTRIBUTE362"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE363
+        description: "C_APPENDATTRIBUTE363"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE364
+        description: "C_APPENDATTRIBUTE364"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE365
+        description: "C_APPENDATTRIBUTE365"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE366
+        description: "C_APPENDATTRIBUTE366"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE367
+        description: "C_APPENDATTRIBUTE367"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE368
+        description: "C_APPENDATTRIBUTE368"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE369
+        description: "C_APPENDATTRIBUTE369"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE370
+        description: "C_APPENDATTRIBUTE370"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE371
+        description: "C_APPENDATTRIBUTE371"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE372
+        description: "C_APPENDATTRIBUTE372"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE373
+        description: "C_APPENDATTRIBUTE373"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE374
+        description: "C_APPENDATTRIBUTE374"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE375
+        description: "C_APPENDATTRIBUTE375"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE376
+        description: "C_APPENDATTRIBUTE376"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE377
+        description: "C_APPENDATTRIBUTE377"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE378
+        description: "C_APPENDATTRIBUTE378"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE379
+        description: "C_APPENDATTRIBUTE379"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE380
+        description: "C_APPENDATTRIBUTE380"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE381
+        description: "C_APPENDATTRIBUTE381"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE382
+        description: "C_APPENDATTRIBUTE382"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE383
+        description: "C_APPENDATTRIBUTE383"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE384
+        description: "C_APPENDATTRIBUTE384"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE385
+        description: "C_APPENDATTRIBUTE385"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE386
+        description: "C_APPENDATTRIBUTE386"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE387
+        description: "C_APPENDATTRIBUTE387"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE388
+        description: "C_APPENDATTRIBUTE388"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE389
+        description: "C_APPENDATTRIBUTE389"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE390
+        description: "C_APPENDATTRIBUTE390"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE391
+        description: "C_APPENDATTRIBUTE391"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE392
+        description: "C_APPENDATTRIBUTE392"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE393
+        description: "C_APPENDATTRIBUTE393"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE394
+        description: "C_APPENDATTRIBUTE394"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE395
+        description: "C_APPENDATTRIBUTE395"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE396
+        description: "C_APPENDATTRIBUTE396"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE397
+        description: "C_APPENDATTRIBUTE397"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE398
+        description: "C_APPENDATTRIBUTE398"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE399
+        description: "C_APPENDATTRIBUTE399"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE400
+        description: "C_APPENDATTRIBUTE400"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE401
+        description: "C_APPENDATTRIBUTE401"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE402
+        description: "C_APPENDATTRIBUTE402"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE403
+        description: "C_APPENDATTRIBUTE403"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE404
+        description: "C_APPENDATTRIBUTE404"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE405
+        description: "C_APPENDATTRIBUTE405"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE406
+        description: "C_APPENDATTRIBUTE406"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE407
+        description: "C_APPENDATTRIBUTE407"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE408
+        description: "C_APPENDATTRIBUTE408"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE409
+        description: "C_APPENDATTRIBUTE409"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE410
+        description: "C_APPENDATTRIBUTE410"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE411
+        description: "C_APPENDATTRIBUTE411"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE412
+        description: "C_APPENDATTRIBUTE412"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE413
+        description: "C_APPENDATTRIBUTE413"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE414
+        description: "C_APPENDATTRIBUTE414"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE415
+        description: "C_APPENDATTRIBUTE415"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE416
+        description: "C_APPENDATTRIBUTE416"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE417
+        description: "C_APPENDATTRIBUTE417"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE418
+        description: "C_APPENDATTRIBUTE418"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE419
+        description: "C_APPENDATTRIBUTE419"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE420
+        description: "C_APPENDATTRIBUTE420"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE421
+        description: "C_APPENDATTRIBUTE421"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE422
+        description: "C_APPENDATTRIBUTE422"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE423
+        description: "C_APPENDATTRIBUTE423"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE424
+        description: "C_APPENDATTRIBUTE424"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE425
+        description: "C_APPENDATTRIBUTE425"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE426
+        description: "C_APPENDATTRIBUTE426"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE427
+        description: "C_APPENDATTRIBUTE427"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE428
+        description: "C_APPENDATTRIBUTE428"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE429
+        description: "C_APPENDATTRIBUTE429"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE430
+        description: "C_APPENDATTRIBUTE430"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE431
+        description: "C_APPENDATTRIBUTE431"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE432
+        description: "C_APPENDATTRIBUTE432"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE433
+        description: "C_APPENDATTRIBUTE433"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE434
+        description: "C_APPENDATTRIBUTE434"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE435
+        description: "C_APPENDATTRIBUTE435"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE436
+        description: "C_APPENDATTRIBUTE436"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE437
+        description: "C_APPENDATTRIBUTE437"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE438
+        description: "C_APPENDATTRIBUTE438"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE439
+        description: "C_APPENDATTRIBUTE439"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE440
+        description: "C_APPENDATTRIBUTE440"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE441
+        description: "C_APPENDATTRIBUTE441"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE442
+        description: "C_APPENDATTRIBUTE442"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE443
+        description: "C_APPENDATTRIBUTE443"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE444
+        description: "C_APPENDATTRIBUTE444"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE445
+        description: "C_APPENDATTRIBUTE445"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE446
+        description: "C_APPENDATTRIBUTE446"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE447
+        description: "C_APPENDATTRIBUTE447"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE448
+        description: "C_APPENDATTRIBUTE448"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE449
+        description: "C_APPENDATTRIBUTE449"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE450
+        description: "C_APPENDATTRIBUTE450"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE451
+        description: "C_APPENDATTRIBUTE451"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE452
+        description: "C_APPENDATTRIBUTE452"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE453
+        description: "C_APPENDATTRIBUTE453"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE454
+        description: "C_APPENDATTRIBUTE454"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE455
+        description: "C_APPENDATTRIBUTE455"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE456
+        description: "C_APPENDATTRIBUTE456"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE457
+        description: "C_APPENDATTRIBUTE457"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE458
+        description: "C_APPENDATTRIBUTE458"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE459
+        description: "C_APPENDATTRIBUTE459"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE460
+        description: "C_APPENDATTRIBUTE460"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE461
+        description: "C_APPENDATTRIBUTE461"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE462
+        description: "C_APPENDATTRIBUTE462"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE463
+        description: "C_APPENDATTRIBUTE463"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE464
+        description: "C_APPENDATTRIBUTE464"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE465
+        description: "C_APPENDATTRIBUTE465"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE466
+        description: "C_APPENDATTRIBUTE466"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE467
+        description: "C_APPENDATTRIBUTE467"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE468
+        description: "C_APPENDATTRIBUTE468"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE469
+        description: "C_APPENDATTRIBUTE469"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE470
+        description: "C_APPENDATTRIBUTE470"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE471
+        description: "C_APPENDATTRIBUTE471"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE472
+        description: "C_APPENDATTRIBUTE472"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE473
+        description: "C_APPENDATTRIBUTE473"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE474
+        description: "C_APPENDATTRIBUTE474"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE475
+        description: "C_APPENDATTRIBUTE475"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE476
+        description: "C_APPENDATTRIBUTE476"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE477
+        description: "C_APPENDATTRIBUTE477"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE478
+        description: "C_APPENDATTRIBUTE478"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE479
+        description: "C_APPENDATTRIBUTE479"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE480
+        description: "C_APPENDATTRIBUTE480"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE481
+        description: "C_APPENDATTRIBUTE481"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE482
+        description: "C_APPENDATTRIBUTE482"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE483
+        description: "C_APPENDATTRIBUTE483"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE484
+        description: "C_APPENDATTRIBUTE484"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE485
+        description: "C_APPENDATTRIBUTE485"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE486
+        description: "C_APPENDATTRIBUTE486"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE487
+        description: "C_APPENDATTRIBUTE487"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE488
+        description: "C_APPENDATTRIBUTE488"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE489
+        description: "C_APPENDATTRIBUTE489"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE490
+        description: "C_APPENDATTRIBUTE490"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE491
+        description: "C_APPENDATTRIBUTE491"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE492
+        description: "C_APPENDATTRIBUTE492"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE493
+        description: "C_APPENDATTRIBUTE493"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE494
+        description: "C_APPENDATTRIBUTE494"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE495
+        description: "C_APPENDATTRIBUTE495"
+        data_type: NUMBER(38,0)
+      - name: C_APPENDATTRIBUTE496
+        description: "C_APPENDATTRIBUTE496"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE497
+        description: "C_APPENDATTRIBUTE497"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE498
+        description: "C_APPENDATTRIBUTE498"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE499
+        description: "C_APPENDATTRIBUTE499"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE500
+        description: "C_APPENDATTRIBUTE500"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE501
+        description: "C_APPENDATTRIBUTE501"
+        data_type: TEXT
+      - name: C_APPENDATTRIBUTE502
+        description: "C_APPENDATTRIBUTE502"
+        data_type: NUMBER(38,0)

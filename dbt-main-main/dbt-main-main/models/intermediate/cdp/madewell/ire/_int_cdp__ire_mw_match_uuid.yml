@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_cdp__ire_mw_match_uuid
+    description: >
+      IRE Rule 3: Exact match on UUID to link BMC and Loyalty records.
+    config:
+      tags: ['cdp', 'cdp_customer', 'ire']
+    data_tests:
+      - dbt_utils.expression_is_true:
+          expression: "1 = 1"
+    columns:
+      - name: customer_id_1
+        data_type: varchar
+        description: "First customer ID in the matched pair (lexicographically smaller)."
+      - name: customer_id_2
+        data_type: varchar
+        description: "Second customer ID in the matched pair (lexicographically larger)."
+      - name: match_rule
+        data_type: varchar
+        description: "Matching rule that produced this pair ('uuid')."

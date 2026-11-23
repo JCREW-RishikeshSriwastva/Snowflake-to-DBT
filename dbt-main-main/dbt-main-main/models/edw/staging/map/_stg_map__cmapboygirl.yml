@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_map__cmapboygirl
+    description: "stg_map__cmapboygirl"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for cmapboygirl, a surrogate key based on boygirlid."
+        tests:
+          - unique
+      - name: boy_girl_id
+        data_type: varchar
+        description: "{{ doc('map_boy_girl_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: boy_girl
+        data_type: varchar
+        description: "boy_girl"

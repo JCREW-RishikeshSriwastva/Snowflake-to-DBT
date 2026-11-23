@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_map__cmapbigideas
+    description: "stg_map__cmapbigideas"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for bigidead, a surrogate key based on bigideaid,brandid,periodid"
+        tests:
+          - unique
+
+      - name: big_idea_id
+        data_type: varchar
+        description: "{{ doc('map_big_idea_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: brand_id
+        data_type: varchar
+        description: "{{ doc('map_brand_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+      - name: period_id
+        data_type: varchar
+        description: "{{ doc('map_period_id') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1              
+
+      - name: big_idea
+        data_type: varchar
+        description: "bigidea name in where condition"

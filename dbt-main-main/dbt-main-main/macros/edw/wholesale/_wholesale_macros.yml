@@ -1,0 +1,8 @@
+version: 2
+
+macros:
+  - name: wholesale_plants
+    description: >
+      Returns a SQL tuple of the ten wholesale valuation-area / plant codes (BWKEY)
+      used by the BW T_WH_MAP_PRICE extractor. Shared by dim_wholesale_material_cost,
+      staging filters, and control reports.

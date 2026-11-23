@@ -1,0 +1,104 @@
+version: 2
+
+models:
+  - name: int_cpr__jc_lily_attributes
+    description: "Intermediate model of JCrew And Factory Lily attributes, derived from CPR table \"stg_cpr__jc_lily_attributes\"."
+    columns:
+      - name: ean_upc
+        data_type: varchar
+        description: "Product's SKU id."
+        tests:
+          - unique
+          - not_null
+
+      - name: style_color
+        data_type: varchar
+        description: "Product's style color."
+
+      - name: back_style
+        data_type: varchar
+        description: "Product's back style attributes."
+
+      - name: color_family
+        data_type: varchar
+        description: "Product's color family attributes."
+
+      - name: coverage
+        data_type: varchar
+        description: "Product's coverage attributes."
+
+      - name: denim_color
+        data_type: varchar
+        description: "Denim color attributes."
+
+      - name: denim_wash
+        data_type: varchar
+        description: "Denim wash attribuets."
+
+      - name: details
+        data_type: varchar
+        description: "Product's details attributes."
+
+      - name: embellishments
+        data_type: varchar
+        description: "Product's embellishment attributes."
+
+      - name: fabric_content
+        data_type: varchar
+        description: "Product's fabric content attributes."
+
+      - name: fabric_quality
+        data_type: varchar
+        description: "Product's fabric qaulity attributes."
+
+      - name: fit
+        data_type: varchar
+        description: "Product's fit attributes."
+
+      - name: heel_height
+        data_type: varchar
+        description: "Product's heel height attributes."
+
+      - name: length
+        data_type: varchar
+        description: "Product's length attributes."
+
+      - name: material
+        data_type: varchar
+        description: "Product's material attributes."
+
+      - name: pattern
+        data_type: varchar
+        description: "Product's pattern attributes."
+
+      - name: neck_style
+        data_type: varchar
+        description: "Product's neck style attributes."
+
+      - name: occasion
+        data_type: varchar
+        description: "Product's occason attributes."
+
+      - name: rise
+        data_type: varchar
+        description: "Product's rise attributes."
+
+      - name: sleeve_length
+        data_type: varchar
+        description: "Product's sleeve length attributes."
+
+      - name: sleeve_style
+        data_type: varchar
+        description: "Product's sleeve style attributes."
+
+      - name: strap_detail
+        data_type: varchar
+        description: "Product's strap detail attributes."
+
+      - name: stretch
+        data_type: varchar
+        description: "Product stretch attributes."
+
+      - name: style
+        data_type: varchar
+        description: "product's style attributes."

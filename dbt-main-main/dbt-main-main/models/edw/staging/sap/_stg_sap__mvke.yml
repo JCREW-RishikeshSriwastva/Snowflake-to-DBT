@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: stg_sap__mvke
+    description:
+      "Extracts and stages SAP material master sales data from the MVKE table, which contains information relevant
+      to materials in the sales area"
+    tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list: ["cross_channel_indicator", "distribution_channel"]
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key composed of client_id, material_number, sales org, and distribution channel"
+        data_tests:
+          - unique
+
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id') }}"
+
+      - name: cross_channel_indicator
+        data_type: varchar
+        description: "{{ doc('sap_cross_channel_indicator') }}"
+        data_tests:
+          - not_null
+
+      - name: distribution_channel
+        data_type: varchar
+        description: "{{ doc('sap_distribution_channel') }}"
+        data_tests:
+          - not_null
+
+      - name: sales_organization
+        data_type: varchar
+        description: "{{ doc('sap_sales_organization') }}"
+
+      - name: material_id
+        data_type: varchar
+        description: "{{ doc('sap_material_id') }}"
+        data_tests:
+          - relationships:
+              field: material_id
+              to: ref('stg_sap__mara')
+              config:
+                  where: "material_id <> ''"
+                  severity: warn
+
+      - name: pricing_reference_material_id
+        data_type: varchar
+        description: '{{ doc("sap_pricing_reference_material_id") }}'
+
+      - name: distribution_channel_sold_from
+        data_type: date
+        description: '{{ doc("sap_distribution_channel_sold_from") }}'
+
+      - name: distribution_channel_sold_until 
+        data_type: date
+        description: '{{ doc("sap_distribution_channel_sold_until") }}'
+
+      - name: markdown_status
+        data_type: varchar
+        description: '{{ doc("sap_markdown_status") }}'
+
+      - name: markdown_status_code
+        data_type: varchar
+        description: '{{ doc("sap_markdown_status_code") }}'
+
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: '{{ doc("sap_last_synced_at") }}'
+
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("sap_is_deleted") }}'

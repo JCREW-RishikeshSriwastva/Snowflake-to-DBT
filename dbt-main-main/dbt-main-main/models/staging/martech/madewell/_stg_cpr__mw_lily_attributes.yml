@@ -1,0 +1,32 @@
+models:
+- name: stg_cpr__mw_lily_attributes
+  description: This model filters and deduplicates lily attribute data from the source,
+    ensuring only the most recent and active records are retained. It is used to maintain
+    an up-to-date and accurate dataset of product attributes for analysis and reporting.
+  columns:
+  - name: attribute
+    description: The specific attribute of the product, such as color or size.
+  - name: ean_upc
+    description: The international article number or universal product code identifying
+      the product.
+    tests:
+      - not_null
+  - name: value
+    description: The value associated with the attribute, providing specific details
+      like the color name or size measurement.
+  - name: style_color
+    description: The color style of the product, used for categorization and analysis.
+    tests:
+      - not_null
+  - name: modify_dt
+    description: The timestamp indicating when the record was last modified.
+  - name: load_dt
+    description: The timestamp indicating when the record was loaded into the system.
+  - name: active_ind
+    description: Indicator of whether the record is active, with 'Y' for active and
+      'N' for inactive.
+  - name: _fivetran_deleted
+    description: Boolean flag indicating if the record has been marked as deleted
+      by Fivetran.
+  - name: _fivetran_synced
+    description: The timestamp of the last synchronization by Fivetran, used for deduplication.

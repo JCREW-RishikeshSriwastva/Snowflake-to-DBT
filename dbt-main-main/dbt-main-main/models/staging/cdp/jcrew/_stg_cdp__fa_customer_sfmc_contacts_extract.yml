@@ -1,0 +1,267 @@
+version: 2
+
+models:
+  - name: stg_cdp__fa_customer_sfmc_contacts_extract
+    description: >
+      Factory (FA) SFMC contacts extract from cdp_prod.raw.fa_contacts_extract. Canonical customer fields plus listed SFMC attributes.
+    columns:
+      - name: source_customer_id
+        data_type: varchar
+        description: "Surrogate key based on customer ID and file source."
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error
+
+      - name: customer_source
+        data_type: varchar
+        description: "SFMC Contact Extract"
+
+      - name: customer_id
+        data_type: varchar
+        description: "A original customer identifier per source, this is a pass-through value, originally contact_id."
+
+      - name: loyalty_id
+        data_type: varchar
+        description: "Loyalty identifier from the SFMC contacts extract when present."
+
+      - name: uuid
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: first_name
+        data_type: varchar
+        description: "The first name of the customer."
+
+      - name: middle_name
+        data_type: varchar
+        description: "The middle name of the customer."
+
+      - name: last_name
+        data_type: varchar
+        description: "The last name of the customer."
+
+      - name: email
+        data_type: varchar
+        description: "The email address of the customer."
+
+      - name: primary_phone
+        data_type: varchar
+        description: "The primary phone number of the customer."
+
+      - name: secondary_phone
+        data_type: varchar
+        description: "The secondary phone number of the customer, if available."
+
+      - name: mobile_phone
+        data_type: varchar
+        description: "The mobile phone number of the customer."
+
+      - name: birth_month
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: birth_day
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: do_not_mail
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: always_mail
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: do_not_rent
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_churn_segment
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_clv_revenue_one_year
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: clv_profit_one_year
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_discount_sensitivity_segment
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_department_affinity_1
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_department_affinity_2
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_department_affinity_3
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_class_affinity_1
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_class_affinity_2
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_class_affinity_3
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_head_room
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_persona
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_1
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_2
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_3
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_4
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_5
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: "The timestamp indicating the last time the customer's data was updated in the source system."
+
+      - name: golden_id
+        data_type: varchar
+        description: "Golden customer identifier from SFMC extract."
+
+      - name: fa_optin
+        data_type: varchar
+        description: "Email marketing opt-in flag from Factory SFMC extract (raw FA_OPTIN)."
+
+      - name: fa_optin_update_date
+        data_type: timestamp
+        description: "Email opt-in last update from Factory SFMC extract (raw FA_OPTIN_UPDATE_DATE)."
+
+      - name: fa_optout_source
+        data_type: varchar
+        description: "Email opt-out source from Factory SFMC extract (raw FA_OPTOUT_SOURCE)."
+
+      - name: fa_signup_source
+        data_type: varchar
+        description: "Signup source from Factory SFMC extract (raw FA_SIGNUP_SOURCE)."
+
+      - name: brand
+        data_type: varchar
+        description: "Brand from SFMC extract."
+
+      - name: fa_womens
+        data_type: varchar
+        description: "Womens preference from Factory SFMC extract (raw FA_WOMENS)."
+
+      - name: fa_mens
+        data_type: varchar
+        description: "Mens preference from Factory SFMC extract (raw FA_MENS)."
+
+      - name: fa_crewcuts
+        data_type: varchar
+        description: "Crewcuts preference from Factory SFMC extract (raw FA_CREWCUTS)."
+
+      - name: fa_preference_update_date
+        data_type: timestamp
+        description: "Preference last update from Factory SFMC extract (raw FA_PREFERENCE_UPDATE_DATE)."
+
+      - name: fa_frequency
+        data_type: varchar
+        description: "Email frequency preference from Factory SFMC extract (raw FA_FREQUENCY)."
+
+      - name: fa_frequency_update_date
+        data_type: timestamp
+        description: "Frequency preference last update from Factory SFMC extract (raw FA_FREQUENCY_UPDATE_DATE)."
+
+      - name: createddate
+        data_type: timestamp
+        description: "SFMC contact created date."
+
+      - name: lastmodifieddate
+        data_type: timestamp
+        description: "SFMC contact last modified date."
+
+      - name: gender
+        data_type: varchar
+        description: "Gender from SFMC extract."
+
+      - name: fa_sign_up_store
+        data_type: varchar
+        description: "Sign-up store from Factory SFMC extract (raw FA_SIGN_UP_STORE)."
+
+      - name: signup_source
+        data_type: varchar
+        description: "Signup source (alternate) from SFMC extract."
+
+      - name: international
+        data_type: varchar
+        description: "International flag from SFMC extract."
+
+      - name: city
+        data_type: varchar
+        description: "City from SFMC extract."
+
+      - name: state
+        data_type: varchar
+        description: "State from SFMC extract."
+
+      - name: postal_code
+        data_type: varchar
+        description: "Postal code from SFMC extract."
+
+      - name: country
+        data_type: varchar
+        description: "Country from SFMC extract."
+
+      - name: dateofbirth
+        data_type: varchar
+        description: "Date of birth from SFMC extract."
+
+      - name: fa_sms_optin_date
+        data_type: timestamp
+        description: "SMS opt-in date from Factory SFMC extract (raw FA_SMS_OPTIN_DATE)."
+
+      - name: fa_sms_opt_out_source
+        data_type: varchar
+        description: "SMS opt-out source from Factory SFMC extract (raw FA_SMS_OPT_OUT_SOURCE)."
+
+      - name: fa_sms_optin
+        data_type: varchar
+        description: "SMS opt-in flag from Factory SFMC extract (raw FA_SMS_OPTIN)."
+
+      - name: fa_sms_phone
+        data_type: varchar
+        description: "SMS phone from Factory SFMC extract (raw FA_SMS_PHONE)."
+
+      - name: fa_sms_signupsource
+        data_type: varchar
+        description: "SMS signup source from Factory SFMC extract (raw FA_SMS_SIGNUPSOURCE)."
+
+      - name: fa_sms_optout_date
+        data_type: timestamp
+        description: "SMS opt-out date from Factory SFMC extract (raw FA_SMS_OPTOUT_DATE)."

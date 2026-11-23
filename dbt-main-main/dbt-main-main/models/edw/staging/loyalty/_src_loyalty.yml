@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: loyalty
+    database: loyalty
+    schema: jc_prd
+    description: >
+      This database has customer loyalty information coming in from loyalty system of our partner - Merkle.
+    config:
+      freshness:
+        warn_after: { count: 1, period: day }
+        error_after: { count: 3, period: day }
+    loaded_at_field: record_created_date::timestamp
+    tables:
+      - name: prd_st_device_batch
+        description: >
+          This table has ShopperTrak raw data for all the JCrew Group brands - JCrew, Factory and Madewell.
+          The data flows in batch style from devices installed at individual brand stores.
+
+      - name: prd_st_device_realtime
+        description: >
+          This table has ShopperTrak raw data for all the JCrew Group brands - JCrew, Factory and Madewell.
+          The data is represented as captured in realtime from devices installed at individual brand stores.
+

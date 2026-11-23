@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: stg_sap__zposappt
+    description: |
+      J.Crew custom POS Appointments table (/JCREW/ZPOSAPPT).
+      Stores flags indicating whether a POS transaction was a client sale,
+      appointment sale, or event sale.
+
+      Grain: store_number + transaction_date + pos_register_number + pos_transaction_number
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - store_number
+            - transaction_date
+            - pos_register_number
+            - pos_transaction_number
+          config:
+            severity: warn
+    columns:
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: store_number
+        description: "{{ doc('sap_store_number') }}. Identifies the retail store for this appointment record."
+        data_tests:
+          - not_null
+      - name: transaction_date
+        description: POS transaction date for the appointment record.
+        data_tests:
+          - not_null
+      - name: pos_register_number
+        description: "{{ doc('sap_pos_register_number') }}. Register/terminal where the appointment transaction was processed."
+        data_tests:
+          - not_null
+      - name: pos_transaction_number
+        description: POS transaction number uniquely identifying the transaction within a store + date + register.
+        data_tests:
+          - not_null
+      - name: transaction_time
+        description: Transaction time
+      - name: is_client_transaction
+        description: Boolean flag indicating client sale
+      - name: is_appointment_transaction
+        description: Boolean flag indicating appointment sale
+      - name: is_event_transaction
+        description: Boolean flag indicating event sale
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

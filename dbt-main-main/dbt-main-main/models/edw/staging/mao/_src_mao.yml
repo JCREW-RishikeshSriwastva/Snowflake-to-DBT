@@ -1,0 +1,71 @@
+version: 2
+
+sources:
+  - name: src_default_order__mao
+    database: mao
+    schema: mao_default_order
+    description: "orders"
+    config:
+      freshness:
+        warn_after: {count: 1, period: day}
+        error_after: {count: 5, period: day}
+    loaded_at_field: _fivetran_synced
+    tables:
+      - name: ord_order
+        description: "Order information within MAO"
+      - name: ord_order_line
+        description: "Order line information within MAO"
+
+  - name: src_default_item__mao
+    database: mao
+    schema: mao_default_item
+    description: "items"
+    config:
+      freshness:
+        warn_after: {count: 1, period: day}
+        error_after: {count: 5, period: day}
+    loaded_at_field: _fivetran_synced
+    tables:
+      - name: itm_item
+        description: "Master data for items"
+
+  - name: src_default_ful_fulfillment
+    database: mao
+    schema: mao_default_fulfillment
+    description: "fulfillments"
+    config:
+      freshness:
+        warn_after: {count: 1, period: day}
+        error_after: {count: 5, period: day}
+    loaded_at_field: _fivetran_synced
+    tables:
+      - name: ful_fulfillment
+        description: "Master data for ful fulfillment"
+      - name: ful_fulfillment_line
+        description: "MAO's default fulfillment line data"
+      - name: ful_fulfillment_line_shorts
+        description: "MAO's default fulfillment data about shorts (e.g., shortages)"
+      - name: ful_packages
+        description: "MAO package (carton) header records for fulfillments"
+      - name: ful_package_detail
+        description: "MAO package detail line records (items within a package)"
+
+  # From PBR-6472/mao-demand-new — needed for T_PAYMENT_ALL / fact_direct_sales_receipts
+  - name: src_default_payment__mao
+    database: mao
+    schema: mao_default_payment
+    description: "payments"
+    config:
+      freshness:
+        warn_after: {count: 1, period: day}
+        error_after: {count: 5, period: day}
+    loaded_at_field: _fivetran_synced
+    tables:
+      - name: pay_payment_header
+        description: "payment header information for an order"
+      - name: pay_payment_method
+        description: "payment method information for a payment of an order"
+      - name: pay_billing_address
+        description: "billing address for a payment of an order"
+      - name: pay_payment_transaction
+        description: "payment transaction detail for a payment of an order"

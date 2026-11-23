@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: cdp_original_jc
+    database: cdp_jc
+    schema: public
+    description: "Another description to be filled in better"
+    tables:
+      - name: c_customerappend
+        description: Placeholder
+      - name: customersummary
+        description: Placeholder
+      - name: organizationsummary
+        description: Placeholder
+      - name: productcategorysummary
+        description: Placeholder
+      - name: productcategoryxref
+        description: Placeholder
+      - name: productsummary
+        description: Placeholder
+      - name: transactionsummary
+        description: Placeholder

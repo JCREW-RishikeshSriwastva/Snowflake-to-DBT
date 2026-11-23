@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: stg_cdp_mw__mastercustomer
+    description: "Customer id to master customer id cross reference. Staged from CDP.PUBLIC.MASTERCUSTOMER; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: mastercustomerid
+        data_type: varchar
+        description: "Source column MASTERCUSTOMERID."
+      - name: customerid
+        data_type: varchar
+        description: "Source column CUSTOMERID."

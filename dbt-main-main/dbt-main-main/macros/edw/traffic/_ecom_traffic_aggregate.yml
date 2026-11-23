@@ -1,0 +1,18 @@
+version: 2
+
+macros:
+  - name: aggregate_web_data
+    description: >
+     Macro to accept reference model name as input parameter and
+     then aggregate ecomm traffic data for web received from staging models.
+    arguments:
+      - name: model_name
+        description: Used to accept the name of model on which aggregation logic is to be applied.
+
+  - name: aggregate_app_data
+    description: >
+     Macro to accept reference model name as input parameter and
+     then aggregate ecomm traffic data for APP received from staging models.
+    arguments:
+      - name: model_name
+        description: Used to accept the name of model on which aggregation logic is to be applied.

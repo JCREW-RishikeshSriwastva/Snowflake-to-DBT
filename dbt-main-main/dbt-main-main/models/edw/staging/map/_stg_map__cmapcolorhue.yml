@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_map__cmapcolorhue
+    description: "stg_map__cmapcolorhue"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for cmapcolorhue, a surrogate key based on ColorHueID."
+        tests:
+          - unique
+      - name: color_hue_id
+        data_type: varchar
+        description: '{{doc("map_color_hue_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: color_hue
+        data_type: varchar
+        description: "color_hue"

@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: channel_forecast_revised
+    description: >
+      Forecast revised daily is a table that holds the daily forecasted revenue for each distribution channel.
+      We include Madewell, Factory, and JCrew forecasts in this table.
+    columns:
+      - name: pk
+        description: '{{ doc("sharepoint_forecast_revised_pk") }}'
+        tests:
+          - unique
+      - name: forecast_date
+        description: '{{ doc("sharepoint_forecast_date")}}'
+        tests:
+            - not_null
+      - name: distribution_channel
+        description: '{{ doc("sharepoint_distribution_channel")}}'
+        tests:
+            - not_null
+      - name: version
+        description: '{{ doc("sharepoint_version") }}'
+      - name: day_break
+        description: '{{ doc("sharepoint_day_break") }}'
+        tests:
+            - not_null
+      - name: updated_at
+        description: '{{ doc("sharepoint_updated_at") }}'
+        tests:
+            - not_null            
+        
+  

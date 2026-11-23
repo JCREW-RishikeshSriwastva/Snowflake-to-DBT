@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: int_xtd_create_types
+    description: |
+      This model contains all the XTD names that are ultimately available in the XTD Dimension table. 
+      Each type is available for each valid date in the date dimension, 
+      as well as two special dynamic types (yesterday and last week).  
+      As new XTD types are requested, they will need be added to this model.
+    columns: 
+      - name: TYPE
+        data_type: varchar
+        description: '{{ doc("xtd_type")}}'
+        tests:
+          - not_null
+    
+      - name: XTD_NAME
+        data_type: varchar
+        description: '{{ doc("xtd_xtd_name")}}'
+        tests:
+          - not_null
+    
+      - name: AS_OF_DATE
+        data_type: date
+        description: '{{ doc("xtd_as_of_date")}}'
+    
+      - name: AS_OF_DATE_TEXT
+        data_type: varchar
+        description: '{{ doc("xtd_as_of_date_text")}}'
+    
+      - name: AS_OF_DATE_SORT
+        data_type: number
+        description: '{{ doc("xtd_as_of_date_sort")}}'
+    
+      - name: XTD_NAME_SORT
+        data_type: number
+        description: '{{ doc("xtd_xtd_name_sort")}}'
+    
+      - name: XTD_NAME_DATE
+        data_type: varchar
+        description: '{{ doc("xtd_xtd_name_date")}}'
+    
+      - name: XTD_NAME_DATE_SORT
+        data_type: number
+        description: '{{ doc("xtd_xtd_name_date_sort")}}'
+    
+      - name: BASIC_XTD
+        data_type: varchar
+        description: '{{ doc("xtd_basic_xtd")}}'

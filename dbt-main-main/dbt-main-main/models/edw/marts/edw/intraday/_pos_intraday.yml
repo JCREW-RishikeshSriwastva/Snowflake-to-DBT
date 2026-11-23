@@ -1,0 +1,100 @@
+version: 2
+
+models:
+  - name: pos_intraday
+    config:
+      contract:
+        enforced: true
+    description: >
+      This model aggregates intraday transaction data from various sources including legacy traffic, regular transactions, and single swipe orders.
+      It provides a summary of transactions, units, net amount, traffic in/out, and new transactions by store, calendar day, and sale hour.
+    tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list: ["number_of_transactions", "Units", "Net_Amount", "New_Transactions"]
+          transform: upper
+      - unique:
+          column_name: "Store_Number || Calendar_Day || Sale_Hour || Sale_Type"
+    columns:
+      - name: Store_Number
+        data_type: number
+        description: '{{ doc("POSP_Store_Number") }}'
+        tests:
+          - not_null
+      - name: Calendar_Day
+        data_type: date
+        description: '{{ doc("POSP_Calendar_Day") }}'
+        tests:
+          - not_null
+      - name: Calendar_Day_EST
+        data_type: date
+        description: >
+          {{ doc('intraday_calendar_day_est') }}
+          If this falls into the next day, it will be converted to the local calendar day and the sale hour will be 23."
+      - name: sale_type
+        data_type: text
+        description: >
+          The type of sale. This is derived from ss_orders.
+        tests:
+          - accepted_values:
+              values: ['', '10', '11', '12']
+      - name: number_of_transactions
+        data_type: number
+        description: >
+          Count of the total number of unique regular transactions that aren't returns.
+          Uniqueness is determined by combining the transaction sequence number and the workstation ID for a given store.
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: " >= 0"
+      - name: Units
+        data_type: number
+        description: >
+          The total number of units sold. This is a sum of regular transaction units sold adjusted for returns by store, day, and hour.
+        tests:
+          - not_null
+      - name: Sale_Hour
+        data_type: text
+        description: >
+          The hour of the sale. If the sale hour is '00', it is converted to '24'.
+        tests:
+          - not_null
+      - name: Sale_Hour_EST
+        data_type: text
+        description: >
+          {{ doc('intraday_sale_hour_est') }}. 
+          If the EST conversion is in the next day, this will be converted to 23.
+      - name: Net_Amount
+        data_type: numeric(38,4)
+        description: >
+          The summed net sales amount of all regular transactions by store, day, and hour.
+      - name: Traffic_In
+        data_type: number(18,0)
+        description: "{{ doc('intraday_traffic_in') }}"
+      - name: Traffic_Out
+        data_type: number(18,0)
+        description: "{{ doc('intraday_traffic_out') }}"
+      - name: New_Transactions
+        data_type: integer
+        description: >
+          The total number of new transactions. This is summed from ss_orders only.
+      - name: retail_cost
+        data_type: numeric(38,4)
+        description: >
+          Sum of the cost of goods sold per day, store, and hour.
+          This column is being added from the edw based on the date, store number and the sale hour.
+      - name: calendar_day_smushed
+        data_type: date
+        description: >
+          When the calendar day in EST is a day ahead of the local calendar day, this column will display the earlier of the two days.
+          This sitution occurs in Hawaii and historical overseas stores.
+      - name: sale_hour_smushed
+        data_type: text
+        description: >
+          When a store's local time is in a time zone different from the Eastern Timezone and the converted EST time falls in the following day,
+          this column smushes the sale hour from the next day back to hour 23.
+          Stores in Hawaii and Pacific can have extra rows labelled as sale hour 23 because of this.
+      - name: updated_at
+        data_type: timestamp_ltz
+        description: 'Timestamp of when the row was materialized'
+      
+

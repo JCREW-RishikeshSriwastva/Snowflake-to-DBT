@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: jccc_application_goals_by_store_day
+    description: "This view contains the dataset to house J.Crew Credit Card applications ready for consumption by Power BI."
+    columns:
+      - name: date
+        data_type: date
+        description: '{{ doc("store_operations_date")}}'
+
+      - name: store_number
+        data_type: varchar
+        description: '{{ doc("store_operations_store_number")}}'
+        tests:
+          - not_null
+
+      - name: jccc_application_goals
+        data_type: integer
+        description: '{{ doc("store_operations_jccc_application_goals")}}'
+        tests:
+          - not_null
+    

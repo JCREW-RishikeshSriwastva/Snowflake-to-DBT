@@ -1,0 +1,11 @@
+version: 2
+
+macros:
+  - name: format_country
+    description: |
+      The raw data utilises non UTF8 chracter encoding which causes issue with
+      BI tools. This macro converts the column to UTF8 safe format and removes
+      the non-UTF8 characters to avoid issues with downsteam ELT.
+    arguments:
+      - name: col
+        description: the column name to format

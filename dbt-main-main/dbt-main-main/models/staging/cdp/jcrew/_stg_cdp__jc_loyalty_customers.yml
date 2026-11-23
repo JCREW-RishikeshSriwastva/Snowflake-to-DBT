@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_cdp__jc_loyalty_customers
+    description: "Latest record per loyalty_customer_id from the Loyalty JC source. Surfaces the loyalty_customer_id -> external_customer_id mapping used by the delete model."
+    columns:
+      - name: loyalty_customer_id
+        data_type: varchar
+        description: "Loyalty program customer identifier from the Loyalty source."
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error
+      - name: external_customer_id
+        data_type: varchar
+        description: "External customer identifier from Loyalty (aligns with CDP uuid for matching)."
+      - name: record_created
+        data_type: timestamp
+        description: "Loyalty source record timestamp (RECORD_CREATED_DATE) used for latest-row dedupe."

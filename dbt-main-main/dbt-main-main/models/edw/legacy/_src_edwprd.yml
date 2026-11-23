@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: src_data__edwprd
+    database: edwprd
+    schema: data
+    description: "legacy dimension tables for lookup, temporary for MVP, will need to reverse engineer to source"
+    config:
+      freshness:
+        warn_after: {count: 30, period: day}
+        error_after: {count: 60, period: day}
+    loaded_at_field: current_timestamp()
+    tables:
+      - name: holiday_trend
+        description: legacy holiday trend table
+      - name: intraday_blackout_dates
+        description: legacy blackout dates for intraday trending
+      - name: traffic_override_config
+        description: legacy config table for traffic adjustments
+      - name: t_pos_intraday_ovrd
+        description: legacy view of t_pos_intraday, overlaid with traffic adjustments  

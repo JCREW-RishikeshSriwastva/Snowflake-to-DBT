@@ -1,0 +1,15 @@
+models:
+- name: int_cpr__jc_pdp_links
+  description: This model generates product detail page (PDP) links for products by
+    combining style attributes, category information, and product identifiers. It
+    ensures that each product has a unique and SEO-friendly URL path based on its
+    category and description.
+  columns:
+  - name: style
+    description: The unique identifier for a product style.
+    tests:
+      - unique
+      - not_null
+  - name: pdp_link
+    description: The generated URL for the product's detail page, constructed using
+      category and style information.

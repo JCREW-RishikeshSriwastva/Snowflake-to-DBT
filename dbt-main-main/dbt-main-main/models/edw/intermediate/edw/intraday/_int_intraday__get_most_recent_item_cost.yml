@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_intraday__get_most_recent_item_cost
+    description: >
+      This model creates a view that grabs the most recent cost for stores and items if there was a transactions for that particular combination.
+      Within the POS database, products are identified by the European Article Number wheras SAP uses its own internal code.
+      This view maps the two product identifiers together so SAP and POS can interface together
+    columns:
+      - name: material_id
+        description: '{{ doc("sap_material_id") }}'
+      - name: item_id
+        description: "{{ doc('POSP_Item_ID') }}"
+      - name: store_number
+        description: "{{ doc('sap_store_number') }}"
+      - name: unit_cost
+        description: "{{ doc('sap_unit_cost') }}"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Timestamp of when the row was materialized"

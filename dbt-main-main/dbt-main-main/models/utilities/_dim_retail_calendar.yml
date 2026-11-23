@@ -1,0 +1,286 @@
+models:
+  - name: dim_retail_calendar
+    description: |
+      JCrew's fiscal calendar is a 4-5-4 calendar based on the [Retail NRF
+      calendar](https://nrf.com/resources/4-5-4-calendar), so we cannot
+      deduce the fiscal year, quarter, or period directly from the calendar day
+      itself.
+
+      This 4-5-4 calendar's fiscal year is from Feb-Jan., but always starts
+      on Sunday, so the first day falls somewhere between the end of Jan/beginning of Feb. The
+      fiscal year runs for 364 days/year, except it has 371 days (an extra week)
+      every 6 years.
+
+      To resolve this we leverage the [dbt-date](https://github.com/calogica/dbt-date)
+      package to calculate the fiscal year, quarter, and period from the
+      fiscal date. The originating date spine and the fiscal dates are then merged to
+      generate this complete dimension.
+    columns:
+      - name: date_key
+        description: "The primary/business key of the calendar dimension: the native calendar date. Facts join to the calendar on this column."
+        data_type: date
+        tests:
+          - unique
+          - not_null
+
+      - name: date_id
+        description: "Numeric YYYYMMDD encoding of date_key, retained as an attribute for legacy/BI interop. Not the key; nothing should join on this."
+        data_type: int
+
+      - name: day_of_week
+        description: "The day of the week as an integer."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: day_of_year
+        description: "The fiscal day of the year."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: day_of_period
+        description: "The fiscal day of the period."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: day_of_quarter
+        description: "The fiscal day of the quarter."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: YYYYDDD
+        description: "The concatenated fiscal year and day of the year, formatted as YYYYDDD."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: day_name
+        description: "The short name of the day."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: day_display_name
+        description: "The full display name of the day."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: is_last_day_of_period
+        description: "Boolean indicating if it is the last day of the fiscal period."
+        data_type: boolean
+        tests:
+          - not_null
+
+      - name: is_weekday
+        description: "Boolean indicating if the day is a weekday."
+        data_type: boolean
+        tests:
+          - not_null
+
+      - name: day_counter
+        description: "A counter for the day."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: period_number
+        description: "The fiscal period number."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: period_of_year
+        description: "The period of the year formatted as 'P' followed by the period number."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: YYYYPP
+        description: "The concatenated fiscal year and period, formatted as YYYYPP."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: period_name
+        description: "The name of the fiscal period, including fiscal year and period."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: period_display_name
+        description: "The display name of the fiscal period."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: period_counter
+        description: "A counter for the period."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: quarter_number
+        description: "The fiscal quarter number."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: quarter_of_year
+        description: "The quarter of the year formatted as 'Q' followed by the quarter number."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: YYYYQQ
+        description: "The concatenated fiscal year and quarter, formatted as YYYYQQ."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: quarter_name
+        description: "The name of the fiscal quarter, including fiscal year and quarter."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: quarter_display_name
+        description: "The display name of the fiscal quarter."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: quarter_counter
+        description: "A counter for the quarter."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: half_number
+        description: "The fiscal half number."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: half_of_year
+        description: "The half of the year formatted as 'H' followed by the half number."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: YYYYHH
+        description: "The concatenated fiscal year and half, formatted as YYYYHH."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: half_name
+        description: "The name of the fiscal half, including fiscal year and half."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: half_display_name
+        description: "The display name of the fiscal half."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: season_number
+        description: "The fiscal season number."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: season_of_year
+        description: "The season of the year formatted as 'S' followed by the season number."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: YYYYSS
+        description: "The concatenated fiscal year and season, formatted as YYYYSS."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: season_display_name
+        description: "The display name of the fiscal season."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: season_name
+        description: "The name of the fiscal season, including fiscal year and season."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: week_number
+        description: "The fiscal week number."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: fiscal_week
+        description: "The fiscal week formatted as 'W' followed by the week number."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: YYYYWW
+        description: "The concatenated fiscal year and week, formatted as YYYYWW."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: week_name
+        description: "The name of the fiscal week, including fiscal year and week."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: week_display_name
+        description: "The display name of the fiscal week."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: week_of_period
+        description: "The week of the fiscal period."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: year_number
+        description: "The fiscal year number."
+        data_type: int
+        tests:
+          - not_null
+
+      - name: fiscal_year
+        description: "The fiscal year formatted as 'Y' followed by the year number."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: year_name
+        description: "The name of the fiscal year."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: year_display_name
+        description: "The display name of the fiscal year."
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: year_counter
+        description: "A counter for the year."
+        data_type: int
+        tests:
+          - not_null

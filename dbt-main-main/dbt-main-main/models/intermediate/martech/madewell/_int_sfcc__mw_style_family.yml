@@ -1,0 +1,13 @@
+models:
+- name: int_sfcc__mw_style_family
+  description: This model identifies unique style families from the product data,
+    ensuring each style is represented only once. It filters and processes product
+    information to extract relevant style and family identifiers.
+  columns:
+  - name: family_id
+    description: The identifier for the family to which the style belongs.
+  - name: style
+    description: A unique identifier for the style within the product data.
+    tests:
+      - not_null
+      - unique

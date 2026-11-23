@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: mkt_mw_sku_price
+    description: "This intermidiate table for prices of each MW sku"
+    columns:
+      - name: SKU
+        data_type: varchar
+        description: "Product SKU"
+        tests:
+          - unique
+          - not_null
+
+      - name: list_price
+        data_type: number
+        description: "List Price"
+
+      - name: cost
+        data_type: number
+        description: "Cost"
+
+      - name: curr_price
+        data_type: number
+        description: "Current Price"

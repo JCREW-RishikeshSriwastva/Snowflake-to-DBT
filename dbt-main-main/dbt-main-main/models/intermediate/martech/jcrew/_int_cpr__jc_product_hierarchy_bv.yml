@@ -1,0 +1,32 @@
+version: 2
+
+models:
+- name: int_cpr__jc_product_hierarchy_bv
+  description: This model organizes product hierarchy data, transforming department
+    and category names by removing special characters and creating XML representations.
+    It identifies men's shorts and pants categories and prepares data for further
+    processing or reporting.
+  columns:
+  - name: style
+    description: The style identifier for the product.
+    tests:
+      - unique
+      - not_null
+  - name: style_hier_dept
+    description: The department name with special characters removed, used for hierarchy.
+  - name: mens_shorts_pants
+    description: Indicator for men's shorts or pants categories, with 1 for true and
+      null otherwise.
+  - name: dept
+    description: The department name with slashes replaced by hyphens.
+  - name: dept_name_xml
+    description: XML representation of the department name for integration purposes.
+  - name: cat_ext_id_xml
+    description: XML representation of the category external ID for integration purposes.
+  - name: cat_cd_m
+    description: The category code for the product hierarchy.
+  - name: cat_name_m
+    description: The category name with special characters removed.
+  - name: category_ext_id_dept_xml
+    description: XML representation combining category external ID and department
+      name for integration purposes.

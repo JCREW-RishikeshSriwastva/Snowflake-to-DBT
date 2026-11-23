@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_sap__t161t
+    description: |
+      Staging for SAP T161T purchasing document type texts.
+      Provides language-dependent descriptions (BATXT) for purchasing document types (BSART).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - language_key
+            - purchasing_document_category
+            - document_type
+    columns:
+      - name: pk
+        description: Surrogate key from client_id, language_key, purchasing_document_category, and document_type.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: language_key
+        description: "{{ doc('sap_language_key') }}"
+      - name: purchasing_document_category
+        description: "{{ doc('sap_purchasing_document_category') }}"
+      - name: document_type
+        description: Purchasing document type (source BSART).
+      - name: document_type_desc
+        description: Language-dependent purchasing document type description (source BATXT).
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

@@ -1,0 +1,76 @@
+version: 2
+
+models:
+  - name: stg_cpr__jc_sku_plan
+    description: "Stage model of JCrew And Factory SKU plan, derived from CPR table \"jc_sku_plan\"."
+    columns:
+      - name: style_edition
+        data_type: varchar
+        description: "Primary key for table, made using concatenated values of coloumn STYLE, COLOR_CD, SIZE_ID AND EDITION."
+        tests:
+          - unique
+          - not_null
+
+      - name: ean_upc
+        data_type: varchar
+        description: "Product SKU number."
+
+      - name: style
+        data_type: varchar
+        description: "Product style code."
+
+      - name: edition
+        data_type: varchar
+        description: "Product edition number."
+
+      - name: color_cd
+        data_type: varchar
+        description: "Product's color code."
+
+      - name: size_id
+        data_type: varchar
+        description: "Product's size id."
+
+      - name: debut_date
+        data_type: date
+        description: "Product's debut date."
+
+      - name: plan_units
+        data_type: number
+        description: "Product's plan units."
+
+      - name: color_pct
+        data_type: number
+        description: "Product's color pct."
+
+      - name: size_pct
+        data_type: number
+        description: "Product's size pct."
+
+      - name: price
+        data_type: number
+        description: "Product's price."
+
+      - name: load_dt
+        data_type: date
+        description: "Product's load date."
+
+      - name: proc_id
+        data_type: number
+        description: "Product's proc id."
+
+      - name: variant
+        data_type: varchar
+        description: "Product's variant number."
+
+      - name: cntx_dt
+        data_type: date
+        description: "Product's cntx date."
+
+      - name: debutedition
+        data_type: varchar
+        description: "Product's debut edition."
+
+      - name: editiondate
+        data_type: date
+        description: "Product's edition date."

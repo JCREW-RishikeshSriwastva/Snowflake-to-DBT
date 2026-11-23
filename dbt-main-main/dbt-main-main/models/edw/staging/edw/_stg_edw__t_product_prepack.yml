@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_edw__t_product_prepack
+    description: >
+      Staging for legacy EDW.ANALYTICS.T_PRODUCT_PREPACK.
+      Renames BW columns to the product_prepack mart schema for
+      control-report comparison. Only columns that overlap the intermediate/
+      mart exposure are staged; ZGENERIC, ZSTLKN, UPDATE_TS are dropped.
+      Legacy has no STLNR (bill_of_material_id); ZSTLKN is the BOM item node.
+      Rows with DEL_FLAG = 'X' are excluded.
+    columns:
+      - name: prepack_material_id
+        description: "Legacy MATERIAL (prepack parent material)."
+        data_tests:
+          - not_null
+      - name: component_material_id
+        description: "Legacy ZBOMCOMP (BOM component material)."
+      - name: component_quantity
+        description: "Legacy ZCOMP_QT (component quantity)."
+      - name: component_base_uom
+        description: "Legacy BASE_UOM (component base unit of measure)."

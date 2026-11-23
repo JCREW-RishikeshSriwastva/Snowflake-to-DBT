@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_posp__jcr_traffic
+    description: "Table that measures in and out traffic per 15 minutes for JCrew retail locations"
+    tests:
+      - unique:
+          column_name: "Store_Number || Traffic_Date || Traffic_Time || Device_Location_ID"
+    columns:
+      - name: Store_Number
+        description: '{{ doc("POSP_Store_Number") }}'
+        tests:
+          - not_null
+      - name: Traffic_Date
+        data_type: varchar
+        description: "String representation in MMDDYYYY format that represents the day traffic occured"
+        tests:
+          - not_null
+      - name: Calendar_Day
+        data_type: varchar
+        description: '{{ doc("POSP_Calendar_Day") }}'
+        tests:
+          - not_null
+      - name: Traffic_Time
+        data_type: varchar
+        description: "The 15 minute block of time in string format"
+        tests:
+          - not_null
+      - name: Sale_Hour
+        data_type: varchar
+        description: '{{ doc("POSP_Sale_Hour") }}'
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_value_lengths_to_equal:
+              value: 2
+      - name: Total_In_Count
+        data_type: number
+        description: "The amount of people who entered the store"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: Total_Out_Count
+        data_type: number
+        description: "The amount of people who left the store"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: Update_Date
+        data_type: timestamp
+        description: "Timestamp of when record was updated in the source system. Not all records are updated."
+      - name: Device_Location_ID
+        description: 'Unused column in intraday report that is a component to determine uniqueness for this table'

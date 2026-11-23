@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: fact_paxar_price
+    description: >
+      Consumer-facing Paxar price ticket table built from /JCREW/PAXAR_LOG.
+      Replaces EDW.ANALYTICS.T_PAXAR_PRICE. Grain is client_id + purchase_document_id +
+      document_revision + store_number + generic_id. push_price maps from COMP_PRICE
+      (legacy ZORIGRTL); sell_price maps from SALES_PRICE (legacy ZVRRETAIL).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - purchase_document_id
+            - document_revision
+            - store_number
+            - generic_id
+          config:
+            severity: error
+    columns:
+      - name: purchase_document_id
+        description: "{{ doc('sap_purchase_document_id') }}. Former DOC_NUM / EBELN."
+        data_tests:
+          - not_null
+      - name: document_revision
+        description: Paxar send counter for the document (former ZSEND_CNT / COUNTER).
+        data_tests:
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+        data_tests:
+          - not_null
+      - name: document_type
+        description: Purchasing document type (former DOCTYPE / BSART).
+      - name: document_type_desc
+        description: |
+          English purchasing document type description from stg_sap__t161t (former DOCTYPE___T).
+          May differ from legacy BW for some wholesale types (ZWRJ/ZWRM); accepted per future-state notes.
+      - name: location_key
+        description: Surrogate key for the plant/store (hash of store_number / WERKS). Aligns with store.location_key.
+        data_tests:
+          - not_null
+      - name: vendor_key
+        description: Surrogate key for the vendor (hash of client_id + vendor_id). Aligns with dim_vendor.vendor_key when the vendor exists.
+        data_tests:
+          - not_null
+      - name: store_number
+        description: "{{ doc('sap_store_number') }}. Former PLANT / WERKS."
+        data_tests:
+          - not_null
+      - name: vendor_id
+        description: "{{ doc('sap_vendor_id') }}. Former VENDOR / LIFNR."
+      - name: vendor_name
+        description: Vendor name from dim_vendor (former VENDOR___T).
+      - name: generic_id
+        description: Generic/style article on the price ticket (former ZGENERIC / STYLE).
+        data_tests:
+          - not_null
+      - name: push_timestamp
+        description: Timestamp the price was pushed to Paxar (former ZUPD_DTIM / SEND_DATE_TIME).
+      - name: push_price
+        description: Comparison/original retail price pushed to Paxar (former ZORIGRTL / COMP_PRICE), rounded to 2 decimals.
+      - name: sell_price
+        description: Sales/virtual retail price pushed to Paxar (former ZVRRETAIL / SALES_PRICE), rounded to 2 decimals.
+      - name: updated_at
+        description: Audit timestamp set when the model runs (former UPDATE_TS).

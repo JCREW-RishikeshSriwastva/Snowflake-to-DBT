@@ -1,0 +1,36 @@
+name: PR Description Validator
+
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+
+jobs:
+  validate-pr-description:
+    name: Validate PR Description
+    runs-on: ubuntu-latest
+    steps:
+    - name: Set up workspace
+      uses: actions/checkout@v2
+
+    - name: Validate PR Description
+      run: |
+        # Ensure jq is installed
+        sudo apt-get install jq
+
+        # Fetch PR description using jq
+        PR_DESCRIPTION=$(jq -r ".pull_request.body" "$GITHUB_EVENT_PATH")
+
+        PR_DESCRIPTION=$(echo "$PR_DESCRIPTION" | perl -0777 -pe 's/<!---.*?--->//gs')
+
+        length=${#PR_DESCRIPTION}
+
+        echo "$PR_DESCRIPTION"
+        echo "Length of description: $length"
+
+        # Check for the required keyword in the PR description
+        if (( ${#PR_DESCRIPTION} > 140 )); then
+          echo "PR has a description."
+        else
+          echo "PR does not have a filled out description, please fill in the PR template."
+          exit 1
+        fi

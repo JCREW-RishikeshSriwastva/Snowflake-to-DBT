@@ -1,0 +1,15 @@
+models:
+- name: mkt_mw_lily_style_color
+  description: This model consolidates unique style color codes from the lily product
+    base and the existing style color records. It ensures that all distinct style
+    colors are captured, even if they are not present in the latest records, by combining
+    data from both the product base and the last known style color records.
+  columns:
+  - name: style_color
+    description: A unique code representing a specific style and color combination
+      for lily products.
+    tests:
+      - not_null
+      - unique
+  - name: record_create_datetime
+    description: The timestamp indicating when the record was created or last updated

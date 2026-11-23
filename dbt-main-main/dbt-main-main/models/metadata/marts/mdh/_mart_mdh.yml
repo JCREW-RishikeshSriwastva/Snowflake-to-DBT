@@ -1,0 +1,636 @@
+version: 2
+
+models:
+  - name: mart_table_load_classification
+    description: >
+      Measure #2. Best-guess load mechanism per in-scope object, with the event
+      counts behind the guess. One row per object on the scoping sheet, including
+      objects with no write activity at all.
+    columns:
+      - name: fqn
+        description: Fully qualified object name.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              to: ref('int_mdh__decom_scope')
+              field: fqn
+      - name: snowflake_database
+        description: Database the object lives in.
+        data_type: varchar
+      - name: snowflake_schema
+        description: Schema the object lives in.
+        data_type: varchar
+      - name: object_name
+        description: Unqualified object name.
+        data_type: varchar
+      - name: business_area
+        description: Business area from the scoping sheet.
+        data_type: varchar
+      - name: is_decom_in_scope
+        description: Whether the object is targeted for retirement.
+        data_type: boolean
+      - name: object_type
+        description: BASE TABLE, VIEW, or null when the object no longer exists.
+        data_type: varchar
+      - name: exists_in_snowflake
+        description: >
+          False when the scoping sheet names an object Snowflake has no record of.
+          Those rows carry zero counts, which is not the same as a table that exists
+          and is idle.
+        data_type: boolean
+      - name: load_mechanism
+        description: >
+          append_only extends the original five-value spec, covering tables that are
+          written to but never cleared. Those are neither truncate-and-load nor
+          genuinely ambiguous, so neither existing bucket fit.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - truncate_and_load
+                - incremental_merge
+                - stage_and_swap
+                - append_only
+                - static_or_reference
+                - mixed_needs_review
+      - name: load_pattern_detail
+        description: Finer-grained pattern, e.g. delete_then_merge, truncate_then_copy.
+        data_type: varchar
+      - name: classification_confidence
+        description: >
+          Share of load events accounted for by the winning mechanism. Sort ascending
+          to find the tables most worth reviewing by hand.
+        data_type: float
+      - name: write_events
+        description: All write events in the lookback window, of any category.
+        data_type: number
+      - name: load_events
+        description: "Writes that add or change data: MERGE, COPY, INSERT, UPDATE, CTAS."
+        data_type: number
+      - name: clear_events
+        description: "Writes that remove data: TRUNCATE_TABLE and DELETE."
+        data_type: number
+      - name: structural_events
+        description: CREATE_TABLE, DROP, and ALTER_TABLE events, which move no data.
+        data_type: number
+      - name: merge_events
+        description: Count of MERGE statements against the object.
+        data_type: number
+      - name: copy_events
+        description: Count of COPY statements against the object.
+        data_type: number
+      - name: insert_events
+        description: Count of INSERT statements against the object.
+        data_type: number
+      - name: update_events
+        description: Count of UPDATE statements against the object.
+        data_type: number
+      - name: ctas_events
+        description: Count of CREATE TABLE AS SELECT statements that rebuilt the object.
+        data_type: number
+      - name: truncate_events
+        description: Count of TRUNCATE TABLE statements against the object.
+        data_type: number
+      - name: delete_events
+        description: Count of DELETE statements against the object.
+        data_type: number
+      - name: swap_events
+        description: Count of ALTER TABLE ... SWAP WITH statements involving the object.
+        data_type: number
+      - name: truncate_to_copy_ratio
+        description: Close to 1.0 for a clean truncate-and-load pipeline.
+        data_type: float
+      - name: swap_counterparty_fqn
+        description: The staging table a stage_and_swap object swaps against.
+        data_type: varchar
+      - name: distinct_writing_users
+        description: How many distinct users or service accounts write to the object.
+        data_type: number
+      - name: first_write_at
+        description: Earliest write seen in the lookback window.
+        data_type: timestamp_ltz
+      - name: last_write_at
+        description: Most recent write seen in the lookback window.
+        data_type: timestamp_ltz
+      - name: lookback_days
+        description: Size of the window the counts were computed over.
+        data_type: number
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          compare_model: ref('int_mdh__decom_scope')
+
+  - name: mart_table_load_frequency
+    description: >
+      Measure #3. Load cadence per in-scope object over the trailing window, bucketed
+      on the median gap between load runs.
+    columns:
+      - name: fqn
+        description: Fully qualified object name.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: snowflake_database
+        description: Database the object lives in.
+        data_type: varchar
+      - name: snowflake_schema
+        description: Schema the object lives in.
+        data_type: varchar
+      - name: object_name
+        description: Unqualified object name.
+        data_type: varchar
+      - name: business_area
+        description: Business area from the scoping sheet.
+        data_type: varchar
+      - name: is_decom_in_scope
+        description: Whether the object is targeted for retirement.
+        data_type: boolean
+      - name: exists_in_snowflake
+        description: >
+          False when the scoping sheet names an object Snowflake has no record of.
+          Those rows carry zero counts, which is not the same as a table that exists
+          and is idle.
+        data_type: boolean
+      - name: load_cadence_bucket
+        description: Cadence bucket derived from the median gap between load runs.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - hourly_or_more
+                - daily
+                - weekly
+                - monthly
+                - infrequent_or_ad_hoc
+                - single_load_in_window
+                - no_activity_in_window
+      - name: load_runs
+        description: >
+          Load statements grouped into runs, collapsing bursts fired within
+          load_run_gap_minutes of each other. This, not load_statements, is the
+          count of times the table was actually loaded.
+        data_type: number
+        data_tests:
+          - not_null
+      - name: load_statements
+        description: Raw count of load statements before collapsing into runs.
+        data_type: number
+      - name: avg_statements_per_run
+        description: >
+          Well above 1 means the pipeline loads the table in a burst of statements.
+          T_EXCHANGE_RATE, for example, sits at 10.
+        data_type: float
+      - name: distinct_load_days
+        description: Calendar days in the window on which at least one load ran.
+        data_type: number
+      - name: median_hours_between_loads
+        description: Median gap between load runs. Null when the window contains fewer than two runs.
+        data_type: float
+      - name: min_hours_between_loads
+        description: Shortest gap between consecutive load runs.
+        data_type: float
+      - name: max_hours_between_loads
+        description: Longest gap between consecutive load runs, useful for spotting outages.
+        data_type: float
+      - name: avg_loads_per_active_day
+        description: Load runs divided by the days that saw any load.
+        data_type: float
+      - name: share_of_days_with_a_load
+        description: Fraction of days in the window that saw at least one load.
+        data_type: float
+      - name: first_load_at
+        description: Earliest load run in the window.
+        data_type: timestamp_ltz
+      - name: last_load_at
+        description: Most recent load run in the window.
+        data_type: timestamp_ltz
+      - name: days_since_last_load
+        description: Days elapsed since the most recent load run.
+        data_type: number
+      - name: lookback_days
+        description: Size of the window the cadence was computed over.
+        data_type: number
+      - name: load_run_gap_minutes
+        description: Gap threshold used to collapse consecutive statements into one run.
+        data_type: number
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          compare_model: ref('int_mdh__decom_scope')
+
+  - name: mart_table_merge_impact
+    description: >
+      Measure #4. Rows inserted, updated, and deleted per MERGE, plus a 30-day
+      versus 30-to-90-day trend. Objects that never merge appear with zero events
+      and null averages.
+    columns:
+      - name: fqn
+        description: Fully qualified object name.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: snowflake_database
+        description: Database the object lives in.
+        data_type: varchar
+      - name: snowflake_schema
+        description: Schema the object lives in.
+        data_type: varchar
+      - name: object_name
+        description: Unqualified object name.
+        data_type: varchar
+      - name: business_area
+        description: Business area from the scoping sheet.
+        data_type: varchar
+      - name: is_decom_in_scope
+        description: Whether the object is targeted for retirement.
+        data_type: boolean
+      - name: exists_in_snowflake
+        description: >
+          False when the scoping sheet names an object Snowflake has no record of.
+          Those rows carry zero counts, which is not the same as a table that exists
+          and is idle.
+        data_type: boolean
+      - name: merge_events
+        description: Count of MERGE statements in the lookback window.
+        data_type: number
+        data_tests:
+          - not_null
+      - name: merge_events_multi_target_excluded
+        description: >
+          Merges whose row counts were dropped from the aggregates because the
+          statement wrote to more than one object.
+        data_type: number
+      - name: current_row_count
+        description: Current size of the table, for scaling the per-merge figures.
+        data_type: number
+      - name: total_rows_inserted
+        description: Rows inserted across all attributable merges in the window.
+        data_type: number
+      - name: total_rows_updated
+        description: Rows updated across all attributable merges in the window.
+        data_type: number
+      - name: total_rows_deleted
+        description: Rows deleted across all attributable merges in the window.
+        data_type: number
+      - name: total_rows_impacted
+        description: Inserted plus updated plus deleted across all attributable merges.
+        data_type: number
+      - name: avg_rows_inserted_per_merge
+        description: Mean rows inserted per attributable merge.
+        data_type: number
+      - name: avg_rows_updated_per_merge
+        description: Mean rows updated per attributable merge.
+        data_type: number
+      - name: avg_rows_deleted_per_merge
+        description: Mean rows deleted per attributable merge.
+        data_type: number
+      - name: avg_rows_impacted_per_merge
+        description: Mean total rows touched per attributable merge.
+        data_type: number
+      - name: median_rows_impacted_per_merge
+        description: Median total rows touched, less sensitive to one-off backfills than the mean.
+        data_type: number
+      - name: max_rows_impacted_per_merge
+        description: Largest single merge in the window.
+        data_type: number
+      - name: avg_merge_seconds
+        description: Mean wall-clock duration of a merge.
+        data_type: float
+      - name: avg_pct_of_table_touched_per_merge
+        description: >
+          Average rows impacted as a share of the table's current row count. Near or
+          above 100 means the merge is a full reload in all but name.
+        data_type: float
+      - name: avg_rows_impacted_last_30d
+        description: Mean rows touched per merge over the last 30 days.
+        data_type: number
+      - name: avg_rows_impacted_prior_30_to_90d
+        description: Mean rows touched per merge over the preceding 30 to 90 days.
+        data_type: number
+      - name: merge_impact_trend_pct
+        description: Percent change in average rows impacted, last 30d vs prior 30-90d.
+        data_type: float
+      - name: first_merge_at
+        description: Earliest merge in the window.
+        data_type: timestamp_ltz
+      - name: last_merge_at
+        description: Most recent merge in the window.
+        data_type: timestamp_ltz
+      - name: lookback_days
+        description: Size of the window the aggregates were computed over.
+        data_type: number
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          compare_model: ref('int_mdh__decom_scope')
+
+  - name: mart_table_ddl_change_frequency
+    description: >
+      Measure #5. Genuine schema change frequency per in-scope object. Swaps and
+      comment-only ALTERs are counted separately rather than folded in, since both
+      fire on routine loads and would otherwise swamp the signal.
+    columns:
+      - name: fqn
+        description: Fully qualified object name.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: snowflake_database
+        description: Database the object lives in.
+        data_type: varchar
+      - name: snowflake_schema
+        description: Schema the object lives in.
+        data_type: varchar
+      - name: object_name
+        description: Unqualified object name.
+        data_type: varchar
+      - name: business_area
+        description: Business area from the scoping sheet.
+        data_type: varchar
+      - name: is_decom_in_scope
+        description: Whether the object is targeted for retirement.
+        data_type: boolean
+      - name: exists_in_snowflake
+        description: >
+          False when the scoping sheet names an object Snowflake has no record of.
+          Those rows carry zero counts, which is not the same as a table that exists
+          and is idle.
+        data_type: boolean
+      - name: created
+        description: >
+          When the object was created. A create date inside the window explains a
+          schema-change count that would otherwise look like churn.
+        data_type: timestamp_ltz
+      - name: ddl_events
+        description: All DDL events in the window, before any categorisation.
+        data_type: number
+      - name: schema_change_events
+        description: Creates, replaces, drops, and column changes. Excludes swaps and comment-only ALTERs.
+        data_type: number
+        data_tests:
+          - not_null
+      - name: column_change_events
+        description: Events that added, dropped, or retyped at least one column.
+        data_type: number
+      - name: column_add_events
+        description: Events that added at least one column.
+        data_type: number
+      - name: column_drop_events
+        description: Events that dropped at least one column.
+        data_type: number
+      - name: column_type_change_events
+        description: Events that changed at least one column's data type.
+        data_type: number
+      - name: create_events
+        description: CREATE TABLE events.
+        data_type: number
+      - name: replace_events
+        description: CREATE OR REPLACE events, which rebuild the object wholesale.
+        data_type: number
+      - name: drop_events
+        description: DROP TABLE events.
+        data_type: number
+      - name: swap_events
+        description: >
+          Counted separately; a stage_and_swap table fires one per load.
+          T_SCA_SF_DATA_MONITORING logs over 13,000 of these against a single real
+          schema change.
+        data_type: number
+      - name: comment_only_events
+        description: ALTER ... COMMENT statements, largely dbt persist_docs.
+        data_type: number
+      - name: distinct_schema_changing_users
+        description: How many distinct users have altered the object's structure.
+        data_type: number
+      - name: first_schema_change_at
+        description: Earliest genuine schema change in the window.
+        data_type: timestamp_ltz
+      - name: last_schema_change_at
+        description: Most recent genuine schema change in the window.
+        data_type: timestamp_ltz
+      - name: last_schema_change_by
+        description: User behind the most recent schema change.
+        data_type: varchar
+      - name: days_since_last_schema_change
+        description: Days elapsed since the object's structure last changed.
+        data_type: number
+      - name: schema_changes_per_year
+        description: Schema change events scaled to an annual rate.
+        data_type: float
+      - name: snowflake_last_ddl
+        description: >
+          Snowflake's own last_ddl, for cross-checking against the event history. A
+          gap between the two usually means the change predates the retention window.
+        data_type: timestamp_ltz
+      - name: snowflake_last_ddl_by
+        description: User Snowflake attributes the last DDL to.
+        data_type: varchar
+      - name: lookback_days
+        description: Size of the window the counts were computed over.
+        data_type: number
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          compare_model: ref('int_mdh__decom_scope')
+
+  - name: mart_table_size_trend
+    description: >
+      Measure #1. Day-over-day and week-over-week size deltas for in-scope tables.
+      One row per (table_id, snapshot_date), not one per table. Depth of history is
+      limited by how long fct_table_size_snapshot has been running.
+    columns:
+      - name: table_id
+        description: Snowflake table identifier.
+        data_type: number
+        data_tests:
+          - not_null
+      - name: fqn
+        description: Fully qualified object name.
+        data_type: varchar
+      - name: snowflake_database
+        description: Database the table lives in.
+        data_type: varchar
+      - name: snowflake_schema
+        description: Schema the table lives in.
+        data_type: varchar
+      - name: table_name
+        description: Unqualified table name.
+        data_type: varchar
+      - name: snapshot_date
+        description: Date the snapshot was taken.
+        data_type: date
+        data_tests:
+          - not_null
+      - name: business_area
+        description: Business area from the scoping sheet.
+        data_type: varchar
+      - name: is_decom_in_scope
+        description: Whether the object is targeted for retirement.
+        data_type: boolean
+      - name: row_count
+        description: Row count on the snapshot date.
+        data_type: number
+      - name: bytes
+        description: Logical size in bytes on the snapshot date.
+        data_type: number
+      - name: total_billable_bytes
+        description: Active plus time travel plus failsafe plus clone retention.
+        data_type: number
+      - name: row_count_delta_1d
+        description: Null on a table's first snapshot day.
+        data_type: number
+      - name: bytes_delta_1d
+        description: Change in logical bytes since the previous snapshot.
+        data_type: number
+      - name: row_count_delta_7d
+        description: Change in row count over seven snapshots. Null until a week of history exists.
+        data_type: number
+      - name: bytes_delta_7d
+        description: Change in logical bytes over seven snapshots.
+        data_type: number
+      - name: row_count_pct_change_1d
+        description: Day-over-day row count change as a percentage.
+        data_type: float
+      - name: bytes_pct_change_1d
+        description: Day-over-day byte change as a percentage.
+        data_type: float
+      - name: row_count_pct_change_7d
+        description: Week-over-week row count change as a percentage.
+        data_type: float
+      - name: snapshot_days_available
+        description: >
+          How many snapshots exist for this table. Distinguishes "no change" from
+          "not enough history to say".
+        data_type: number
+      - name: is_latest_snapshot
+        description: Flags the most recent snapshot per table, for current-state reporting.
+        data_type: boolean
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - table_id
+            - snapshot_date
+
+  - name: fct_table_usage_daily
+    description: >
+      Who read an in-scope table and how much, at one row per (table, user, day).
+      Accumulating and not full-refreshable: ACCESS_HISTORY retains roughly 365 days,
+      so older days survive only here. Filter a date range and group by user for
+      per-user usage, or drop user_name for whole-table usage over a period.
+      Only tables on the scoping sheet are covered.
+    columns:
+      - name: access_date
+        description: Calendar date of the access, from query_start_time. Grain column.
+        data_type: date
+        data_tests:
+          - not_null
+      - name: fqn
+        description: Fully qualified table name. Grain column.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('int_mdh__decom_scope')
+              field: fqn
+      - name: user_name
+        description: Snowflake account that ran the queries. Grain column.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: snowflake_database
+        description: Database portion of the FQN.
+        data_type: varchar
+      - name: snowflake_schema
+        description: Schema portion of the FQN.
+        data_type: varchar
+      - name: object_name
+        description: Bare table name, for display.
+        data_type: varchar
+      - name: business_area
+        description: Business area from the scoping sheet.
+        data_type: varchar
+      - name: is_decom_in_scope
+        description: Whether the table is targeted for retirement.
+        data_type: boolean
+      - name: is_decom_only
+        description: Whether the table only needs decommissioning, with no rebuild.
+        data_type: boolean
+      - name: user_type
+        description: >
+          Snowflake's own USERS.TYPE, or UNKNOWN. Null for every account created
+          before Snowflake introduced user types, which is why it cannot be used on
+          its own to tell people from service accounts. Prefer usage_source_category.
+        data_type: varchar
+      - name: usage_source_category
+        description: >
+          What kind of consumer this is. bi_tool is not noise -- it is people viewing
+          dashboards through a shared login, and is often the strongest evidence a
+          table is still needed. pipeline is ETL and transformation tooling.
+          unclassified_service flags a service account missing from the project vars,
+          so new accounts surface rather than counting as people.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - person
+                - bi_tool
+                - pipeline
+                - system
+                - unclassified_service
+      - name: login_name
+        description: Login name from ACCOUNT_USAGE.USERS. Null for accounts not found there.
+        data_type: varchar
+      - name: email
+        description: Email from ACCOUNT_USAGE.USERS, for contacting the consumer.
+        data_type: varchar
+      - name: is_deleted_user
+        description: >
+          Whether the account has since been dropped. Historical usage by a deleted
+          account is retained, since it still explains what the table was used for.
+        data_type: boolean
+      - name: user_account_last_accessed_on
+        description: >
+          Date the account last logged in to Snowflake at all, not just this table.
+          Separates a dormant table from a dormant user.
+        data_type: date
+      - name: query_count
+        description: >
+          Distinct queries touching this table that day. Always equals
+          read_query_count + write_query_count.
+        data_type: number
+        data_tests:
+          - not_null
+      - name: direct_query_count
+        description: Queries naming the table explicitly.
+        data_type: number
+      - name: indirect_query_count
+        description: >
+          Queries reaching the table only through a view or procedure. Added to
+          direct_query_count this can exceed query_count, since one query can do both.
+        data_type: number
+      - name: write_query_count
+        description: >
+          Queries that wrote this table. A MERGE reads its own target, so the
+          maintaining pipeline would otherwise look like a heavy consumer.
+        data_type: number
+      - name: read_query_count
+        description: Queries that only read the table. This is the consumption measure.
+        data_type: number
+      - name: first_access_at
+        description: Earliest access that day, for intraday timing questions.
+        data_type: timestamp_ltz
+      - name: last_access_at
+        description: Latest access that day.
+        data_type: timestamp_ltz
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - fqn
+            - user_name
+            - access_date
+      - dbt_utils.expression_is_true:
+          expression: query_count = read_query_count + write_query_count

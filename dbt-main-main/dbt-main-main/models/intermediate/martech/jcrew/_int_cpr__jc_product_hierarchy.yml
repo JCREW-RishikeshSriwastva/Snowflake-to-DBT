@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: int_cpr__jc_product_hierarchy
+    description: Intermediate model for J.crew and Factory products hierarchy.
+    columns:
+      - name: style
+        description: Unique available styles.
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      
+      - name: gender
+        description: Column contains style gender information such as Male, Female & Unisex.
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - female
+                - unisex
+                - male
+      
+      - name: age
+        description: Column contains style age information such as Kids, Infant & Adult.
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - adult
+                - infant
+                - kids
+      
+      - name: category
+        description: Column contains information about style category.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: brand
+        description: Column contains information about which brand style belongs to.
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - MW
+                - FA
+                - JC
+
+      - name: description
+        description: Style's descripton.
+        data_type: varchar
+
+      - name: div_name
+        description: Style's division name.
+        data_type: varchar
+
+      - name: div_cd_m
+        description: Style's division code.
+        data_type: varchar
+      
+      - name: line_name
+        description: Style's line name.
+        data_type: varchar
+      
+      - name: line_cd_m
+        description: Style's line code.
+        data_type: varchar
+
+      - name: dept_name
+        description: Style's department name.
+        data_type: varchar
+
+      - name: dept_cd_m
+        description: Style's department code.
+        data_type: varchar
+
+      - name: class_name
+        description: Style's class name.
+        data_type: varchar
+
+      - name: class_cd_m
+        description: Style's class code.
+        data_type: varchar
+      
+      - name: cat_name
+        description: Style's category name.
+        data_type: varchar
+      
+      - name: cat_cd_m
+        description: Style's category code.
+        data_type: varchar

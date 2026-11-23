@@ -1,0 +1,183 @@
+version: 2
+
+models:
+  - name: fact_sit_package_details
+    description: |
+      **Business Purpose:** Fulfillment package / carton detail lines for outbound
+      fulfillment reporting (fulfillment_id LIKE 'F%'). Live MAO plus legacy T_MAO_FUL_PACKAGE_DETAIL backfill on full refresh for
+      (packages_pk, material_id) keys not present in MAO. Replaces the core
+      package sourcing of EDWPRD.RPT."Outbound Cartons" (without dim/pricing joins).
+
+      **Table Design:** Table | Fact | **Grain:** One row per
+      package_detail_merge_pk = generate_surrogate_key(packages_pk, material_id).
+      Quantity is SUM'd to that grain in the MAO intermediate and in T_ staging.
+
+      **Key Business Rules:**
+      - MAO header scope: fulfillment_id LIKE 'F%'
+      - Legacy backfill on (packages_pk, material_id) only when that key is absent
+        from MAO; full refresh only
+      - Incremental runs load MAO only; legacy_packages is unused
+      - Packages with no detail rows are excluded (inner join upstream)
+      - Enabled explicitly while the broader inventory marts folder is disabled
+    config:
+      enabled: true
+      meta:
+        data_domain: "inventory"
+        source_systems: ["mao", "edw"]
+        table_type: "fact"
+        grain: "package_detail_merge_pk"
+        business_area: "fulfillment"
+        contains_pii: false
+        refresh_frequency: "daily"
+        data_classification: "internal"
+    columns:
+      - name: package_detail_merge_pk
+        data_type: varchar
+        description: >
+          Incremental unique_key. generate_surrogate_key(packages_pk, material_id)
+          on both MAO and legacy after SUM(quantity) to that grain.
+        config:
+          meta:
+            column_type: "primary_key"
+        data_tests:
+          - unique
+          - not_null
+
+      - name: packages_pk
+        data_type: number
+        description: '{{ doc("mao_packages_pk") }}'
+        config:
+          meta:
+            column_type: "foreign_key"
+        data_tests:
+          - not_null
+
+      - name: material_id
+        data_type: varchar
+        description: '{{ doc("mao_material_id") }}'
+        config:
+          meta:
+            column_type: "foreign_key"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: material_id
+              config:
+                severity: warn
+
+      - name: fulfillment_id
+        data_type: varchar
+        description: '{{ doc("mao_fulfillment_id") }}'
+        config:
+          meta:
+            column_type: "attribute"
+        data_tests:
+          - not_null
+
+      - name: ship_from_location_id
+        data_type: varchar
+        description: '{{ doc("mao_ship_from_store_number") }}'
+        config:
+          meta:
+            column_type: "attribute"
+
+      - name: ship_to_location_id
+        data_type: varchar
+        description: '{{ doc("mao_ship_to_location_id") }}'
+        config:
+          meta:
+            column_type: "attribute"
+
+      - name: package_id
+        data_type: varchar
+        description: '{{ doc("mao_package_id") }}'
+        config:
+          meta:
+            column_type: "attribute"
+        data_tests:
+          - not_null
+
+      - name: quantity
+        data_type: integer
+        description: '{{ doc("mao_package_quantity") }} Summed to (packages_pk, material_id).'
+        config:
+          meta:
+            column_type: "measure"
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+              config:
+                severity: warn
+
+      - name: created_by
+        data_type: varchar
+        description: '{{ doc("mao_package_created_by") }}'
+        config:
+          meta:
+            column_type: "attribute"
+
+      - name: created_timestamp
+        data_type: timestamp_ntz
+        description: '{{ doc("mao_package_created_timestamp") }}'
+        config:
+          meta:
+            column_type: "attribute"
+
+      - name: created_date
+        data_type: date
+        description: '{{ doc("mao_package_created_date") }}'
+        config:
+          meta:
+            column_type: "attribute"
+
+      - name: sap_user_id
+        data_type: varchar
+        description: '{{ doc("mao_sap_user_id") }}'
+        config:
+          meta:
+            column_type: "attribute"
+
+      - name: ext_document_id
+        data_type: varchar
+        description: '{{ doc("mao_ext_document_id") }}'
+        config:
+          meta:
+            column_type: "attribute"
+
+      - name: tracking_number
+        data_type: varchar
+        description: '{{ doc("mao_tracking_number") }}'
+        config:
+          meta:
+            column_type: "attribute"
+
+      - name: row_source
+        data_type: varchar
+        description: >
+          Which side of the union this row came from: 'MAO' (live source) or
+          'BW' (legacy EDW backfill, full-refresh only).
+        config:
+          meta:
+            column_type: "attribute"
+
+      - name: created_at
+        data_type: timestamp_ltz
+        description: Timestamp when the row was first loaded into this mart.
+        config:
+          meta:
+            column_type: "audit"
+        data_tests:
+          - not_null
+
+      - name: updated_at
+        data_type: timestamp_ltz
+        description: Timestamp when the row was last inserted or updated in this mart.
+        config:
+          meta:
+            column_type: "audit"
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= created_at"

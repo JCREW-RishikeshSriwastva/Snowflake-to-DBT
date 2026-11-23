@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_ga4__fact_item_event_jc
+    description: "GA4 item-level events. Staged from PROD_DATASTORE.GA4.FACT_ITEM_EVENT_JC; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: event_key
+        data_type: varchar
+        description: "Source column EVENT_KEY."
+        data_tests:
+          - not_null
+      - name: session_key
+        data_type: varchar
+        description: "Source column SESSION_KEY."
+      - name: event_name
+        data_type: varchar
+        description: "Source column EVENT_NAME."
+      - name: event_date
+        data_type: date
+        description: "Source column EVENT_DATE."
+      - name: material_id
+        data_type: varchar
+        description: "Source column MATERIAL_ID."
+      - name: style_id
+        data_type: varchar
+        description: "Source column STYLE_ID."
+      - name: is_app
+        data_type: boolean
+        description: "Source column IS_APP."
+      - name: is_add_to_cart
+        data_type: boolean
+        description: "Source column IS_ADD_TO_CART."
+      - name: is_pdp_view
+        data_type: boolean
+        description: "Source column IS_PDP_VIEW."
+      - name: is_add_to_favorite
+        data_type: boolean
+        description: "Source column IS_ADD_TO_FAVORITE."
+      - name: updated_at
+        data_type: timestamp
+        description: "Source column UPDATED_AT."

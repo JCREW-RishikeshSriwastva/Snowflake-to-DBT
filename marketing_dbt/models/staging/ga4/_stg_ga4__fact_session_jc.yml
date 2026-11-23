@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: stg_ga4__fact_session_jc
+    description: "GA4 session metrics. Staged from PROD_DATASTORE.GA4.FACT_SESSION_JC; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: session_key
+        data_type: varchar
+        description: "Source column SESSION_KEY."
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                severity: warn
+      - name: user_id
+        data_type: varchar
+        description: "Source column USER_ID."
+      - name: session_date
+        data_type: date
+        description: "Source column SESSION_DATE."
+      - name: total_page_views
+        data_type: number
+        description: "Source column TOTAL_PAGE_VIEWS."
+      - name: login
+        data_type: number
+        description: "Source column LOGIN."
+      - name: welcome
+        data_type: number
+        description: "Source column WELCOME."
+      - name: pdp_views
+        data_type: number
+        description: "Source column PDP_VIEWS."
+      - name: search_results_views
+        data_type: number
+        description: "Source column SEARCH_RESULTS_VIEWS."
+      - name: view_item
+        data_type: number
+        description: "Source column VIEW_ITEM."
+      - name: select_item
+        data_type: number
+        description: "Source column SELECT_ITEM."
+      - name: add_to_cart
+        data_type: number
+        description: "Source column ADD_TO_CART."
+      - name: remove_from_cart
+        data_type: number
+        description: "Source column REMOVE_FROM_CART."
+      - name: view_cart
+        data_type: number
+        description: "Source column VIEW_CART."
+      - name: add_to_favorite
+        data_type: number
+        description: "Source column ADD_TO_FAVORITE."
+      - name: remove_from_favorite
+        data_type: number
+        description: "Source column REMOVE_FROM_FAVORITE."
+      - name: number_of_transactions
+        data_type: number
+        description: "Source column NUMBER_OF_TRANSACTIONS."
+      - name: units_sold
+        data_type: number
+        description: "Source column UNITS_SOLD."
+      - name: revenue
+        data_type: float
+        description: "Source column REVENUE."
+      - name: unit_cost
+        data_type: float
+        description: "Source column UNIT_COST."
+      - name: updated_at
+        data_type: timestamp
+        description: "Source column UPDATED_AT."

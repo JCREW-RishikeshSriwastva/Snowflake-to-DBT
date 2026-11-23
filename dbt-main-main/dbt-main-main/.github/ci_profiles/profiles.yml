@@ -1,0 +1,15 @@
+jcrew:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      threads: 8
+      client_session_keep_alive: true
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      database: "{{ env_var('DATABASE') }}"
+      schema: "{{ env_var('SCHEMA') }}"
+      user: "{{ env_var('USER') }}"
+      private_key: "{{ env_var('PRIVATE_KEY') }}"
+      private_key_passphrase: "{{ env_var('PASSPHRASE') }}"
+      role: "{{ env_var('ROLE') }}"
+      warehouse: "{{ env_var('WAREHOUSE') }}"

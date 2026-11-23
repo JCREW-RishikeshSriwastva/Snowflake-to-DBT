@@ -1,0 +1,38 @@
+version: 2
+
+macros:
+  - name: compare_queries_with_variance
+    description: >
+      This macro is used for control reports where certain columns have an acceptable percent difference between their old and new states. 
+      When certain numeric columns will have a margin of error due to rounding, 
+      different calculation methods, or changes in historical data, use this macro for the control report.
+        
+      The macro will:
+        - Check whether columns not given in the "variance_columns" argument match
+        - Calculate the % difference for columns given in the "variance_columns" argument
+        - If all columns in the "variance_columns" are under their accepted variance then the macro will consider the row matching in both the new and old state
+        - Rows where exact match columns do not match will not have their variance calculated
+
+      Please note that for this macro to work, you must have:
+        - a single column primary key on both tables without duplicate values
+        - columns in a_query & b_query must be named the same and passed in the same order
+
+        
+      **Debugging**  
+        
+      The final output gives counts and percentages. To see the underlying data causing issues, you can compile the code and change the ultimate select * from final --> 
+      select * from all_records where in_a = false or in_b = false order by 1. This will display the data causing problems.
+
+      If a primary key only appears once in "all_records" then it only appears in the left or right table.  
+      If a primary key appears twice but the is_accepted_variance columns is NULL, then the row has an issue with the exact match columns.  
+      If a primary key appears twice and is_accepted_variance column is false, one or more of the variance columns is above its accepted threshold.  
+
+    arguments:
+      - name: a_query
+        description: Valid SQL query declared in a jinja set block that contains the left record set to be compared
+      - name: b_query
+        description: Valid SQL query declared in a jinja set block that contains the right record set to be compared
+      - name: variance_columns
+        description: "dictionary that contains the name of a column and an acceptable percent difference. Passed in the form of {'column_1': 0.1, 'column_2': 2.2, ...}"
+      - name: primary_key
+        description: Name of a single column that contains a unique key on both the left and right record sets.

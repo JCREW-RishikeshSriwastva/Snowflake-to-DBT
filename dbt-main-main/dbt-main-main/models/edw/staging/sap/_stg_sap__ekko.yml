@@ -1,0 +1,133 @@
+version: 2
+
+models:
+  - name: stg_sap__ekko
+    description: >
+     Staging model to fetch SAP's EKKO table data
+     that stores header information for Purchase Orders (PO) documents.
+     It stores data such as PO document type, status, dates and vendor information
+     It is useful in processes like purchase order creation, procurement, vendor management, pricing and accounting
+    columns:
+      - name: client_id
+        data_type: varchar
+        description: '{{doc("sap_client_id")}}'
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1    
+
+      - name: purchase_document_id
+        data_type: varchar
+        description: '{{doc("sap_purchase_document_id")}}' 
+        data_tests:
+          - unique
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1      
+
+      - name: company_code
+        data_type: varchar
+        description: '{{doc("sap_company_code")}}'
+
+      - name: document_type
+        data_type: varchar
+        description: '{{doc("sap_document_type")}}'
+
+      - name: deletion_indicator
+        data_type: boolean
+        description: '{{doc("sap_deletion_indicator")}}'
+
+      - name: document_status
+        data_type: varchar
+        description: '{{doc("sap_document_status")}}'
+
+      - name: doc_updated_at
+        data_type: date
+        description: >
+          Indicates the date on which the record for PO document was last created/updated in the source table system.
+          It is used for internal tracking purpose to understand when the document got created in the system 
+          irrespective of the document creation date.
+          Legacy SAP Name: AEDAT
+
+      - name: vendor_id
+        data_type: varchar
+        description: '{{doc("sap_vendor_id")}}'
+
+      - name: payment_terms_id
+        data_type: varchar
+        description: '{{doc("sap_payment_terms_id")}}'
+
+      - name: purchasing_org
+        data_type: varchar
+        description: '{docs("sap_purchasing_org")}'
+
+      - name: purchasing_group
+        data_type: varchar
+        description: '{{doc("sap_purchasing_group")}}'
+
+      - name: currency
+        data_type: varchar
+        description: '{{doc("sap_currency")}}'
+
+      - name: document_date
+        data_type: date
+        description: '{{doc("sap_document_date")}}'
+        data_tests:
+          - not_null
+
+      - name: procurement_type
+        data_type: varchar
+        description: '{{doc("sap_procurement_type")}}'
+
+      - name: in_store_date
+        data_type: date
+        description: '{{doc("sap_in_store_date")}}'
+
+      - name: customer_id
+        data_type: varchar
+        description: '{{doc("sap_customer_id")}}'
+
+      - name: incoterms
+        data_type: varchar
+        description: '{{doc("sap_incoterms")}}'
+
+      - name: document_condition_number
+        data_type: varchar
+        description: '{{doc("sap_document_condition_number")}}'
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: pricing_method_code
+        data_type: varchar
+        description: '{{doc("sap_pricing_method_code")}}'
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              where: 'is_deleted = false'
+
+      - name: foreign_trade_number
+        data_type: varchar
+        description: '{{doc("sap_foreign_trade_number")}}'
+
+      - name: document_release_indicator
+        data_type: boolean
+        description: '{{doc("sap_document_release_indicator")}}'
+
+      - name: season_code
+        data_type: varchar
+        description: '{{doc("sap_season_code")}}'
+
+      - name: season_year
+        data_type: varchar
+        description: '{{doc("sap_season_year")}}'
+
+      - name: asn_number
+        data_type: varchar
+        description: '{{doc("sap_asn_number")}}'
+
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("sap_is_deleted") }}'
+
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: '{{doc("sap_last_synced_at")}}'

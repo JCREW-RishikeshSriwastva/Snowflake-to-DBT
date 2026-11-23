@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: stg_edw_reference__dim_date
+    description: "Legacy marketing fiscal date dimension. Staged from EDW_MARKETING_PRD.ANALYTICS.\"Dim Date\"; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: id
+        data_type: number
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: fiscal_year_name
+        data_type: varchar
+        description: "Source column Fiscal Year Name."
+      - name: fiscal_year
+        data_type: number
+        description: "Source column Fiscal Year."
+      - name: fiscal_quarter_name
+        data_type: varchar
+        description: "Source column Fiscal Quarter Name."
+      - name: fiscal_quarter
+        data_type: number
+        description: "Source column Fiscal Quarter."
+      - name: fiscal_month
+        data_type: number
+        description: "Source column Fiscal Month."
+      - name: fiscal_week_name
+        data_type: varchar
+        description: "Source column Fiscal Week Name."
+      - name: fiscal_week
+        data_type: number
+        description: "Source column Fiscal Week."
+      - name: date
+        data_type: date
+        description: "Source column Date."
+      - name: fiscal_day_of_month
+        data_type: number
+        description: "Source column Fiscal Day Of Month."
+      - name: fiscal_year_month
+        data_type: varchar
+        description: "Source column Fiscal Year Month."
+      - name: fiscal_day_of_week
+        data_type: number
+        description: "Source column Fiscal Day Of Week."
+      - name: fiscal_day_of_quarter
+        data_type: number
+        description: "Source column Fiscal Day Of Quarter."
+      - name: fiscal_day_of_year
+        data_type: number
+        description: "Source column Fiscal Day Of Year."
+      - name: fiscal_month_name
+        data_type: varchar
+        description: "Source column Fiscal Month Name."
+      - name: last_year_id
+        data_type: number
+        description: "Source column Last Year Id."
+      - name: last_year_date
+        data_type: date
+        description: "Source column Last Year Date."
+      - name: last_year_unshifted_id
+        data_type: number
+        description: "Source column Last Year Unshifted Id."
+      - name: calendar_year
+        data_type: number
+        description: "Source column Calendar Year."
+      - name: calendar_month
+        data_type: number
+        description: "Source column Calendar Month."
+      - name: calendar_month_name
+        data_type: varchar
+        description: "Source column Calendar Month Name."
+      - name: calendar_quarter
+        data_type: varchar
+        description: "Source column Calendar Quarter."
+      - name: calendar_week
+        data_type: number
+        description: "Source column Calendar Week."
+      - name: calendar_week_name
+        data_type: varchar
+        description: "Source column Calendar Week Name."

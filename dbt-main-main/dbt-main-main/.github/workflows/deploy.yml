@@ -1,0 +1,17 @@
+
+name: Trigger dbt cloud job
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Deploy_Production_Whole_Project
+      run: |
+        RESPONSE=$(curl -v -H "Authorization:Token ${{ secrets.DBTCLOUD_API_KEY }}" -H "Content-Type:application/json" -d '{"cause":"Triggered by Github Actions merge to main","git_branch":"main"}' https://ic211.us1.dbt.com/api/v2/accounts/70403103916532/jobs/70403103918341/run/)
+        STATUSCODE=$(echo "$RESPONSE" | jq '.status.code')
+        echo "$RESPONSE" | jq '.status.user_message'
+        if [[ $STATUSCODE != 200 ]]; then echo "$RESPONSE" && bash -c "exit 1"; fi

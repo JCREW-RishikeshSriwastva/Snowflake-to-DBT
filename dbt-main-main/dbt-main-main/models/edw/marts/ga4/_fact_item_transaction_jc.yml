@@ -1,0 +1,137 @@
+version: 2
+
+models:
+  - name: fact_item_transaction_jc
+    description: >
+      ## Overview
+
+      This fact table combines GA4 purchase events with CDP transaction data to provide comprehensive e-commerce transaction analytics at the item level. The model serves as the primary fact table for analyzing completed purchases, returns, cancellations, and related financial metrics, bridging web analytics data with actual transaction records.
+
+      A transaction_id stored in GA4 can be related to zero, one, or many transaction_ids in CDP. The missing_in_cdp flag shows when a transaction_id in GA4 doesn't relate to a transaction in CDP. A CDP transaction can record the state of an order at multiple points including during returns, cancelled, and fulfilled orders. Due to this we need to aggregate CDP transactions to a single GA4 transaction. CDP has accounting logic that allows us to sum revenue and quantity. This leads to scenarios where GA4 transaction display that there was no quantity or revenue for a transaction. The transaction_subtype field can be used in these scenarios to get 'Demand' and 'Shipped' subtypes.
+
+      Key transformations include:
+        - **Multi-source transaction joining**: Links GA4 purchase events with CDP transaction data using transaction ID and product ID matching
+        - **Transaction aggregation**: Consolidates CDP transaction data by summing quantities and revenues for duplicate product entries
+        - **Financial metrics calculation**: Provides revenue, cost, original pricing, and markdown analysis
+        - **Markdown categorization**: Transforms markdown status codes into business-friendly buckets (REG/MD)
+        - **Data quality tracking**: Flags GA4 purchase events missing from CDP transaction records
+
+      **Joins to other GA4 models:**
+        - Joins to `transaction_summary__jc` from CDP for financial transaction data
+        - Can be joined to `dim_item_jc` on material_id for product enrichment
+        - Can be joined to `dim_session_jc` on session_key for session context
+
+      ## Granularity
+  
+      The table is at **item-transaction granularity**, with each row representing a unique purchased item within a transaction that has corresponding records in both GA4 and CDP systems. The unique combination is `item_key` + `transaction_id`.
+  
+      Key transaction identifiers include:
+        - `item_key`: GA4 item-level unique identifier
+        - `sfcc_transaction_id`: Transaction ID from GA4 (SFCC system)
+        - `transaction_id`: Transaction ID from CDP system
+        - `event_key`: Links to the GA4 purchase event
+        - `session_key`: Links to the user session
+        - `material_id`: Standardized product identifier
+  
+      ## Filters
+  
+      The model applies specific filtering to ensure data quality and business relevance:
+  
+      1. **Purchase Events Only**: Sources only `is_purchase = TRUE` events from GA4 item data
+  
+      2. **E-commerce Focus**: `store_number = 'LBDI'` - Restricts to J.Crew e-commerce transactions only
+      
+      3. **Valid Transaction IDs**: `sfcc_transaction_id is not null` - Only includes GA4 events with valid transaction identifiers
+
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - item_key
+            - sfcc_transaction_id
+          config:
+            where: "item_key IS NOT NULL AND sfcc_transaction_id IS NOT NULL AND transaction_subtype IN ('Shipped')"
+      
+    columns:
+      - name: item_key
+        description: '{{ doc("int_ga4_item_key") }}'
+        data_type: varchar
+        data_tests:
+          - not_null
+          
+      - name: sfcc_transaction_id
+        description: 'Salesforce Commerce Cloud transaction identifier from GA4'
+        data_type: varchar
+        data_tests:
+          - not_null
+          
+      - name: transaction_id
+        description: '{{ doc("stg_ga4_transaction_id") }}'
+        data_type: varchar
+
+      - name: transaction_subtype
+        description: Determines the type of transaction row - Returned, Canceled or Shipped
+        data_type: varchar
+
+      - name: event_key
+        description: 'Unique identifier for the GA4 purchase event'
+        data_type: varchar
+        data_tests:
+          - not_null
+          
+      - name: session_key
+        description: '{{ doc("stg_ga4_session_key") }}'
+        data_type: varchar
+        data_tests:
+          - not_null
+          
+      - name: material_id
+        description: 'Product material identifier (variant_code or style_id)'
+        data_type: varchar
+        
+      - name: style_id
+        description: '{{ doc("int_ga4_style_id") }}'
+        data_type: varchar
+        
+      - name: event_date
+        description: 'Date when the purchase event occurred'
+        data_type: date
+        data_tests:
+          - not_null
+          
+      - name: quantity
+        description: 'Quantity of items purchased from transaction data'
+        data_type: integer
+        
+      - name: revenue
+        description: 'Sale revenue for the item from transaction data'
+        data_type: number(38,2)
+        
+      - name: unit_cost
+        description: 'Unit cost basis for the item'
+        data_type: number(38,2)
+        
+      - name: original_price
+        description: 'Initial ticket price of the item'
+        data_type: number(38,2)
+        
+      - name: markdown_status
+        description: 'Markdown status flag from transaction data'
+        data_type: varchar
+
+      - name: markdown_bucket
+        description: "Indicator to tell whether the item was regularly priced (including on promotion) or marked down"
+        data_type: varchar
+        
+      - name: is_backorder
+        description: 'Boolean flag indicating if the item was backordered'
+        data_type: boolean
+      
+      - name: is_missing_in_cdp
+        description: Shows True if a match for GA4 data was NOT found in CDP
+        data_type: boolean
+
+      - name: updated_at
+        description: 'Latest timestamp of row update/create'
+        data_type: timestamp
+

@@ -1,0 +1,11 @@
+models:
+- name: mkt_jc_bv_products_supplemental
+  description: This model extracts and presents product XML data from the source table
+    'int_jc_bv_products_supplemental'. It is designed to provide a structured view
+    of product information in XML format for further analysis or integration.
+  columns:
+  - name: product_xml
+    description: Contains the XML data representing detailed product information.
+    tests:
+      - not_null
+      - unique

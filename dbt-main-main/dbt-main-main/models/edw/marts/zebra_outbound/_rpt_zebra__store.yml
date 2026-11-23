@@ -1,0 +1,223 @@
+version: 2
+
+models:
+  - name: rpt_zebra__store
+    description: >
+      Zebra outbound Store feed. Thin view over store.
+      product_brand from get_brand(get_distribution_channel_brand(distribution_channel)).
+      Column order matches SignOff Stores tab; names follow EDW conventions.
+      Grain: one row per store_number.
+      No warehouse or closed-store filter in v1.
+    columns:
+      - name: store_number
+        data_type: varchar
+        description: '{{ doc("edw__store_number") }}'
+        data_tests:
+          - not_null
+          - unique
+
+      - name: distribution_channel
+        data_type: varchar
+        description: '{{ doc("sap_distribution_channel") }}'
+
+      - name: product_brand
+        data_type: varchar
+        description: '{{ doc("zebra_outbound__product_brand") }}'
+
+      - name: store_name
+        data_type: varchar
+        description: '{{ doc("sap_store_name") }}'
+
+      - name: region_code
+        data_type: varchar
+        description: '{{ doc("sap_region_code") }}'
+
+      - name: region
+        data_type: varchar
+        description: '{{ doc("sap_region") }}'
+
+      - name: district_code
+        data_type: varchar
+        description: '{{ doc("sap_district_code") }}'
+
+      - name: district
+        data_type: varchar
+        description: '{{ doc("sap_district") }}'
+
+      - name: store_opened_date
+        data_type: date
+        description: '{{ doc("sap_store_opened_date") }}'
+
+      - name: store_closed_date
+        data_type: date
+        description: '{{ doc("sap_store_closed_date") }}'
+
+      - name: full_address
+        data_type: varchar
+        description: '{{ doc("zebra_outbound__full_address") }}'
+
+      - name: city
+        data_type: varchar
+        description: '{{ doc("sap_city") }}'
+
+      - name: state
+        data_type: varchar
+        description: '{{ doc("sap_state") }}'
+
+      - name: postal_code
+        data_type: varchar
+        description: '{{ doc("sap_postal_code") }}'
+
+      - name: country
+        data_type: varchar
+        description: '{{ doc("sap_country") }}'
+
+      - name: region_group
+        data_type: varchar
+        description: >
+          Store supplier / region group (SAP regiogroup). Legacy SUPPLYING_SITE.
+          Values include LBFAM, AVRMM, AVRTM.
+
+      - name: store_level_women
+        data_type: varchar
+        description: '{{ doc("sharepoint_store_level_women") }}'
+
+      - name: store_level_men
+        data_type: varchar
+        description: '{{ doc("sharepoint_store_level_men") }}'
+
+      - name: store_level_kids
+        data_type: varchar
+        description: '{{ doc("sharepoint_store_level_kids") }}'
+
+      - name: total_level
+        data_type: varchar
+        description: '{{ doc("sharepoint_total_level") }}'
+
+      - name: climate_q1
+        data_type: varchar
+        description: '{{ doc("sharepoint_climate_q1") }}'
+
+      - name: climate_q2
+        data_type: varchar
+        description: '{{ doc("sharepoint_climate_q2") }}'
+
+      - name: climate_q3
+        data_type: varchar
+        description: '{{ doc("sharepoint_climate_q3") }}'
+
+      - name: climate_q4
+        data_type: varchar
+        description: '{{ doc("sharepoint_climate_q4") }}'
+
+      - name: w_cash_top
+        data_type: varchar
+        description: '{{ doc("sharepoint_w_cash_top") }}'
+
+      - name: m_cash_top
+        data_type: varchar
+        description: '{{ doc("sharepoint_m_cash_top") }}'
+
+      - name: womens_suiting
+        data_type: varchar
+        description: '{{ doc("sharepoint_womens_suiting") }}'
+
+      - name: mens_suiting
+        data_type: varchar
+        description: '{{ doc("sharepoint_mens_suiting") }}'
+
+      - name: womens_swim
+        data_type: varchar
+        description: '{{ doc("sharepoint_womens_swim") }}'
+
+      - name: store_concept
+        data_type: varchar
+        description: '{{ doc("sharepoint_store_concept") }}'
+
+      - name: monogram
+        data_type: varchar
+        description: '{{ doc("sharepoint_monogram") }}'
+
+      - name: assortment_change
+        data_type: varchar
+        description: '{{ doc("sharepoint_assortment_change") }}'
+
+      - name: womens_denim_level
+        data_type: varchar
+        description: '{{ doc("sharepoint_womens_denim_level") }}'
+
+      - name: dress_group
+        data_type: varchar
+        description: '{{ doc("sharepoint_dress_group") }}'
+
+      - name: resort
+        data_type: varchar
+        description: '{{ doc("sharepoint_resort") }}'
+
+      - name: mw_luxe
+        data_type: varchar
+        description: '{{ doc("sharepoint_mw_luxe") }}'
+
+      - name: mw_sneaker_shop
+        data_type: varchar
+        description: '{{ doc("sharepoint_mw_sneaker_shop") }}'
+
+      - name: plus
+        data_type: varchar
+        description: '{{ doc("sharepoint_plus") }}'
+
+      - name: cc_uniform
+        data_type: varchar
+        description: '{{ doc("sharepoint_cc_uniform") }}'
+
+      - name: shorts_group
+        data_type: varchar
+        description: '{{ doc("sharepoint_shorts_group") }}'
+
+      - name: exp_fw_bags
+        data_type: varchar
+        description: '{{ doc("sharepoint_exp_fw_bags") }}'
+
+      - name: womens_outerwear
+        data_type: varchar
+        description: '{{ doc("sharepoint_womens_outerwear") }}'
+
+      - name: market
+        data_type: varchar
+        description: '{{ doc("sharepoint_market") }}'
+
+      - name: test_group
+        data_type: varchar
+        description: '{{ doc("sharepoint_test_group") }}'
+
+      - name: collab_stores
+        data_type: varchar
+        description: '{{ doc("sharepoint_collab_stores") }}'
+
+      - name: mens_level_fw
+        data_type: varchar
+        description: '{{ doc("sharepoint_mens_level_fw") }}'
+
+      - name: mens_denim_level
+        data_type: varchar
+        description: '{{ doc("sharepoint_mens_denim_level") }}'
+
+      - name: mens_level_balance_of_depts
+        data_type: varchar
+        description: '{{ doc("sharepoint_mens_level_balance_of_depts") }}'
+
+      - name: mens_specialty
+        data_type: varchar
+        description: '{{ doc("sharepoint_mens_specialty") }}'
+
+      - name: promo_holdout_group
+        data_type: varchar
+        description: '{{ doc("sharepoint_promo_holdout_group") }}'
+
+      - name: markdown_transfer_store
+        data_type: varchar
+        description: '{{ doc("sharepoint_markdown_transfer_store") }}'
+
+      - name: updated_at
+        data_type: timestamp_tz
+        description: Last update timestamp from the store mart. Since this carried forward from the store mart, it will be the same for all stores.

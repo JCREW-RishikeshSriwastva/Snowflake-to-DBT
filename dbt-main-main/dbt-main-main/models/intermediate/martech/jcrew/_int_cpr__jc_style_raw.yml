@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: int_cpr__jc_style_raw
+    description: Intermediate model for style variations. The model is further
+      refind in model int_cpr__jc_style.
+    columns:
+      - name: style
+        description: Available Jcrew and factory styles.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: label
+        description: Style extended size
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: base2ext
+        description: Comma seprated styles variations for regular type label.
+        data_type: varchar
+      
+      - name: ext2base
+        description: style variations for labels other than regular.
+        data_type: varchar

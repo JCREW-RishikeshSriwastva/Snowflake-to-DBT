@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: int_intraday__join_transaction_line_item_tables
+    description: >
+      This model joins various tables to create a comprehensive view of transaction line items, including adjustments for returns, voids, and commissions.
+      Surrogate keys are generated in the staging layers for the line_item grain.
+    columns:
+      - name: return_flag
+        description: Boolean value that indicates if the transaction is a return. Sourced from the sale_line_item table.
+      - name: original_store_number
+        description: '{{ doc("POSP_Store_Number") }}. Sourced from the sale_line_item table.'
+      - name: r_p_flag
+        description: >
+          A flag indicating if the transaction is a return ('R') or purchase ('P') based on the return_flag or type code of the line item.
+          Used later to categorize & aggregate ss_orders.
+      - name: merchandise_level_3
+        description: '{{ doc("POSP_Merchandise_Level_3") }}'
+        tests:
+          - dbt_utils.at_least_one
+      - name: transaction_sequence
+        description: '{{ doc("POSP_Transaction_Sequence") }}'
+      - name: workstation_id
+        description: '{{ doc("POSP_Workstation_ID") }}'
+      - name: adjusted_quantity
+        description: The adjusted quantity of the item, accounting for returns.
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: " <= 0"
+              config:
+                where: Return_Flag = True
+      - name: store_number
+        description: '{{ doc("POSP_Store_Number") }}'
+      - name: calendar_day
+        description: '{{ doc("POSP_Calendar_Day") }}'
+      - name: calendar_day_est
+        description: '{{ doc("intraday_calendar_day_est") }}'
+      - name: sale_hour
+        description: '{{ doc("POSP_Sale_Hour") }}'
+      - name: sale_hour_est
+        description: '{{ doc("intraday_sale_hour_est") }}'
+      - name: end_datetime
+        description: '{{ doc("POSP_End_Datetime") }}. Sourced from the TRN_TRANS table.'
+      - name: snowflake_timezone
+        description: 'Snowflake accepted name of the timezone the store is located in (i.e. "America/New_York")'
+      - name: transaction_status_code
+        description: '{{ doc("POSP_Transaction_Status_Code")}}'
+      - name: transaction_type_code
+        description: '{{ doc("POSP_Transaction_Type_Code") }}. Sourced from the TRN_TRANS table'
+      - name: void_flag
+        description: '{{ doc("POSP_Void_Flag")}}'
+      - name: sale_line_item_type_code
+        description: '{{ doc("POSP_Sale_Line_Item_Type_Code") }}'
+      - name: item_id
+        description: '{{ doc("POSP_Item_ID") }}'
+      - name: retail_cost
+        description: '{{ doc("intraday_retail_cost") }}'
+      - name: adjusted_amount
+        description: The adjusted amount of the item, accounting for returns and specific item conditions.
+      - name: sale_type_code
+        description: '{{ doc("POSP_Sale_Type_Code") }}. Sourced from the sale_line_item table.'
+      - name: last_synced_at
+        description: '{{ doc("POSP_last_synced_at") }}'
+      - name: voided_transaction_sequence
+        description: The sequence number of the voided transaction. Sourced from the post_void_trans table.

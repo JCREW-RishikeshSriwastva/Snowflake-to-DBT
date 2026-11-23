@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: mkt_fa_bv_categories
+    description: This model extracts and provides a structured view of category links from the Bazaarvoice data and product hierarchy, facilitating analysis of category navigation and structure. It combines data from two sources to create a comprehensive list of categories and their XML representations, ordered for processing.
+    columns:
+      - name: category
+        description: The name or identifier of the category, used for categorization and analysis.
+        tests:
+          - not_null
+      - name: category_xml
+        description: The XML representation of the category, used for data interchange and integration.
+        tests:
+          - not_null
+      - name: file_order
+        description: The order in which the file should be processed, indicating priority or sequence.

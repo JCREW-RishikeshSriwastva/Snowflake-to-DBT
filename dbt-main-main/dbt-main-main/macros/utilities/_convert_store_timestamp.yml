@@ -1,0 +1,14 @@
+version: 2
+
+macros:
+
+  - name: convert_from_ntz_by_timezone
+    description: |
+      This macro interpolates the logic to convert timestamps from local ntz time to a single target timezone
+      To use this macro, you need the snowflake_timezone column within your model (i.e you have a link to t_store)
+      If the store doesn't have a timezone, it will default to Eastern Standard Time
+    arguments:
+      - name: timestamp_col
+        description: "Timestamp_ntz column to be converted into the target timezone"
+      - name: target_timezone
+        description: "Target timezone to convert the timestamp_col to. Defaulted to 'America/New_York'. Check Snowflake docs for accepted values"

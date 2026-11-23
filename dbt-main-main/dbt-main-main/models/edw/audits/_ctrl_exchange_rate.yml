@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: ctrl_exchange_rate
+    description: >
+      Audit to check if legacy data and new DBT align.
+      We use the DBT audit-helper's compare_queries macro to check if the two datasets are equivalent.
+      If not, multiple rows will be produced by this control report
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_equal:
+          value: 1
+          config:
+            severity: "warn"
+    columns:
+      - name: in_a
+        description: "Boolean flag combined with column 'in_b' that tells whether the row is in the legacy query"
+      - name: in_b
+        description: "Boolean flag combined with column 'in_a' that tells whether the row is in the new DBT query"
+      - name: count
+        description: "Count of records in this state"
+      - name: percent_of_total
+        description: "Percentage of total records in the state determined by boolean flags from 'in_a' & 'in_b'"
+        data_tests:
+          - dbt_utils.expression_is_true: 
+              expression: " >= 100"
+              config:
+                where: "in_a = True AND in_b = True"

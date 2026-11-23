@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_map__cmapfranchise
+    description: "stg_map__cmapfranchise"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for cmapfranchise, a surrogate key based on franchiseid and departmentid."
+        tests:
+          - unique
+      - name: franchise_id
+        data_type: varchar
+        description: '{{doc("map_franchise_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: franchise
+        data_type: varchar
+        description: "franchise"
+
+      - name: department_id
+        data_type: varchar
+        description: "{{ doc('map_department_id') }}"

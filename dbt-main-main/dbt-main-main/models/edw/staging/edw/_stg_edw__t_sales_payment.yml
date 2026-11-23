@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_edw__t_sales_payment
+    description: "{{ doc('edw__t_sales_payment')}}"
+    columns:
+      - name: base_uom
+        data_type: varchar
+        description: "{{ doc('edw__base_uom')}}"
+      - name: calday
+        data_type: varchar
+        description: "{{ doc('edw__calday')}}"
+        data_tests:
+          - not_null
+      - name: plant
+        data_type: varchar
+        description: "{{ doc('edw_plant')}}"
+      - name: rt_salhour
+        data_type: varchar
+        description: "{{ doc('edw__rt_salhour')}}"
+      - name: rt_posproc
+        data_type: varchar
+        description: "{{ doc('edw__rt_posproc')}}"
+      - name: rt_salspit
+        data_type: varchar
+        description: "{{ doc('edw__rt_salspit')}}"
+      - name: curtype
+        data_type: varchar
+        description: "{{ doc('edw__curtype')}}"
+      - name: rt_salreba
+        data_type: varchar
+        description: "{{ doc('edw__rt_salreba')}}"
+      - name: rt_nosalre
+        data_type: varchar
+        description: "{{ doc('edw__rt_nosalre')}}"
+      - name: update_ts
+        data_type: timestamp_ntz
+        description: "{{ doc('edw__update_ts')}}"
+        data_tests:
+          - not_null
+      

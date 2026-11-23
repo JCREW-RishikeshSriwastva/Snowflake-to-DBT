@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: stg_jccc__identities
+    description: "Card-holder identities (PLCC / co-brand) mapped to the external customer id. Staged from LOYALTY.JCCC_PRD.PRD_JCCC_IDENTITIES; columns limited to those used by the marketing stored procedures."
+    config:
+      meta:
+        contains_pii: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [identity_type, identity_value]
+          config:
+            severity: warn
+    columns:
+      - name: record_created_date
+        data_type: timestamp
+        description: "Source column RECORD_CREATED_DATE."
+      - name: external_customer_id
+        data_type: varchar
+        description: "Source column EXTERNAL_CUSTOMER_ID."
+      - name: identity_type
+        data_type: varchar
+        description: "Source column IDENTITY_TYPE."
+        data_tests:
+          - not_null
+      - name: identity_value
+        data_type: varchar
+        description: "Source column IDENTITY_VALUE."
+        data_tests:
+          - not_null

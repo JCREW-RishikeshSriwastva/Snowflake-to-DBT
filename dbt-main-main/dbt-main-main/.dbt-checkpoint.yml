@@ -1,0 +1,4 @@
+# see https://github.com/dbt-checkpoint/dbt-checkpoint
+
+version: 1
+disable-tracking: true

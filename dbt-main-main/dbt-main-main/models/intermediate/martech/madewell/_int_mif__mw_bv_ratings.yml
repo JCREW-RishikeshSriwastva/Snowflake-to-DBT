@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: int_mif__mw_bv_ratings
+    description: "Intermediate table for BazaarVoice products rating provided by users"
+    columns:
+      - name: STYLE
+        data_type: varchar
+        description: "Style number"
+        tests:
+          - unique
+          - not_null
+
+      - name: average_user_rating
+        data_type: varchar
+        description: "overall rating"
+
+      - name: total_reviews
+        data_type: varchar
+        description: "total number of reviews"

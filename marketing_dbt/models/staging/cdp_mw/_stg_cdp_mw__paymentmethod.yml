@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_cdp_mw__paymentmethod
+    description: "Payment method reference. Staged from CDP.PUBLIC.PAYMENTMETHOD; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: name
+        data_type: varchar
+        description: "Source column NAME."
+      - name: description
+        data_type: varchar
+        description: "Source column DESCRIPTION."
+      - name: type
+        data_type: varchar
+        description: "Source column TYPE."
+      - name: subtype
+        data_type: varchar
+        description: "Source column SUBTYPE."
+      - name: source
+        data_type: varchar
+        description: "Source column SOURCE."

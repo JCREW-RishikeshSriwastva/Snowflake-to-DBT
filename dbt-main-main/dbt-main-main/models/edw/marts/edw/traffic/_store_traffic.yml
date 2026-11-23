@@ -1,0 +1,100 @@
+version: 2
+
+models:
+  - name: store_traffic
+    description: >
+      Store traffic provides an overview of customer traffic at the physical store locations by hour and day. 
+      This mart is intended as a replacement for store traffic portion of t_traffic. 
+      The model aggregates store traffic information from shoppertrack in loyalty 
+      with t_store model to get - store country and respective distribution channels.
+      It then joins with test_plants seed to eliminate invalid/test stores.
+      Additionally there is a logic to get timezone based additional columns.
+      Finally we get historical data from legacy t_traffic and combine it with shoppertrak data
+      giving priority to shoppertrak data in case of duplicates.
+
+    columns:
+      - name: pk
+        data_type: varchar
+        description: Primary Key to uniquely identify each row
+        tests:
+          - not_null
+          - unique
+
+      - name: store_number
+        data_type: varchar
+        description: '{{doc("loyalty_store_number")}}'
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 6
+
+      - name: distribution_channel
+        data_type: varchar
+        description: '{{doc("traffic_distribution_channel")}}'
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: start_date
+        data_type: date
+        description: '{{doc("loyalty_start_date")}}'
+        tests:
+          - not_null
+
+      - name: start_time
+        data_type: varchar
+        description: '{{doc("loyalty_start_time")}}'
+        tests:
+          - not_null
+
+      - name: start_date_est
+        data_type: date
+        description: '{{doc("loyalty_start_date")}}, in EST'
+        tests:
+          - not_null
+
+      - name: start_time_est
+        data_type: varchar
+        description: '{{doc("loyalty_start_time")}}, in EST'
+        tests:
+          - not_null
+
+      - name: country
+        data_type: varchar
+        description: '{{doc("traffic_country")}}'
+
+      - name: traffic_out
+        data_type: number
+        description: '{{doc("loyalty_traffic_out")}}'
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 10_000
+              row_condition: source <> 't_traffic' # t_traffic might have some big dummy numbers in traffic
+
+      - name: traffic_in
+        data_type: number
+        description: '{{doc("loyalty_traffic_in")}}'
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 10_000
+              row_condition: source <> 't_traffic' # t_traffic might have some big numbers in traffic
+
+      - name: sale_hour
+        data_type: number
+        description: '{{doc("traffic_sale_hour")}}'
+
+      - name: sale_hour_est
+        data_type: number
+        description: '{{doc("traffic_sale_hour")}}, in EST'
+
+      - name: source
+        data_type: varchar
+        description: To indicate if the data row is coming from shoppertrak or legacy t_traffic
+
+      - name: updated_at
+        data_type: timestamp_ntz
+        description: "Timestamp of when the record in source DB was last synced with shoppertrack"

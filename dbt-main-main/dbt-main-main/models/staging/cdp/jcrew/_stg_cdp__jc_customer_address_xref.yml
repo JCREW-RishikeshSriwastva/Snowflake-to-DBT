@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_cdp__jc_customer_address_xref
+    description: "This is the cross reference table that can be used to join the JCrew customer and address tables from the daily feed source"
+    columns:
+      - name: customer_address_xref_id
+        data_type: varchar
+        description: "This is a primary key created that will be used to update the records"
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error
+
+      - name: address_id
+        data_type: varchar
+        description: "This is the address id formally called as SOURCEADDRESSNUMBER"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: customer_id
+        data_type: varchar
+        description: "This is the customer id formally called as SOURCECUSTOMERNUMBER"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: "The timestamp indicating the last time the customer's data was updated in the source system."

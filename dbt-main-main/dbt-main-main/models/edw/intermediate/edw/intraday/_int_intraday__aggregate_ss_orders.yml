@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_intraday__aggregate_ss_orders
+    description: >
+      This model aggregates sales orders by store, calendar day, and sale hour for orders made in a retail store.
+      It categorizes sales into different types based on specific conditions and counts new transactions.
+    columns:
+      - name: store_number
+        description: 'The unique identifier for the store where the transaction took place.'
+      - name: calendar_day
+        description: '{{ doc("POSP_Calendar_Day") }}'
+      - name: calendar_day_est
+        description: '{{ doc("intraday_calendar_day_est") }}'
+      - name: sale_hour
+        description: '{{ doc("POSP_Sale_Hour") }}'
+      - name: sale_hour_est
+        description: '{{ doc("intraday_sale_hour_est") }}'
+      - name: sale_type
+        description: >
+          The type of sale, determined by specific conditions on the sale type code and other transaction attributes.
+          The code can be:
+            A. 12 - In Person
+            B. 10 - Single Swipe order (SS_Order)
+            C. 11 - Mix (Transaction with in-person and SS_Order
+        tests:
+          - not_null
+      - name: new_transactions
+        description: 'The count of new transactions, identified by a unique transaction identifier.'
+        tests:
+          - not_null

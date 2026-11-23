@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_edw__t_payment_all
+    description: >
+      Legacy EDW.ANALYTICS.T_PAYMENT_ALL staged for one-time / full-refresh
+      historical backfill into fact_direct_sales_receipts. Maps BW column names
+      to the mart contract and strips Alpha zero-padding from ZPAY_ID / ZORH_ID
+      so keys align with unpadded MAO staging PKs. Grain is
+      (payment_transaction_pk, brand_id); ZCCD_ID dropped from the key.
+    columns:
+      - name: payment_transaction_key
+        description: Surrogate key hash of (payment_transaction_pk, brand_id).
+        data_tests:
+          - not_null
+          - unique
+      - name: payment_transaction_pk
+        description: Unpadded ZPAY_ID (MAO payment transaction PK).
+        data_tests:
+          - not_null
+      - name: brand_id
+        description: ZSOURCEDB (J / M; Factory historically folded into J in BW).
+      - name: order_pk
+        description: Unpadded ZORH_ID (ORD_ORDER.PK).
+      - name: processed_amount
+        description: T_ AMOUNT.
+      - name: payment_date
+        description: T_ ZPAY_DT as date.
+      - name: updated_at
+        description: T_ UPDATE_TS.

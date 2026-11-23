@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_sap__t618
+    description: >
+      Staging for SAP T618 modes of transport (SAP_ECC.PRD.T618_V). Grain is client_id + country_code + item_shipping_method (MANDT + LAND1 + EXPVZ).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - country_code
+            - item_shipping_method
+    columns:
+      - name: pk
+        description: Surrogate key from client_id, country_code, and item_shipping_method.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: country_code
+        description: "{{ doc('sap_country') }}"
+      - name: item_shipping_method
+        description: "{{ doc('sap_item_shipping_method') }}"
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

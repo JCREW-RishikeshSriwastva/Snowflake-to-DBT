@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_sharepoint__t_price_point
+    description: >
+      Brand-level price point labels and ITP min/max ranges from inbound.mpa.t_price_point.
+      Restricted to UPPER(_file) = 'MPA/PRICE_POINT.XLSX' to exclude duplicate csv loads of the same SharePoint file.
+      Grain: brand_id + price_point + ITP range (source may have multiple ranges per brand).
+
+    columns:
+      - name: brand_id
+        data_type: varchar
+        description: '{{ doc("sharepoint_brand_id") }}'
+        data_tests:
+          - not_null
+
+      - name: price_point
+        data_type: varchar
+        description: '{{ doc("sharepoint_price_point") }}'
+
+      - name: min_price_point
+        data_type: number
+        description: '{{ doc("sharepoint_min_price_point") }}'
+
+      - name: max_price_point
+        data_type: number
+        description: '{{ doc("sharepoint_max_price_point") }}'

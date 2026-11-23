@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_map__cmapconstruction
+    description: "stg_map__cmapconstruction"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for cmapconstruction, a surrogate key based on constructionid."
+        tests:
+          - unique
+      - name: construction_id
+        data_type: varchar
+        description: "constructionid in join condition"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: construction
+        data_type: varchar
+        description: "construction"

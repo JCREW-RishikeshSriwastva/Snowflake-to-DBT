@@ -1,0 +1,11 @@
+version: 2
+
+macros:
+  - name: get_distribution_channel_brand
+    description: >
+     Macro to get brand code when distribution channel codes are passed as input.
+    arguments:
+      - name: distribution_channel_code
+        description: >
+          Used to accept the column name for distribution channel code
+          against which case statements need to be applied to get brand code.

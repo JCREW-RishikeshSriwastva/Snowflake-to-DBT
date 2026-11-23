@@ -1,0 +1,28 @@
+version: 2
+
+seeds:
+  - name: ref_mkt_mw_giftcards
+    description: a reference table for Madewell Physical and E-Gift Card SKUs.
+    config:
+      full_refresh: true
+      delimiter: "|"
+      column_types:
+        id: VARCHAR(15)
+        title: VARCHAR(150)
+        description: VARCHAR(250)
+        google_product_category: VARCHAR(100)
+        product_type: VARCHAR(100)
+        link: VARCHAR(250)
+        image_link: VARCHAR(250)
+        condition: VARCHAR(15)
+        price: VARCHAR(15)
+        sale_price: VARCHAR(15)
+        brand: VARCHAR(15)
+        mpn: VARCHAR(15)
+        item_group_id: VARCHAR(15)
+        gender: VARCHAR(15)
+        age_group: VARCHAR(15)
+        color: VARCHAR(15)
+        size: VARCHAR(15)
+        availability: VARCHAR(12)
+        cost: VARCHAR(15)

@@ -1,0 +1,20 @@
+version: 2
+
+snapshots:
+  - name: snapshot_sharepoint__channel_forecast
+    description: "Snapshot of the SharePoint CSV for forecasts"
+    columns:
+      - name: _fivetran_synced
+        description: "Fivetran synced timestamp"
+
+      - name: date
+        description: "Calender day"
+
+      - name: channel
+        description: "distribution_channel"
+          
+      - name: version
+        description: "version"
+
+      - name: pk
+        description: "Created surrogate key on the combination of date , distribution channel and verion."

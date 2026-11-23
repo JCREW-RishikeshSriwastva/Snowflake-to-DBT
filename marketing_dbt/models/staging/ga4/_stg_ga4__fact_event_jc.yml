@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: stg_ga4__fact_event_jc
+    description: "GA4 events. Staged from PROD_DATASTORE.GA4.FACT_EVENT_JC; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: event_key
+        data_type: varchar
+        description: "Source column EVENT_KEY."
+        data_tests:
+          - not_null
+      - name: event_name
+        data_type: varchar
+        description: "Source column EVENT_NAME."
+      - name: event_date
+        data_type: date
+        description: "Source column EVENT_DATE."
+      - name: user_id
+        data_type: varchar
+        description: "Source column USER_ID."
+      - name: session_key
+        data_type: varchar
+        description: "Source column SESSION_KEY."
+      - name: platform
+        data_type: varchar
+        description: "Source column PLATFORM."
+      - name: is_pdp_view
+        data_type: boolean
+        description: "Source column IS_PDP_VIEW."
+      - name: is_add_to_cart
+        data_type: boolean
+        description: "Source column IS_ADD_TO_CART."
+      - name: is_add_to_favorite
+        data_type: boolean
+        description: "Source column IS_ADD_TO_FAVORITE."
+      - name: marketing_channel_source
+        data_type: varchar
+        description: "Source column MARKETING_CHANNEL_SOURCE."
+      - name: is_app
+        data_type: boolean
+        description: "Source column IS_APP."
+      - name: is_engaged_session
+        data_type: boolean
+        description: "Source column IS_ENGAGED_SESSION."
+      - name: transaction_id
+        data_type: varchar
+        description: "Source column TRANSACTION_ID."
+      - name: geo_city
+        data_type: varchar
+        description: "Source column GEO_CITY."
+      - name: geo_country
+        data_type: varchar
+        description: "Source column GEO_COUNTRY."
+      - name: geo_continent
+        data_type: varchar
+        description: "Source column GEO_CONTINENT."
+      - name: geo_region
+        data_type: varchar
+        description: "Source column GEO_REGION."
+      - name: geo_metro
+        data_type: varchar
+        description: "Source column GEO_METRO."
+      - name: session_source
+        data_type: varchar
+        description: "Source column SESSION_SOURCE."
+      - name: session_medium
+        data_type: varchar
+        description: "Source column SESSION_MEDIUM."
+      - name: updated_at
+        data_type: timestamp
+        description: "Source column UPDATED_AT."

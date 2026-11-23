@@ -1,0 +1,32 @@
+version: 2
+ 
+models:
+  - name: store_plan
+    description: >
+      t_store_plan is to know about the plan based on the store.
+    columns:
+      - name: store_plan_date
+        description: '{{ doc("sharepoint_store_plan_date")}}'
+        data_tests:
+            - not_null
+      - name: store_number
+        description: '{{ doc("sharepoint_store_number")}}'
+
+      - name: ip_ss
+        description: '{{ doc("sharepoint_ip_ss")}}'
+
+      - name: amount
+        description: '{{ doc("sharepoint_amount")}}'
+        data_tests:
+            - not_null
+        
+      - name: created_at
+        description: '{{ doc("sharepoint_created_at")}}'
+
+      - name: updated_at
+        description: '{{ doc("sharepoint_updated_at")}}'
+
+      - name: pk
+        description: "Extracting/select the surrogate value from the staging tables"
+        data_tests:
+          - unique                     

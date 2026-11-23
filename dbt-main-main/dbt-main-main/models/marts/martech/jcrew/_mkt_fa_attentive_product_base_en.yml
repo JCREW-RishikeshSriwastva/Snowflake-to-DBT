@@ -1,0 +1,166 @@
+version: 2
+
+models:
+  - name: mkt_fa_attentive_product_base_en
+    description: "Factory Martech Mart table for Attentive Product Base US Feed."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Available Style Ids."
+        tests:
+        - not_null
+
+      - name: name
+        data_type: varchar
+        description: "Product's title."
+
+      - name: description
+        data_type: varchar
+        description: "Product's description."
+
+      - name: brand
+        data_type: varchar
+        description: "Product's Brand."
+
+      - name: link
+        data_type: varchar
+        description: "Style web link."
+
+      - name: last_updated
+        data_type: varchar
+        description: "Style last updated timestamp."
+
+      - name: category
+        data_type: varchar
+        description: "Product's hierarchy."
+
+      - name: image_src
+        data_type: varchar
+        description: "Product's image link."
+
+      - name: variant_id
+        data_type: varchar
+        description: "Product's variant id."
+
+      - name: variant_name
+        data_type: varchar
+        description: "Variant's name."
+
+      - name: variant_link
+        data_type: varchar
+        description: "Variant's Link."
+
+      - name: variant_currency_code
+        data_type: varchar
+        description: "Variant price currency code."
+
+      - name: variant_amount
+        data_type: varchar
+        description: "Variant price."
+
+      - name: variant_availableforpurcahse
+        data_type: boolean
+        description: "Variant availability flag."
+
+      - name: variant_inventoryquantity
+        data_type: float
+        description: "Variant inventory count."
+
+      - name: variant_productoptionvalues
+        data_type: varchar
+        description: "Variant Style color and size combination."
+
+      - name: variant_attribute_skuid
+        data_type: varchar
+        description: "Variant SKU id."
+        tests:
+          - not_null
+          - unique
+
+      - name: variant_attribute_style_color
+        data_type: varchar
+        description: "Variant style color."
+
+      - name: variant_attribute_color_family
+        data_type: varchar
+        description: "Variant color family."
+
+      - name: variant_attribute_coverage
+        data_type: varchar
+        description: "Variant coverage."
+
+      - name: variant_attribute_denim_color
+        data_type: varchar
+        description: "Variant denim color."
+
+      - name: variant_attribute_denim_wash
+        data_type: varchar
+        description: "Variant denim wash."
+
+      - name: variant_attribute_details
+        data_type: varchar
+        description: "Variant details."
+
+      - name: variant_attribute_embellishments
+        data_type: varchar
+        description: "Variant embellishments."
+
+      - name: variant_attribute_fabric_content
+        data_type: varchar
+        description: "Variant fabric content."
+
+      - name: variant_attribute_fabric_quality
+        data_type: varchar
+        description: "Variant fabric quality."
+
+      - name: variant_attribute_fit
+        data_type: varchar
+        description: "Variant fit."
+
+      - name: variant_attribute_heel_height
+        data_type: varchar
+        description: "Variant heel height."
+
+      - name: variant_attribute_length
+        data_type: varchar
+        description: "Variant length."
+
+      - name: variant_attribute_material
+        data_type: varchar
+        description: "Variant material."
+
+      - name: variant_attribute_pattern
+        data_type: varchar
+        description: "Variant pattern."
+
+      - name: variant_attribute_neck_style
+        data_type: varchar
+        description: "Variant neck style."
+
+      - name: variant_attribute_occasion
+        data_type: varchar
+        description: "Variant occasion."
+
+      - name: variant_attribute_rise
+        data_type: varchar
+        description: "Variant rise."
+
+      - name: variant_attribute_sleeve_length
+        data_type: varchar
+        description: "Variant sleeve length."
+
+      - name: variant_attribute_sleeve_style
+        data_type: varchar
+        description: "Variant sleeve style."
+
+      - name: variant_attribute_strap_detail
+        data_type: varchar
+        description: "Variant strap detail."
+
+      - name: variant_attribute_stretch
+        data_type: varchar
+        description: "Variant stretch."
+
+      - name: variant_attribute_style
+        data_type: varchar
+        description: "Variant Style."

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_sap__t001l
+    description: "Store organization details"
+    tests:
+      - unique:
+         column_name: "store_number || storage_location"
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list: ["store_number", "storage_location","storage_location_description","last_synced_at"]
+
+    columns:
+      - name: store_number
+        data_type: varchar
+        description: '{{doc("sap_store_number")}}'
+
+      - name: storage_location
+        data_type: varchar
+        description: '{{doc("sap_storage_location")}}'
+
+      - name: storage_location_description
+        data_type: varchar
+        description: '{{doc("sap_storage_location_description")}}'
+
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: '{{doc("sap_last_synced_at")}}'
+
+

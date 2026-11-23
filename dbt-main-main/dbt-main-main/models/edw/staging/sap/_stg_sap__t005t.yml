@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_sap__t005t
+    description: >
+      Staging for SAP T005T country texts (SAP_ECC.PRD.T005T_V). Grain is client_id + language_key + country_code (MANDT + SPRAS + LAND1). LANDX is the standard country text.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - language_key
+            - country_code
+    columns:
+      - name: pk
+        description: Surrogate key from client_id, language_key, and country_code.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: language_key
+        description: "{{ doc('sap_language_key') }}"
+      - name: country_code
+        description: "{{ doc('sap_country') }}"
+      - name: country_description
+        description: "{{ doc('sap_country_description') }}"
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

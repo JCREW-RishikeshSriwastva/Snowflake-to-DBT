@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: stg_mif__mw_sku
+    description: "This table holds the information for each MW sku"
+    columns:
+      - name: variant
+        data_type: varchar
+        description: "Variant"
+        tests:
+          - unique
+          - not_null
+
+      - name: size_desc
+        data_type: varchar
+        description: "Size Description"
+
+      - name: color_abrev
+        data_type: varchar
+        description: "Color Abbrevation"
+
+      - name: style
+        data_type: varchar
+        description: "Style Number"
+
+      - name: web_active_flag
+        data_type: varchar
+        description: "Product active on Direct"
+
+      - name: creation_dt
+        data_type: date
+        description: "Creation date"
+
+      - name: ean_upc
+        data_type: varchar
+        description: "Sku"
+        tests:
+          - unique
+          - not_null
+
+      - name: color_name
+        data_type: varchar
+        description: "Color Name"
+
+      - name: color_family_desc
+        data_type: varchar
+        description: "Color Family Description"
+
+      - name: product_description
+        data_type: varchar
+        description: "Product Description"
+
+      - name: size_cd
+        data_type: varchar
+        description: "Size Code"
+
+      - name: gtin
+        data_type: varchar
+        description: "GTIN"
+
+      - name: load_dt
+        data_type: date
+        description: "Load Date"
+
+      - name: size_id
+        data_type: varchar
+        description: "Size ID"
+
+      - name: color_cd
+        data_type: varchar
+        description: "Color Code"
+
+      - name: color_number
+        data_type: varchar
+        description: "Color Number"
+
+      - name: design_season
+        data_type: varchar
+        description: "Design Season"
+
+      - name: _fivetran_deleted
+        data_type: boolean
+        description: "Record active status"
+
+      - name: _fivetran_synced
+        data_type: timestamp_tz
+        description: "Timestamp of the record sync"

@@ -1,0 +1,26 @@
+models:
+- name: mkt_jc_bluecore_parent_product_base_en
+  description: This model consolidates product information for Bluecore integration,
+    including style, image, and product URLs, pricing, and inventory data. It aggregates
+    data from various sources to provide a comprehensive view of each product variant,
+    identified by style and color.
+  columns:
+  - name: style_color
+    description: A unique identifier for each product variant, combining style and
+      color.
+    tests:
+      - not_null
+      - unique
+  - name: image_url
+    description: The URL of the product's image, used for display purposes.
+  - name: url
+    description: The URL of the product page, including color-specific information.
+  - name: price
+    description: The maximum listed price of the product variant.
+  - name: sale_price
+    description: The minimum sale price of the product variant, if applicable.
+  - name: title
+    description: The title or name of the product variant.
+  - name: inventory
+    description: The total available inventory for the product variant, considering
+      retail and non-retail quantities.

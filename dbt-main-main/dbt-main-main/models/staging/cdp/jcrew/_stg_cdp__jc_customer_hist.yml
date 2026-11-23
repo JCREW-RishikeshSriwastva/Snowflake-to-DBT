@@ -1,0 +1,166 @@
+version: 2
+
+models:
+  - name: stg_cdp__jc_customer_hist
+    description: >
+      JCrew customer history (CDP). Canonical customer fields plus additional raw columns from the source
+      (excluding FILE_NAME and mapped fields).
+    columns:
+      - name: source_customer_id
+        data_type: varchar
+        description: "Surrogate key based on customer ID and file source."
+        tests:
+          - not_null:
+              config:
+                severity: warn
+          - unique:
+              config:
+                severity: error
+
+      - name: customer_source
+        data_type: varchar
+        description: "Source system identifier for the customer record."
+
+      - name: customer_id
+        data_type: varchar
+        description: "A original customer identifier per source, this is a pass-through value, originally SourceCustomerNumber."
+
+      - name: loyalty_id
+        data_type: varchar
+        description: "The loyalty ID associated with the customer, if available."
+
+      - name: uuid
+        data_type: varchar
+        description: "A universally unique identifier for the customer, used for tracking and consistency across systems, if available."
+
+      - name: first_name
+        data_type: varchar
+        description: "The first name of the customer."
+
+      - name: middle_name
+        data_type: varchar
+        description: "The middle name of the customer."
+
+      - name: last_name
+        data_type: varchar
+        description: "The last name of the customer."
+
+      - name: email
+        data_type: varchar
+        description: "The email address of the customer."
+
+      - name: primary_phone
+        data_type: varchar
+        description: "The primary phone number of the customer."
+
+      - name: secondary_phone
+        data_type: varchar
+        description: "The secondary phone number of the customer, if available."
+
+      - name: mobile_phone
+        data_type: varchar
+        description: "The mobile phone number of the customer."
+
+      - name: birth_month
+        data_type: varchar
+        description: "The birth month of the customer."
+
+      - name: birth_day
+        data_type: varchar
+        description: "The birth day of the customer."
+
+      - name: do_not_mail
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: always_mail
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: do_not_rent
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_churn_segment
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_clv_revenue_one_year
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: clv_profit_one_year
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_discount_sensitivity_segment
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_department_affinity_1
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_department_affinity_2
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_department_affinity_3
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_class_affinity_1
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_class_affinity_2
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_class_affinity_3
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_head_room
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_persona
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_1
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_2
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_3
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_4
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: ds_flex_5
+        data_type: varchar
+        description: "Placeholder column for downstream union"
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: "The timestamp indicating the last time the customer's data was updated in the source system."
+
+      - name: bm_cust_nbr
+        data_type: varchar
+        description: "BM customer number from the raw customer_jc_cdp source, used for linking webtag and core feed records in IRE."
+
+      - name: rowcreated
+        data_type: timestamp_tz
+        description: "Earliest rowcreated for this customer in the CDP history table; cast to TIMESTAMP_TZ(9) for alignment with stg_cdp__jc_customer_all."
+
+      - name: alwaystobemailed
+        data_type: varchar
+        description: "Raw passthrough from customer_jc_cdp; coerced to VARCHAR for union compatibility with the daily feed."

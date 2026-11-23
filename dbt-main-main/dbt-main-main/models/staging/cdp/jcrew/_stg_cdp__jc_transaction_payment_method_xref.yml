@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_cdp__jc_transaction_payment_method_xref
+    description: "Stage model of JCrew and Factory transaction payment method XREF, referencing https://docs.google.com/spreadsheets/d/1vkWmULYjlSID3wFoVbYCMCDRpD7oQtLS5KdCMFpYwFI/edit#gid=27169136&range=A1"
+    columns:
+      - name: transaction_payment_method_id
+        data_type: varchar
+        description: "Grain identifier, combination of sourcepaymentmethodnumber & sourcetransactionnumber"
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error
+
+      - name: payment_method_id
+        data_type: varchar
+        description: "Payment Method Code e.g. VISA/MC etc, originally SourcePaymentMethodNumber"
+
+      - name: transaction_id
+        data_type: varchar
+        description: "Customer transaction ID, originally SourceTransactionNumber"
+
+      - name: transaction_id_alt
+        data_type: varchar
+        description: "Sales force ID if exists, if not BM and Micros ID, originally SourceTransactionNumberAlt"
+
+      - name: sales_revenue
+        data_type: varchar
+        description: "Payment amount in USD"
+
+      - name: sales_revenue_original_currency
+        data_type: varchar
+        description: "Payment amount in local currency"
+
+      - name: currency
+        data_type: varchar
+        description: "Local currency of store"
+
+      - name: card_number_hash
+        data_type: varchar
+        description: "Credit card token number"
+
+      - name: card_holder_name
+        data_type: varchar
+        description: "Card holder name when available"
+
+      - name: payment_status
+        data_type: varchar
+        description: "Status of payment"
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: "Most recent updated datetime of a transaction payment record"

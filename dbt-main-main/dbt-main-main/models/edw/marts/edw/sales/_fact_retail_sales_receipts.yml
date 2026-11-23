@@ -1,0 +1,137 @@
+version: 2
+
+models:
+  - name: fact_retail_sales_receipts
+    description: |
+      POS Retail Sales Receipts fact table. Star schema design with surrogate key
+      references to dim_product, store (location), and dim_retail_calendar.
+      Contains all POS receipt condition lines (gross-to-net, discounts, tenders) for retail channels.
+
+      Replaces EDW.ANALYTICS.T_SALES_PAYMENT (SAP BW InfoCube Z_C07_15).
+      POS/Retail channels: F4 (Factory), R3 (Retail), R6 (Outlet).
+
+      Grain: store_number + posting_date + material_id + receipt_number + pos_register_number
+             + condition_type + condition_sequence_number + transaction_type_code
+
+      Measures are stored in document currency only. USD conversion is owned by the BI
+      semantic layer. document_currency is included as an ingredient for downstream conversion.
+    data_tests: []
+    columns:
+      # Primary key
+      - name: pk
+        description: Surrogate primary key generated from the grain columns.
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "posting_date >= dateadd('day', -30, current_date())"
+
+      # Surrogate keys
+      - name: product_key
+        description: FK to dim_product (surrogate key on material_id)
+      - name: location_key
+        description: FK to store dimension (surrogate key on store_number)
+      - name: date_key
+        description: >
+          FK to dim_retail_calendar (date_key). dim_retail_calendar.date_key is the native
+          calendar date, so this is derived directly from posting_date rather than joined.
+
+      # Natural keys / Grain
+      - name: store_number
+        description: Store / Plant code
+        data_tests:
+          - not_null
+      - name: posting_date
+        description: POS transaction posting date
+        data_tests:
+          - not_null
+      - name: material_id
+        description: SAP material / article number
+        data_tests:
+          - not_null
+      - name: receipt_number
+        description: POS receipt number (15-char zero-padded)
+        data_tests:
+          - not_null
+      - name: pos_register_number
+        description: POS register / terminal number (10-char zero-padded)
+        data_tests:
+          - not_null
+      - name: condition_type
+        description: Payment/discount condition type (KSCHL)
+        data_tests:
+          - not_null
+      - name: condition_sequence_number
+        description: Sequential condition number per receipt item
+        data_tests:
+          - not_null
+      - name: transaction_type_code
+        description: POS transaction type (ZN11=Sale, ZN12=Return, ZN26=Exchange-Out, ZN27=Exchange-In)
+        data_tests:
+          - not_null
+
+      # Time
+      - name: transaction_time
+        description: Transaction time in HHMMSS format
+      - name: sale_hour
+        description: Hour of sale (0-23)
+
+      # Degenerate dimensions (not obtainable from dim FK joins)
+      - name: cashier_number
+        description: Cashier operator number (10-char zero-padded)
+      - name: sales_associate_number
+        description: Sales associate / salesperson number
+      - name: payment_method_code
+        description: Payment method (VISA, MC, AMEX, JCRW, ZDBT, etc.)
+      - name: card_type
+        description: Payment card type
+      - name: card_number_masked
+        description: Payment card number (must be masked upstream — PCI-DSS)
+      - name: is_client_transaction
+        description: Client transaction flag from ZPOSAPPT
+      - name: is_appointment_transaction
+        description: Appointment transaction flag from ZPOSAPPT
+      - name: is_event_transaction
+        description: Event transaction flag from ZPOSAPPT
+      - name: markdown_status
+        description: BW-derived markdown status (NULL until BW team resolves source fields)
+      - name: bonus_buy_coupon_number
+        description: "Bonus buy coupon number (ZBBYCPNUM). Numeric promo codes LPAD to 12 chars; non-numeric = NULL."
+      - name: sales_uom
+        description: Sales unit of measure (transaction-level, may differ from product base_uom)
+      - name: document_currency
+        description: Document currency code (original transaction currency)
+      - name: promotion
+        description: Promotion
+
+      # Measures (in document currency)
+      - name: net_sales_excluding_tax
+        description: Net sales excluding tax in document currency. Negative for returns (ZN12).
+      - name: net_sales_including_tax
+        description: Net sales including tax in document currency. Negative for returns (ZN12).
+      - name: sales_cost
+        description: Sales at cost value in document currency. Negative for returns.
+      - name: tender
+        description: Tender / means of payment amount in document currency. Negative for returns.
+      - name: commission
+        description: Commission amount in document currency. Negative for returns.
+      - name: price_reduction
+        description: Price reduction / markdown amount in document currency.
+      - name: price_difference
+        description: Price difference between POS retail and R/3 in document currency.
+
+      # Quantities (currency-independent)
+      - name: sales_base_quantity
+        description: Sales quantity in base unit of measure. Negative for returns.
+      - name: sales_quantity
+        description: Sales quantity in sales unit. Negative for returns.
+      - name: condition_count
+        description: Number of pricing conditions.
+      - name: receipt_item_count
+        description: Number of receipt line items.
+      - name: transaction_count
+        description: Number of POS transactions.
+
+      # Metadata
+      - name: updated_at
+        description: Timestamp when this row was last refreshed by dbt

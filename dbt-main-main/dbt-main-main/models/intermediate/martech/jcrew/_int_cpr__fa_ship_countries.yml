@@ -1,0 +1,21 @@
+models:
+- name: int_cpr__fa_ship_countries
+  description: This model identifies shipping restrictions and permissions for styles
+    associated with the 'fa' brand. It determines which countries are excluded or
+    allowed for shipping based on style attributes and international country lists.
+    The model also flags styles that are excluded from all countries.
+  columns:
+  - name: style
+    description: The unique identifier for a style.
+    tests:
+      - not_null
+      - unique
+  - name: excluded_countries
+    description: A comma-separated list of countries where the style is restricted
+      from shipping.
+  - name: allowed_countries
+    description: A comma-separated list of countries where the style is permitted
+      to ship.
+  - name: excluded_all_countries
+    description: Indicates whether the style is excluded from shipping to all countries
+      ('Y' for yes, 'N' for no).

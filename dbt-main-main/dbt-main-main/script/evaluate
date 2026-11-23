@@ -1,0 +1,23 @@
+#!/bin/bash
+#
+# script/evaluate
+#
+# Execute this command to run and print out the dbt_project_evaluator results
+#
+# Usage: script/test [args...]
+
+set -e
+
+cd $(dirname $0)/..
+
+# configure environment variables
+eval "$(
+  cat .env | awk '!/^\s*#/' | awk '!/^\s*$/' | while IFS='' read -r line; do
+    key=$(echo "$line" | cut -d '=' -f 1)
+    value=$(echo "$line" | cut -d '=' -f 2-)
+    echo "export $key=\"$value\""
+  done
+)"
+
+# run tests
+DBT_EVALUATE=true dbt build --select package:dbt_project_evaluator

@@ -1,0 +1,24 @@
+models:
+  - name: int_jccc_applications_unionize
+    description: "All credit card applications data"
+    columns:
+      - name: calendar_day
+        description: '{{doc("jccc_calendar_day")}}'
+        tests:
+          - not_null
+      - name: trans_store
+        description: '{{doc("jccc_trans_store")}}'
+      - name: home_store
+        description: '{{doc("jccc_home_store")}}'
+      - name: associate_number
+        description: '{{doc("jccc_associate_number")}}'
+      - name: number_of_applications
+        description: '{{doc("jccc_number_of_applications")}}'
+        tests:
+          - not_null
+      - name: record_created_date 
+        description: '{{doc("jccc_record_created_date")}}' 
+      - name: record_updated_date
+        description: '{{doc("jccc_record_updated_date")}}'
+      - name: provider
+        description: '{{doc("jccc_provider")}}'

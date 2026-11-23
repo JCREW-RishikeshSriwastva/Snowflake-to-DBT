@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: ga4
+    database: prod_datastore
+    schema: ga4
+    description: "GA4 models built by the EDW dbt project (raw GA4 lands ~2 days after the event and keeps updating for 3 days)."
+    config:
+      loaded_at_field: updated_at
+      freshness: null
+    tables:
+      - name: dim_session_jc
+        description: "GA4 session dimension."
+      - name: dim_item_jc
+        description: "GA4 item dimension (material / style)."
+      - name: fact_event_jc
+        description: "GA4 events."
+      - name: fact_item_event_jc
+        description: "GA4 item-level events."
+      - name: fact_session_jc
+        description: "GA4 session metrics."
+      - name: fact_item_transaction_jc
+        description: "GA4 purchased items."
+      - name: item_performance_jc
+        description: "GA4 daily item performance."

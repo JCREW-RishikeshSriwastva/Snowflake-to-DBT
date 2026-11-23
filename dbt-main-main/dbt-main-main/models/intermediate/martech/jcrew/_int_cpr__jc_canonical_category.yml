@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: int_cpr__jc_canonical_category
+    description: "Intermediate model for Jcrew canonical category."
+    columns:
+      - name: style
+        data_type: varchar
+        description: "style"
+        tests:
+          - unique
+          - not_null
+      - name: bc_cat
+        data_type: varchar
+        description: "bc category"
+      - name: bc_subcat
+        data_type: varchar
+        description: "bc subcategory"
+      - name: category
+        data_type: varchar
+        description: "category"
+      - name: category2
+        data_type: varchar
+        description: "category2"
+      - name: category3
+        data_type: varchar
+        description: "category 3"
+      - name: is_new_arrival
+        data_type: varchar
+        description: "is new arrival indicator"

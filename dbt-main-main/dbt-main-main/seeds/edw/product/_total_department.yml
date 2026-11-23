@@ -1,0 +1,22 @@
+version: 2
+
+seeds:
+  - name: total_department
+    description: >
+     This seed contains highest level department codes and descriptions to classify products. Owner:- MOHAMMED KHATEEB
+     
+     Example hierarchy breakage of total department --> A7 - PANTS:
+     - CG2A7	W PANTS	
+     - CG2A7R0	W PANTS NON DENIM	
+     - CG2A7R0O8	W P N DENIM STRAIGHT
+
+    columns:
+      - name: total_department_id
+        description: "Total Department Identifier"
+        data_type: varchar
+      - name: language_key
+        description: "{{ doc('sap_language_key')}}"
+        data_type: varchar
+      - name: total_department_name
+        description: "Short description / Label name for top level department code."
+        data_type: varchar

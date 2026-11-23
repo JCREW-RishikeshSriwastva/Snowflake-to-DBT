@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: salesforce
+    database: salesforce
+    schema: sfc_core
+    description: "Salesforce core (Fivetran)."
+    config:
+      loaded_at_field: _fivetran_synced
+      freshness: null
+    tables:
+      - name: contact
+        description: "Salesforce contacts with brand email opt-in flags."
+        config:
+          meta:
+            contains_pii: true

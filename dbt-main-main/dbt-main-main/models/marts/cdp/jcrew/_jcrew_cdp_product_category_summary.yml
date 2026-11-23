@@ -1,0 +1,58 @@
+models:
+  - name: jcrew_cdp_product_category_summary
+    description: "Mart model of JCrew product category summary"
+    columns:
+      - name: product_category_id
+        data_type: varchar
+        description: "Style #. Originally SOURCECATEGORYNUMBER"
+        tests:
+          - not_null
+          - unique
+
+      - name: product_category_name
+        data_type: varchar
+        description: "Category name as a net new field"
+
+      - name: division_code
+        data_type: varchar
+        description: "Abbreviation code of division value associated with a product category, originally LEVEL1CODE in Acquia"
+
+      - name: division_name
+        data_type: varchar
+        description: "Division name associated with a product category, originally LEVEL1NAME in Acquia"
+
+      - name: line_code
+        data_type: varchar
+        description: "Abbreviation code of line value associated with a product category, originally LEVEL2CODE in Acquia"
+
+      - name: line_name
+        data_type: varchar
+        description: "Line name associated with a product category, originally LEVEL2NAME in Acquia"
+
+      - name: department_code
+        data_type: varchar
+        description: "Abbreviation code of department value associated with a product category, originally LEVEL3CODE in Acquia"
+
+      - name: department_name
+        data_type: varchar
+        description: "Department name associated with a product category, originally LEVEL3NAME in Acquia"
+
+      - name: class_code
+        data_type: varchar
+        description: "Abbreviation code of class value associated with a product category, originally LEVEL4CODE in Acquia"
+
+      - name: class_name
+        data_type: varchar
+        description: "Class name associated with a product category, originally LEVEL4NAME in Acquia"
+
+      - name: subclass_code
+        data_type: varchar
+        description: "Abbreviation code of subclass value associated with a product category, originally LEVEL5CODE in Acquia"
+
+      - name: subclass_name
+        data_type: varchar
+        description: "Subclass name associated with a product category, originally LEVEL5NAME in Acquia"
+
+      - name: last_updated_datetime
+        data_type: timestamp_tz
+        description: "Last updated at timestamp of the product category in UTC"

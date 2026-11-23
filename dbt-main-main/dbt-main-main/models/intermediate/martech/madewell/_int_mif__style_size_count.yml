@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_mif__style_size_count
+    description: "Intermediate table for count of distinct style sizes."
+    columns:
+      - name: STYLE
+        data_type: varchar
+        description: "Style number"
+        tests:
+          - unique
+          - not_null
+
+      - name: STYLE_COUNT
+        data_type: number
+        description: "Count of distinct sizes for STYLE."

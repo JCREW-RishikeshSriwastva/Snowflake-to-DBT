@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: int_get_locations_with_fact_data
+    description: generates lists of location ids that exist on fact tables for BI reporting
+    access: private
+    columns: 
+      - name: LOCATION_KEY
+        data_type: varchar
+        description: '{{ doc("location_location_key")}}'
+        tests:
+          - not_null
+          - unique
+ 
+    

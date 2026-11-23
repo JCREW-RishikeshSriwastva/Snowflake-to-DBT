@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_sfcc__jc_upcoming_category_export
+    description: "Stage model of JCrew Product Category export, derived from XML flattening of the upcoming dataset"
+    columns:
+      - name: style
+        data_type: varchar
+        description: "Derived from the product_id. Takes the first 5 chars to build this style"
+        tests:
+          - not_null
+      - name: category_id
+        data_type: varchar
+        description: "Category_id"
+        tests:
+          - not_null
+      - name: refined_category_id
+        data_type: varchar
+        description: "The refine_id function has been applied to the category_id"
+      - name: canonical_category_id
+        data_type: varchar
+        description: "This is null based upon the logic in pdp-links.pl file, so having that as null here"

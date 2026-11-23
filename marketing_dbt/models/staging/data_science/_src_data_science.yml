@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: data_science
+    database: ds
+    schema: public
+    description: "Data Science team tables (owner: Jenna). TransUnion demographics keyed by CDP 1.0 master customer id. Refresh cadence TBD."
+    config:
+      freshness: null
+    tables:
+      - name: jcfa_tu_demos
+        description: "TransUnion demographics for J.Crew / Factory master customers."
+        config:
+          meta:
+            contains_pii: true
+      - name: mw_tu_demos
+        description: "TransUnion demographics for Madewell master customers."
+        config:
+          meta:
+            contains_pii: true
+  - name: ds_dev_joan
+    database: ds_dev
+    schema: joan
+    description: "Personal dev schema (owner: Joan). Declared so the dependency is visible; to be replaced by a seed or governed table. Staged only as stg_ds_dev_joan__zip_dma_cell."
+    config:
+      freshness: null
+    tables:
+      - name: zip_dma_cell
+        description: "ZIP code to DMA mapping (columns used: ZIP, DMA)."

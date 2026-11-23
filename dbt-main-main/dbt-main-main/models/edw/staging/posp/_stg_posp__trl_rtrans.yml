@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_posp__trl_rtrans
+    description: "This model selects and renames columns from the TRL_RTRANS table in the posp source."
+    columns:
+      - name: Transaction_ID
+        description: '{{ doc("POSP_Transaction_ID")}}'
+        tests:
+          - unique:
+              config:
+                where: "business_date >= DATEADD(DAY, -3, current_date() )"
+          - dbt_utils.relationships_where:
+              to: ref('stg_posp__trn_trans')
+              field: Transaction_ID
+              from_condition: business_date >= DATEADD(DAY, -3, current_date() )
+      - name: Store_Number
+        description: '{{ doc("POSP_Store_Number") }}'
+        tests:
+            - not_null
+      - name: Organization_ID
+        description: '{{ doc("POSP_Organization_ID") }}'
+        tests:
+            - not_null
+      - name: Business_Date
+        description: '{{ doc("POSP_Business_Date") }}'
+        data_type: timestamp
+        tests:
+          - not_null
+      - name: Workstation_ID
+        description: '{{ doc("POSP_Workstation_ID") }}'
+        data_type: integer
+        tests:
+          - not_null
+      - name: Transaction_Sequence
+        description: '{{ doc("POSP_Transaction_Sequence") }}'
+      - name: Party_ID
+        description: >
+          {{ doc("POSP_Party_ID") }}
+          This comes from the CRM tables in POSP database

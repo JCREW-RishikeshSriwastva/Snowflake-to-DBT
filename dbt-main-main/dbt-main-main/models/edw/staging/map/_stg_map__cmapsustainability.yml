@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_map__cmapsustainability
+    description: "stg_map__cmapsustainability"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for sustainability, a surrogate key based on sustainabilityid."
+        tests:
+          - unique
+
+      - name: sustainability_id
+        data_type: varchar
+        description: '{{doc("map_sustainability_id")}}'        
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: sustainability
+        data_type: varchar
+        description: "sustainability name in select statement"

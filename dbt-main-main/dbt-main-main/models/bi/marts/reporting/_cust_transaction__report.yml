@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: cust_transaction__report
+    config:
+      contract:
+        enforced: true
+    description: >
+      Final view summarizing customer transactions with email capture and total transactions.
+      This model pulls data from staging views in POSP, joins the necessary fields,
+      and produces metrics that include location key, date key, count of email captures, 
+      and total transactions.
+    tests:
+      - unique:
+          column_name: '"Location Key" || "Date Key"'
+          # Ensures that each (Location, Date) combination is unique in this model.
+    columns:
+      - name: Location Key
+        data_type: text
+        description: '{{ doc("sap_store_number") }}'
+        quote: true
+      - name: Date Key
+        data_type: text
+        description: '{{ doc("POSP_End_Datetime") }}'
+        quote: true
+
+      - name: Email Capture Transaction
+        data_type: number
+        description: '{{ doc("cust_transaction_email_capture_trans") }}'
+        quote: true
+
+      - name: Total Transaction
+        data_type: number
+        description: '{{ doc("cust_transaction_total_trans") }}'
+        tests:
+          - not_null
+        quote: true
+

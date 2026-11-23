@@ -1,0 +1,738 @@
+models:
+  - name: stg_transunion_ire_share__mw_manual_output
+    description: "Stage model of the manual IRE output data from TransUnion for MW customers"
+    columns:
+      - name: batch_id
+        data_type: number
+        description: >
+         Represents the date (in YYYYMMDD format)
+         when the record was last sent to TU for IRE purpose.
+         Batch_ID as zero represents the Acquia data.
+         Some Older data from TU are also numbered from 1 to 25 representing the counter
+         that counts the number of time same record was received.
+        tests:
+          - not_null
+
+      - name: hashed_mcid
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: crm_record_id
+        data_type: varchar
+        description: '{{doc("cdp_crm_record_id")}}'
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: individual_id
+        data_type: varchar
+        description: >
+         The consolidated ID returned from TransUnion
+         that uniquely identifies an individual customer.
+         This is used master customer ID upstream
+
+      - name: is_derived
+        data_type: boolean
+        description: >
+         This field shows FALSE if the customer was already recognized in the TransUnion
+         system through their proprietary and that Identity resolution was done
+         through the same information. If it's a customer not already 
+         resolved in their system and has been resolved newly after we sent the 
+         information then it's marked as TRUE.
+
+      - name: household_id
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: do_not_mail
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: rbdi
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: daylight_saving_observed
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: urbanicity
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: msa
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: census_state_code
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: census_county_code
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: census_tract
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: census_block_group
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: census_block_id
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: cbsa_code
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: cbsa_division_code
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: cbsa_division_level
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: cbsa_rural_urban_county_size_code
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: congress_dist
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: county_name
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: timezone
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_al
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ak
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_az
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ar
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ca
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_co
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ct
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_de
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_dc
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_fl
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ga
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_hi
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_id
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_il
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_in
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ia
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ks
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ky
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_la
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_me
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_md
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ma
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_mi
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_mn
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ms
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_mo
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_mt
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ne
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_nv
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_nh
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_nj
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_nm
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ny
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_nc
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_nd
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_oh
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ok
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_or
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_pa
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ri
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_sc
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_sd
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_tn
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_tx
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_ut
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_vt
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_va
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_wa
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_wv
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_wi
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state_wy
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: small_business_owner_flag
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: occupation_group
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: e1_segment_code
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: e1_match_flag
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: age
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: gender
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: person_type
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: marital_status
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_0_3_presence
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_0_3_gender
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_4_6_presence
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_4_6_gender
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_7_9_presence
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_7_9_gender
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_10_12_presence
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_10_12_gender
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_13_17_presence
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: children_age_13_17_gender
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: number_of_children
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: presence_of_children
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: number_of_adults
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: number_in_household
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: veteran_in_household
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: us_military_likely
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: pets_own_at_least_one_cat
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: pets_own_at_least_one_dog
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: pets
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: retail_card_likely
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: cc_premium_store_or_retail
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: cc_premium_card
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: spend_decrease_12_months
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: spend_decrease_3_months
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: spend_increase_12_months
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: spend_increase_3_months
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: est_hh_income
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: disc_spend_index_01
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: disc_spend_index_02
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: disc_spend_index_03
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: disc_spend_index_04
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: disc_spend_index_05
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: disc_spend_index_06
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: disc_spend_index_07
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: bps
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: mail_responder
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: hh_purchase_membership_warehouse
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: hh_internet_buyer
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: hh_mail_buyer
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: last_name
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: first_name
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: middle_name
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: generational_suffix
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: street_number
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: street_pre_dir
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: street_name
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: street_type
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: street_post_dir
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: unit_type
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: unit_number
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: city
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: state
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: zip
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: zip4
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: dpc
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: address_type
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: carrier_route
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: dpv_validation_code
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: latitude
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: longitude
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: lat_lon_match_level
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: address_linkage_score
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: email_1
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: email_1_verification_code
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: email_1_last_seen_date
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: email_1_linkage_score
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: phone_1
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: phone_1_type
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: phone_1_activity_status
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: phone_1_usage_12_month
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: phone_1_usage_2_month
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: phone_1_contactability_score
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: phone_1_linkage_score
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: activity_date
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: recipient_reliability_code
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: first_name_match_flag
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: last_name_match_flag
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: address_match_flag
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: phone_match_flag
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: email_match_flag
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: input_phone_1_linkage_score
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: input_phone_2_linkage_score
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: input_phone_3_linkage_score
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: input_email_linkage_score
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: input_address_linkage_score
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: avg_hh_size
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: family_income_decile
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: median_age
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: median_family_household_income
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: percent_married_by_population
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: percent_hh_with_persons_under_18
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: percent_pop_age_0_to_17
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: percent_pop_age_18_to_99
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: percent_pop_age_65_to_99
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: percent_married_with_children
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: percent_married_without_children
+        data_type: varchar
+        description: "placeholder for manual output"
+
+      - name: last_processed_datetime
+        data_type: timestamp_ntz
+        description: "placeholder for manual output"

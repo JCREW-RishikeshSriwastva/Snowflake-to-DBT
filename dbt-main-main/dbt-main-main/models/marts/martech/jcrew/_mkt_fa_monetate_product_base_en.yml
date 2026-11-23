@@ -1,0 +1,149 @@
+models:
+  - name: mkt_fa_monetate_product_base_en
+    description: This model consolidates product information from various sources to
+      provide a comprehensive view of product attributes, pricing, and availability
+      for marketing and analytics purposes. It integrates data on product hierarchy,
+      pricing ranges, images, ratings, and shipping details, enabling detailed analysis
+      and reporting on product offerings.
+    columns:
+      - name: item_group_id
+        description: A unique identifier for the product group, combining item group and
+          color code.
+      - name: parent_product_id
+        description: The identifier for the parent product of the item group.
+      - name: super_style_id
+        description: The base style identifier for the product.
+      - name: id
+        description: A unique identifier for the SKU.
+        tests:
+          - not_null
+          - unique
+      - name: image_link
+        description: The URL link to the main product image.
+      - name: product_type
+        description: The type or category of the product.
+      - name: image_eiec
+        description: The URL link to the EIEC image of the product.
+      - name: image_onfig
+        description: The URL link to the ONFIG image of the product.
+      - name: image_link_addl_1
+        description: The URL link to the first additional product image.
+      - name: image_link_addl_2
+        description: The URL link to the second additional product image.
+      - name: image_link_addl_3
+        description: The URL link to the third additional product image.
+      - name: title
+        description: The title or name of the product.
+      - name: display_onfig
+        description: Indicates whether the ONFIG image should be displayed.
+      - name: link
+        description: The URL link to the product page.
+      - name: categories
+        description: The refined combined canonical category ID for the product.
+      - name: description
+        description: A textual description of the product.
+      - name: sale_price
+        description: The current sale price of the product.
+      - name: price
+        description: The original price of the product.
+      - name: price_range
+        description: The range between the minimum current price and the maximum list
+          price.
+      - name: price_type_full_or_ends_in_99
+        description: Indicates if the price is a markdown or full price.
+      - name: price_type_full_or_less_than_full
+        description: Indicates if the price is a sale or standard price.
+      - name: pct_discount
+        description: The percentage discount applied to the product.
+      - name: color
+        description: The color of the product.
+      - name: color_grouping
+        description: The color family or grouping of the product.
+      - name: size
+        description: The size of the product.
+      - name: oh_inventory
+        description: The on-hand inventory count for the product.
+      - name: avg_rating
+        description: The average user rating for the product.
+      - name: rating_count
+        description: The total number of reviews for the product.
+      - name: thid_party_brand
+        description: The third-party brand associated with the product.
+      - name: fit_type
+        description: The fit type of the product, defaulting to 'Classic' if not specified.
+      - name: restricted_ship_methods
+        description: The shipping methods that are restricted for the product.
+      - name: family_id
+        description: The family identifier for the product.
+      - name: is_extended_style
+        description: Indicates if the product is an extended style.
+      - name: is_marketplace
+        description: Indicates if the product is available in the marketplace.
+      - name: is_excluded_from_intl
+        description: Indicates if the product is excluded from international shipping.
+      - name: allowed_countries
+        description: The countries where the product is allowed to be shipped.
+      - name: styled_with_items
+        description: The items that are styled with the product.
+      - name: gender
+        description: The gender category for the product.
+      - name: is_backorder
+        description: Indicates if the product is available for backorder.
+      - name: ends_in_99
+        description: Indicates if the sale price ends in .99.
+      - name: display_on_sections
+        description: The sections where the product is displayed.
+      - name: margin
+        description: The margin or cost associated with the product.
+      - name: sap_category
+        description: The SAP category for the product.
+      - name: sap_subcategory
+        description: The SAP subcategory for the product.
+      - name: availability_date
+        description: The date when the product becomes available.
+      - name: availability
+        description: The availability status of the product.
+      - name: lily_back_style
+        description: The back style attribute from Lily for the product.
+      - name: lily_color_family
+        description: The color family attribute from Lily for the product.
+      - name: lily_coverage
+        description: The coverage attribute from Lily for the product.
+      - name: lily_denim_color
+        description: The denim color attribute from Lily for the product.
+      - name: lily_denim_wash
+        description: The denim wash attribute from Lily for the product.
+      - name: lily_details
+        description: The details attribute from Lily for the product.
+      - name: lily_embellishments
+        description: The embellishments attribute from Lily for the product.
+      - name: lily_fabric_content
+        description: The fabric content attribute from Lily for the product.
+      - name: lily_fabric_quality
+        description: The fabric quality attribute from Lily for the product.
+      - name: lily_fit
+        description: The fit attribute from Lily for the product.
+      - name: lily_heel_height
+        description: The heel height attribute from Lily for the product.
+      - name: lily_length
+        description: The length attribute from Lily for the product.
+      - name: lily_material
+        description: The material attribute from Lily for the product.
+      - name: lily_neck_style
+        description: The neck style attribute from Lily for the product.
+      - name: lily_occasion
+        description: The occasion attribute from Lily for the product.
+      - name: lily_patterns_print
+        description: The patterns or print attribute from Lily for the product.
+      - name: lily_rise
+        description: The rise attribute from Lily for the product.
+      - name: lily_sleeve_length
+        description: The sleeve length attribute from Lily for the product.
+      - name: lily_sleeve_style
+        description: The sleeve style attribute from Lily for the product.
+      - name: lily_strap_detail
+        description: The strap detail attribute from Lily for the product.
+      - name: lily_stretch
+        description: The stretch attribute from Lily for the product.
+      - name: lily_style
+        description: The style attribute from Lily for the product.

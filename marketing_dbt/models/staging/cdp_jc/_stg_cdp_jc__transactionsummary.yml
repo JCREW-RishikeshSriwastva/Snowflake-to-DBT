@@ -1,0 +1,183 @@
+version: 2
+
+models:
+  - name: stg_cdp_jc__transactionsummary
+    description: "Transaction line items (one row per transaction item) with revenue, loyalty and CDP 1.0 status-type attributes. Staged from CDP_JC.PUBLIC.TRANSACTIONSUMMARY; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: mastercustomerid
+        data_type: varchar
+        description: "Source column MASTERCUSTOMERID."
+      - name: mastercustomertransactionsequence
+        data_type: number
+        description: "Source column MASTERCUSTOMERTRANSACTIONSEQUENCE."
+      - name: transactiontimestampfk
+        data_type: number
+        description: "Source column TRANSACTIONTIMESTAMPFK."
+      - name: sourcetransactionitemnumber
+        data_type: varchar
+        description: "Source column SOURCETRANSACTIONITEMNUMBER."
+      - name: transactionid
+        data_type: varchar
+        description: "Source column TRANSACTIONID."
+      - name: organizationid
+        data_type: varchar
+        description: "Source column ORGANIZATIONID."
+      - name: productid
+        data_type: varchar
+        description: "Source column PRODUCTID."
+      - name: type
+        data_type: varchar
+        description: "Source column TYPE."
+      - name: subtype
+        data_type: varchar
+        description: "Source column SUBTYPE."
+      - name: quantity
+        data_type: number
+        description: "Source column QUANTITY."
+      - name: salerevenue
+        data_type: float
+        description: "Source column SALEREVENUE."
+      - name: discount
+        data_type: float
+        description: "Source column DISCOUNT."
+      - name: costbasis
+        data_type: float
+        description: "Source column COSTBASIS."
+      - name: tax
+        data_type: float
+        description: "Source column TAX."
+      - name: shippingrevenue
+        data_type: float
+        description: "Source column SHIPPINGREVENUE."
+      - name: shippingcost
+        data_type: float
+        description: "Source column SHIPPINGCOST."
+      - name: otherrevenue
+        data_type: float
+        description: "Source column OTHERREVENUE."
+      - name: othercost
+        data_type: float
+        description: "Source column OTHERCOST."
+      - name: customerid
+        data_type: varchar
+        description: "Source column CUSTOMERID."
+      - name: transactiondate
+        data_type: timestamp
+        description: "Source column TRANSACTIONDATE."
+      - name: sourceemployeenumber
+        data_type: varchar
+        description: "Source column SOURCEEMPLOYEENUMBER."
+      - name: transactiontimestamp
+        data_type: timestamp
+        description: "Source column TRANSACTIONTIMESTAMP."
+      - name: c_brand
+        data_type: varchar
+        description: "Source column C_BRAND."
+      - name: c_loyaltypointsearned
+        data_type: float
+        description: "Source column C_LOYALTYPOINTSEARNED."
+      - name: c_loyaltytier
+        data_type: varchar
+        description: "Source column C_LOYALTYTIER."
+      - name: c_loyaltyflag
+        data_type: varchar
+        description: "Source column C_LOYALTYFLAG."
+      - name: c_plccflag
+        data_type: varchar
+        description: "Source column C_PLCCFLAG."
+      - name: c_loyaltypointsredeemed
+        data_type: float
+        description: "Source column C_LOYALTYPOINTSREDEEMED."
+      - name: c_loyaltypointsredeemedflag
+        data_type: varchar
+        description: "Source column C_LOYALTYPOINTSREDEEMEDFLAG."
+      - name: c_devicetype
+        data_type: varchar
+        description: "Source column C_DEVICETYPE."
+      - name: c_fpmditem
+        data_type: varchar
+        description: "Source column C_FPMDITEM."
+      - name: c_billingaddress
+        data_type: varchar
+        description: "Source column C_BILLINGADDRESS."
+      - name: c_seasoncd
+        data_type: varchar
+        description: "Source column C_SEASONCD."
+      - name: c_season
+        data_type: varchar
+        description: "Source column C_SEASON."
+      - name: c_seasonyear
+        data_type: varchar
+        description: "Source column C_SEASONYEAR."
+      - name: c_directreturnstore
+        data_type: varchar
+        description: "Source column C_DIRECTRETURNSTORE."
+      - name: c_lasttouchchannel
+        data_type: varchar
+        description: "Source column C_LASTTOUCHCHANNEL."
+      - name: c_statustype
+        data_type: varchar
+        description: "Source column C_STATUSTYPE."
+      - name: c_statustypebrand
+        data_type: varchar
+        description: "Source column C_STATUSTYPEBRAND."
+      - name: c_statustypefm
+        data_type: varchar
+        description: "Source column C_STATUSTYPEFM."
+      - name: c_statustypefq
+        data_type: varchar
+        description: "Source column C_STATUSTYPEFQ."
+      - name: c_statustypefy
+        data_type: varchar
+        description: "Source column C_STATUSTYPEFY."
+      - name: c_statustypebrandfm
+        data_type: varchar
+        description: "Source column C_STATUSTYPEBRANDFM."
+      - name: c_statustypebrandfq
+        data_type: varchar
+        description: "Source column C_STATUSTYPEBRANDFQ."
+      - name: c_statustypebrandfy
+        data_type: varchar
+        description: "Source column C_STATUSTYPEBRANDFY."
+      - name: c_campaign
+        data_type: varchar
+        description: "Source column C_CAMPAIGN."
+      - name: c_initiative
+        data_type: varchar
+        description: "Source column C_INITIATIVE."
+      - name: c_source
+        data_type: varchar
+        description: "Source column C_SOURCE."
+      - name: c_rewardsredeemed
+        data_type: float
+        description: "Source column C_REWARDSREDEEMED."
+      - name: c_rewardsredeemedflag
+        data_type: varchar
+        description: "Source column C_REWARDSREDEEMEDFLAG."
+      - name: c_offersredeemed
+        data_type: varchar
+        description: "Source column C_OFFERSREDEEMED."
+      - name: c_offersredeemedflag
+        data_type: varchar
+        description: "Source column C_OFFERSREDEEMEDFLAG."
+      - name: c_rewardscodes
+        data_type: varchar
+        description: "Source column C_REWARDSCODES."
+      - name: c_offersposcodes
+        data_type: varchar
+        description: "Source column C_OFFERSPOSCODES."
+      - name: c_cobrandflag
+        data_type: varchar
+        description: "Source column C_COBRANDFLAG."
+      - name: c_plccpartnerid
+        data_type: varchar
+        description: "Source column C_PLCCPARTNERID."
+      - name: c_cobrandpartnerid
+        data_type: varchar
+        description: "Source column C_COBRANDPARTNERID."

@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: dayforce
+    database: inbound
+    schema: dayforce
+    description: >
+      Dayforce workforce-management extracts landed in Snowflake by Fivetran
+      from CSV files under /iface_BW/inbound/dayforce/. Grain and refresh
+      vary by file; JCREW_TIMEENTRY is the daily punch / time-entry extract.
+    loaded_at_field: _fivetran_synced
+    config:
+      freshness:
+        warn_after: { count: 1, period: day }
+        error_after: { count: 3, period: day }
+    tables:
+      - name: jcrew_timeentry
+        description: >
+          Daily Dayforce TimeEntry punch extract
+          (Jcrew_TimeEntryExport_YYYYMMDD.csv). Each file is a trailing 30-day
+          lookback; Fivetran retains every file. Staging incremental-merges files
+          whose `Jcrew_TimeEntryExport_YYYYMMDD` date is new and does not delete
+          punches that age out of the window.
+          Replaces the BW source for EDW.ANALYTICS.T_DAYFORCE.
+          Identifier: INBOUND.DAYFORCE.JCREW_TIMEENTRY.
+        columns:
+          - name: _file
+            description: >
+              Inbound CSV path, e.g.
+              `/jcrew/Export/PunchExport/archive/Jcrew_TimeEntryExport_20260822.csv`.
+              Staging watermarks on the YYYYMMDD in the filename, not the path.
+          - name: _fivetran_synced
+            description: Fivetran load timestamp for the inbound CSV row.

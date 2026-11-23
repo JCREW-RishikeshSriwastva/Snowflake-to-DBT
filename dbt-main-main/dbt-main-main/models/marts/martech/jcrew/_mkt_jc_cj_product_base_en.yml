@@ -1,0 +1,57 @@
+models:
+- name: mkt_jc_cj_product_base_en
+  description: This model consolidates product information from various sources, ensuring
+    data quality by applying threshold checks before loading. It serves as a comprehensive
+    base for product-related analytics and reporting.
+  columns:
+  - name: id
+    description: Unique identifier for each product.
+    tests:
+      - not_null
+      - unique
+  - name: title
+    description: The name or title of the product.
+  - name: description
+    description: Detailed description of the product.
+  - name: google_product_category
+    description: Category of the product as defined by Google.
+  - name: product_type
+    description: Type or classification of the product.
+  - name: link
+    description: URL link to the product page.
+  - name: image_link
+    description: URL link to the product image.
+  - name: condition
+    description: Condition of the product, such as new or used.
+  - name: price
+    description: Regular price of the product.
+  - name: sale_price
+    description: Discounted price of the product if on sale.
+  - name: brand
+    description: Brand name of the product.
+  - name: mpn
+    description: Manufacturer Part Number, a unique identifier for the product.
+  - name: item_group_id
+    description: Identifier for grouping similar product items.
+  - name: gender
+    description: Intended gender for the product, if applicable.
+  - name: age_group
+    description: Intended age group for the product, if applicable.
+  - name: color
+    description: Color of the product.
+  - name: size
+    description: Size of the product.
+  - name: availability
+    description: Availability status of the product.
+  - name: size_type
+    description: Type of size, such as regular or petite.
+  - name: availability_date
+    description: Date when the product will be available.
+  - name: additional_image_link
+    description: URL link to additional images of the product.
+  - name: size_system
+    description: System used for sizing, such as US or EU.
+  - name: custom_label_0
+    description: Custom label for additional product categorization.
+  - name: custom_label_1
+    description: Another custom label for further product categorization.

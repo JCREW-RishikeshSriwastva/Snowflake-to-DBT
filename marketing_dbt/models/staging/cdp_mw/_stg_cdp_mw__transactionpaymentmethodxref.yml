@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_cdp_mw__transactionpaymentmethodxref
+    description: "Transaction to payment method cross reference. Staged from CDP.PUBLIC.TRANSACTIONPAYMENTMETHODXREF; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: paymentmethodid
+        data_type: varchar
+        description: "Source column PAYMENTMETHODID."
+      - name: transactionid
+        data_type: varchar
+        description: "Source column TRANSACTIONID."
+      - name: salerevenue
+        data_type: float
+        description: "Source column SALEREVENUE."
+      - name: transactiontimestamp
+        data_type: timestamp
+        description: "Source column TRANSACTIONTIMESTAMP."
+      - name: source
+        data_type: varchar
+        description: "Source column SOURCE."

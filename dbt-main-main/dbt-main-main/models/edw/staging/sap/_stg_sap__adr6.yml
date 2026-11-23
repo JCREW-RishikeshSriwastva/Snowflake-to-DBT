@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_sap__adr6
+    description: "Store email address details"
+    tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list: ["address_number", "email_address", "last_synced_at"]
+    columns:
+      - name: address_number
+        data_type: varchar
+        description: "address number"
+        tests:
+          - not_null
+
+      - name: email_address
+        data_type: varchar
+        description: '{{doc("sap_email_address")}}'
+
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: '{{doc("sap_last_synced_at")}}'

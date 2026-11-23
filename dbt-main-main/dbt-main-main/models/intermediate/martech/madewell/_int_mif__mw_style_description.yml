@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: int_mif__mw_style_description
+    description: "Intermediate table for style description."
+    columns:
+      - name: STYLE
+        data_type: varchar
+        description: "Madewell available styles."
+        tests:
+          - unique
+          - not_null
+
+      - name: short_description
+        data_type: varchar
+        description: "Style short description."
+
+      - name: long_description
+        data_type: varchar
+        description: "Style long description."
+
+      - name: label
+        data_type: varchar
+        description: "Style extended size."
+
+      - name: base_style
+        data_type: varchar
+        description: "Base style associated with style."
+
+      - name: base_style_short_desription
+        data_type: varchar
+        description: "Base style short description."

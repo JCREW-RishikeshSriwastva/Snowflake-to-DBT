@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: stg_posp__trl_sale_lineitm
+    description: "This model selects and transforms data from the trl_sale_lineitm table."
+    columns:
+      - name: Transaction_ID
+        description: '{{ doc("POSP_Transaction_ID") }}'
+        tests:
+          - dbt_utils.relationships_where:
+              to: ref('stg_posp__trn_trans')
+              field: Transaction_ID
+              from_condition: business_date >= DATEADD(DAY, -3, current_date() )
+              config:
+                severity: warn
+      - name: Line_Item_ID
+        description: '{{ doc("POSP_Line_Item_ID") }}'
+        tests:
+          - unique:
+              config:
+                where: "business_date >= DATEADD(DAY, -3, current_date() )" 
+      - name: Item_ID
+        description: '{{ doc("POSP_Item_ID") }}'
+        tests:
+          - not_null
+          - dbt_utils.relationships_where::
+              field: ITEM_ID
+              to: ref('stg_posp__itm_item')
+              from_condition: business_date >= DATEADD(DAY, -3, current_date() )
+        data_type: integer
+      - name: Organization_ID
+        description: ' {{ doc("POSP_Organization_ID") }}'
+        data_type: integer
+      - name: Return_Flag
+        description: "Boolean flag indicating if the line item was a return"
+        data_type: boolean
+      - name: Quantity
+        description: "Quantity of the item sold."
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: ">= 1"
+              config:
+                severity: warn
+        data_type: integer
+      - name: Gross_Amount
+        description: "Gross amount for the line item."
+        data_type: decimal
+      - name: Extended_Amount
+        description: "Extended amount for the line item."
+        data_type: decimal
+        tests:
+          - not_null
+      - name: Net_Amount
+        description: "Net amount for the item, adjusted for certain conditions."
+        data_type: decimal
+      - name: Store_Number
+        description: ' {{ doc("POSP_Store_Number") }}'
+        data_type: integer
+        tests:
+          - not_null
+      - name: Business_Date
+        description: '{{ doc("POSP_Business_Date") }}'
+        data_type: timestamp
+        tests:
+          - not_null
+      - name: Workstation_ID
+        description: '{{ doc("POSP_Workstation_ID") }}'
+        data_type: integer
+        tests:
+          - not_null
+      - name: Transaction_Sequence
+        description: '{{ doc("POSP_Transaction_Sequence")}}'
+        data_type: integer
+        tests:
+          - not_null
+      - name: Retail_Transaction_Line_Item_Sequence
+        description: '{{ doc("POSP_Retail_Transaction_Line_Item_Sequence") }}'
+        data_type: integer
+        tests:
+          - not_null
+      - name: Sale_Line_Item_Type_Code
+        description: '{{ doc("POSP_Sale_Line_Item_Type_Code") }}'
+        data_type: string
+        tests:
+          - accepted_values:
+              values: ['ORDER', 'SALE', 'SHIP_SALE', 'SEND_SALE', 'PRESALE']
+      - name: Sale_Type_Code
+        description: '{{ doc("POSP_Sale_Type_Code") }}'
+      - name: Original_Store_Number
+        description: 'Original {{ doc("POSP_Store_Number") }}'
+        data_type: integer
+      - name: last_synced_at
+        description: '{{ doc("POSP_last_synced_at") }}'

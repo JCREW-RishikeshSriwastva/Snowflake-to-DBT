@@ -1,0 +1,21 @@
+version: 2
+
+models:
+- name: mkt_jc_bv_categories
+  description: This model consolidates category information from two different sources,
+    providing a unified view of categories and their XML representations. It assigns
+    a file order to distinguish between the original source and the product hierarchy.
+  columns:
+  - name: category
+    description: The name of the category, sourced from either the category link or
+      department.
+    tests:
+      - not_null
+  - name: category_xml
+    description: The XML representation of the category, sourced from either the category
+      link XML or department XML.
+    tests:
+      - not_null
+  - name: file_order
+    description: An indicator of the source of the category data, with 1 representing
+      the original source and 2 representing the product hierarchy.

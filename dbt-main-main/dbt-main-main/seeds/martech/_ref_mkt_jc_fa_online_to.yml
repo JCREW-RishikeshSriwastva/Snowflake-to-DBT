@@ -1,0 +1,10 @@
+version: 2
+
+seeds:
+  - name: ref_mkt_jc_fa_online_to
+    description: a reference table for Jcrew and Factory restricted SKUs.
+    config:
+      delimiter: ","
+      column_types:
+        id: VARCHAR(25)
+        onlineTo: VARCHAR(25)

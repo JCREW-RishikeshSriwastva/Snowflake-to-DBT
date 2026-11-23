@@ -1,0 +1,71 @@
+
+name: pre-commit-checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pre-commit-checks:
+    runs-on: ubuntu-latest
+    environment: ci_environment
+    env:
+      DBT_PROFILE_DIR: .
+      CI_PROFILE: .github/ci_profiles/profiles.yml
+      SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+      DATABASE: ${{ vars.CI_DATABASE }}
+      SCHEMA: ${{ vars.CI_SCHEMA }}
+      USER: ${{ vars.CI_USER }}
+      PRIVATE_KEY: ${{ vars.CI_PRIVATE_KEY }}
+      PASSPHRASE: ${{ secrets.CI_PASSPHRASE }}
+      ROLE: ${{ vars.CI_ROLE }}
+      WAREHOUSE: ${{ vars.CI_WAREHOUSE }}
+      # NOTE: SKIP applies to pre-commit checks
+      #   sqlfluff-fix cannot make updates to the PR
+      SKIP: sqlfluff-fix, sqlfluff-lint
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Load DBT Profile
+      run: |
+        echo "COPY ci profiles.yml to root directory"
+        cp $CI_PROFILE ./profiles.yml
+
+    - name: Install Python
+      uses: actions/setup-python@v5
+      with:
+        python-version-file: .github/python-version
+        cache: pip
+
+    - name: Install Python dependencies
+      run: pip install -r requirements.txt
+
+    - name: Validate SAP glossary and exceptions YAML
+      run: python .github/workflows/scripts/validate_sap_glossary_yaml.py --ci
+
+    - name: SAP column naming unit tests
+      run: python -m pytest tests/test_sap_column_naming.py -q
+
+    - name: Cache DBT packages
+      uses: actions/cache@v4
+      with:
+        path: dbt_packages
+        key: ${{ runner.os }}-dbt-packages-${{ hashFiles('**/packages.yml') }}
+        restore-keys: ${{ runner.os }}-dbt-packages-
+
+    - id: get_file_changes
+      uses: trilom/file-changes-action@v1.2.4
+      with:
+        output: " "
+
+    - name: Check models have schema configured
+      env:
+        CHANGED_FILES: ${{ steps.get_file_changes.outputs.files }}
+      run: python .github/workflows/scripts/check_model_schemas.py --ci
+
+    - name: Install DBT Packages
+      run: dbt deps
+    
+    - name: Run Validations
+      run: pre-commit run --files ${{ steps.get_file_changes.outputs.files }}

@@ -1,0 +1,11 @@
+version: 2
+
+macros:
+  - name: limit_posp_staging
+    description: >
+      Filters posp staging models to remove deleted records from Fivetran and data from the current and prior day.
+      For instance, if the traffic_date column is passed and the current date is noon on June 30th, the model will return:
+        all non-deleted records from June 30th & 29th.
+    arguments:
+      - name: date_column_name
+        description: Date or datetime column used to filter data to any time more recent than yesterday

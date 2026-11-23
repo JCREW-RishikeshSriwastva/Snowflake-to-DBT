@@ -1,0 +1,257 @@
+version: 2
+
+models:
+  - name: rpt_promo_pricing
+    description: >
+
+      **Overview**  
+        
+      This table contains today's promo price per store_pricing_key (the combination of sales org, distribution channel, store number, and material_ id). 
+      Data comes from two different sources: the channel level pricing records and store level pricing records. 
+      In both of these sources, pricing information for a specific material can be stored in three ways:  
+        
+
+      1. Attached SKU - The record holds an SKU that is attached to a style (i.e. all sizes and colors of a plaid oxford shirt). They come in two varieties:  
+      a. If the attached_sku's style has a valid channel level price, we will use that price. This is labeled as "STYLE_DERIVED" in column "price_type"
+      b. If the attached SKU doesn't have a valid channel level price, we use the price directly attached to the SKU. This is labeled as "ATTACHED_SKU" in column price type  
+      2. Detatched SKU - the record holds an individual SKU (i.e. an XL plaid green oxford shirt)
+        
+      When the code finds an overlap between an individual SKU and the materials related to the attached SKU, 
+      it will default to the price of the attached sku!  Likewise, if a record for a material exists at the store level, 
+      this will override a channel level record.  
+        
+      When you combine together store/channel levels & detatched v. attached skus, you end up with six types of pricing records.   
+      This code will search and take the records for each store_pricing_key based on the following priority:  
+
+      1. Store Level, Detatched SKU
+      2. Channel Level, Style Derived Attached SKU
+      3. Channel Level, Attached SKU
+      4. Channel Level, Detatched SKU
+
+      Note: According the requirements that DE received, store level prices should never exist as an attached SKU. 
+      We do see examples of this within the SAP data but have filtered out these records as directly by the SAP team. 
+      Therefore you will not find price_type values of "STORE.STYLE_DERIVED" or "STORE.ATTACHED_SKU". 
+        
+      **Granularity**  
+        
+      Rows are maintained for each unique distribution channel, store number, material ID, and sales org combo. 
+      We refer to this combination as the store_pricing_key.  
+        
+      **Filters**  
+      - Only stores from non-closed regions are displayed
+      - Only promo prices are displayed
+      - Only promo prices valid for the current date are displayed
+      - When multiple valid store_pricing_keys exist from the same source of data, we display the one with the latest valid_to date (i.e. 9999-12-31).
+    columns:
+      - name: store_pricing_key
+        data_type: varchar
+        description: '{{ doc("pricing__store_pricing_key") }}'
+        data_tests:
+          - unique
+      - name: channel_pricing_key
+        data_type: varchar
+        description: '{{ doc("pricing__channel_pricing_key") }}'
+      - name: sales_organization
+        data_type: varchar
+        description: '{{ doc("sap_sales_organization") }}'
+      - name: distribution_channel
+        data_type: varchar
+        description: '{{ doc("sap_distribution_channel") }}'
+      - name: store_number
+        data_type: varchar
+        description: '{{ doc("sap_store_number") }}. Stores in closed regions are filtered out.'
+      - name: material_id
+        data_type: varchar
+        description: '{{ doc("sap_material_id") }}'
+      - name: material_type
+        data_type: varchar
+        description: '{{ doc("pricing__material_type") }}'
+      - name: condition_type
+        data_type: varchar
+        description: '{{ doc("sap_condition_type") }}. Only the promo condition type is displayed in this table.'
+      - name: valid_from
+        data_type: date
+        description: '{{ doc("sap_valid_from") }}'
+      - name: valid_to
+        data_type: date
+        description: '{{ doc("sap_valid_to") }}'
+        data_tests:
+          - dbt_utils.expression_is_true:
+              expression: " >= valid_from"
+      - name: amount
+        data_type: number(36,2)
+        description: '{{ doc("sap_rate") }}'
+      - name: currency
+        data_type: varchar
+        description: '{{ doc("sap_currency") }}'
+      - name: price_type
+        data_type: varchar
+        description: '{{ doc("pricing__price_type") }}'
+
+unit_tests:
+  - name: test_promo_pricing_hierarchy
+    description: >
+      Check to make sure the hierarchy logic grabs the correct record
+        1. Store.Attached SKU
+        2. Store.SKU
+        3. Channel.Attached SKU
+        4. Channel.SKU
+      Also check that channels are exploded out into individual store rows
+      channel_pricing_key A - check that channel explodes out into multiple store records
+      channel_pricing_key B - check that channel.attached overrides channel.SKU
+      channel_pricing_key C - Only this store exists, it should get through
+      channel_pricing_key D - check that store.Attached SKU overrides store.SKU
+      channel_pricing_key E - check that store overrides channel
+      channel_pricing_key F - store doesn't exist in master data, won't be included in result set
+    model: rpt_promo_pricing
+    given:
+      - input: ref('promo_pricing_store')
+        rows:
+          - {
+              channel_pricing_key: C,
+              distribution_channel: M3,
+              store_number: 999,
+              material_id: ABCDEF,
+              price_type: STORE.DETATCHED_SKU,
+              valid_from: 1900-01-01,
+              valid_to: 9999-01-01,
+            }
+          - {
+              channel_pricing_key: E,
+              distribution_channel: R6,
+              store_number: 2,
+              material_id: ABCDEF,
+              price_type: STORE.DETATCHED_SKU,
+              valid_from: 1900-01-01,
+              valid_to: 9999-01-01,
+            }
+          - {
+              channel_pricing_key: F,
+              distribution_channel: M3,
+              store_number: 0,
+              material_id: ABCDEF,
+              price_type: STORE.DETATCHED_SKU,
+              valid_from: 1900-01-01,
+              valid_to: 9999-01-01,
+            }
+      - input: ref('promo_pricing_channel')
+        rows:
+          - {
+              channel_pricing_key: A,
+              distribution_channel: R6,
+              material_id: ABCDEF,
+              price_type: CHANNEL.ATTACHED_SKU,
+              valid_from: 1900-01-01,
+              valid_to: 9999-01-01,
+            }
+          - {
+              channel_pricing_key: C,
+              distribution_channel: M3,
+              material_id: ABCDEF,
+              price_type: CHANNEL.STYLE_DERIVED,
+              valid_from: 1900-01-01,
+              valid_to: 9999-01-01,
+            }
+          - {
+              channel_pricing_key: B,
+              distribution_channel: F4,
+              material_id: ABCDEF,
+              price_type: CHANNEL.DETATCHED_SKU,
+              valid_from: 1900-01-01,
+              valid_to: 9999-01-01,
+            }
+          - {
+              channel_pricing_key: B,
+              distribution_channel: F4,
+              material_id: ABCDEF,
+              price_type: CHANNEL.ATTACHED_SKU,
+              valid_from: 1900-01-01,
+              valid_to: 9999-01-01,
+            }
+          - {
+              channel_pricing_key: E,
+              distribution_channel: R6,
+              material_id: ABCDEF,
+              price_type: CHANNEL.ATTACHED_SKU,
+              valid_from: 1900-01-01,
+              valid_to: 9999-01-01,
+            }
+      - input: ref('stg_sap__t001w')
+        rows:
+          - { distribution_channel: R6, store_number: 1, address_number: ABC }
+          - { distribution_channel: R6, store_number: 2, address_number: ABC }
+          - { distribution_channel: F4, store_number: 42, address_number: ABC }
+          - { distribution_channel: M3, store_number: 999, address_number: ABC }
+          - { distribution_channel: M3, store_number: 72, address_number: ABC }
+          - { distribution_channel: A1, store_number: 10, address_number: ABC }
+      - input: ref('stg_sap__adrc')
+        rows:
+          - { address_number: ABC, region_code: A1 }
+    overrides:
+      macros:
+        dbt_utils.star: channel_pricing_key, sales_organization, distribution_channel, material_id, material_type, condition_type, valid_from, valid_to, price_type, amount, currency
+    expect:
+      rows:
+        - {
+            channel_pricing_key: A,
+            distribution_channel: R6,
+            material_id: ABCDEF,
+            store_number: 1,
+            price_type: CHANNEL.ATTACHED_SKU,
+            valid_from: 1900-01-01,
+            valid_to: 9999-01-01,
+          }
+        - {
+            channel_pricing_key: A,
+            distribution_channel: R6,
+            material_id: ABCDEF,
+            store_number: 2,
+            price_type: CHANNEL.ATTACHED_SKU,
+            valid_from: 1900-01-01,
+            valid_to: 9999-01-01,
+          }
+        - {
+            channel_pricing_key: B,
+            distribution_channel: F4,
+            material_id: ABCDEF,
+            store_number: 42,
+            price_type: CHANNEL.ATTACHED_SKU,
+            valid_from: 1900-01-01,
+            valid_to: 9999-01-01,
+          }
+        - {
+            channel_pricing_key: C,
+            distribution_channel: M3,
+            material_id: ABCDEF,
+            store_number: 999,
+            price_type: STORE.DETATCHED_SKU,
+            valid_from: 1900-01-01,
+            valid_to: 9999-01-01,
+          }
+        - {
+            channel_pricing_key: C,
+            distribution_channel: M3,
+            material_id: ABCDEF,
+            store_number: 72,
+            price_type: CHANNEL.STYLE_DERIVED,
+            valid_from: 1900-01-01,
+            valid_to: 9999-01-01,
+          }
+        - {
+            channel_pricing_key: E,
+            distribution_channel: R6,
+            material_id: ABCDEF,
+            store_number: 1,
+            price_type: CHANNEL.ATTACHED_SKU,
+            valid_from: 1900-01-01,
+            valid_to: 9999-01-01,
+          }
+        - {
+            channel_pricing_key: E,
+            distribution_channel: R6,
+            material_id: ABCDEF,
+            store_number: 2,
+            price_type: STORE.DETATCHED_SKU,
+            valid_from: 1900-01-01,
+            valid_to: 9999-01-01,
+          }

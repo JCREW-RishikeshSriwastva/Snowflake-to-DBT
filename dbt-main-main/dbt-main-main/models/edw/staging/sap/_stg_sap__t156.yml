@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_sap__t156
+    description: >
+      **Purpose**:
+      T156 defines the business meaning and behavior of each inventory “movement type” code. 
+      It lets analysts interpret what a posting line represents (e.g., receipt, issue, transfer), whether it increases or decreases stock/value, and whether it is a reversal. 
+      Key fields in our model include the movement type code (BWART → movement_type), 
+      the debit/credit direction (SHKZG → debit_credit_indicator), 
+      and a reversal flag (XSTBW → is_reversal_movement_type). 
+      Note: This is a configuration table (no quantities or amounts) and reflects current-state settings.
+
+      **Grain**:
+      One row represents one movement type definition per client: MANDT + BWART (client_id + movement_type).
+      Our model also includes a surrogate key (pk) and a soft-delete flag (is_deleted).
+
+      **Common Joins**:
+      - MSEG (Material Document Items): to explain each posting line by its movement type and direction. Join on MSEG.MANDT = T156.MANDT (client_id) and MSEG.BWART = T156.BWART (movement_type).
+      - T156T (Movement Type Texts): to add business-friendly descriptions of movement types. Join on T156.BWART = T156T.BWART (movement_type) and filter by language (e.g., SPRAS = 'E' for English).
+      - Reporting via MKPF/MSEG: when analyzing inventory documents, T156 is commonly joined through MSEG to MKPF headers for dates and document context (keys: MKPF.MANDT/MBLNR/MJAHR with MSEG).
+
+      **SAP Module**:
+      Materials Management (Inventory Management). 
+      Configuration is also referenced in cross-functional reporting involving Finance/Controlling due to valuation impacts of movement types.
+
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list:
+            [
+              "client_id",
+              "movement_type",
+            ]
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for SAP T156, a surrogate key based on MANDT and BWART."
+        tests:
+          - unique
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id')}}"
+      - name: movement_type
+        data_type: varchar
+        description: "{{ doc('sap_movement_type') }}"
+      - name: debit_credit_indicator
+        data_type: varchar
+        description: "{{ doc('sap_debit_credit_indicator') }}"
+      - name: is_reversal_movement_type
+        data_type: boolean
+        description: "{{ doc('sap_is_reversal_movement_type') }}"
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("sap_is_deleted") }}'

@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: mif
+    database: mif
+    schema: mif_mif_reporting
+    description: >
+      MIF raw data exposed for Dropship related reporting purpose 
+      in the areas of inventory, store and order activity. Data synced through Fivetran.
+    config:
+      freshness:
+        warn_after: { count: 1, period: day }
+    loaded_at_field: _fivetran_synced
+
+    tables:
+      - name: bw_nds_po_lvl_vw
+        description: >
+          Dropship partner purchase-order line activity, including source
+          order identifiers, SKU, status, quantities, sales amount and order
+          timestamps.
+
+      - name: bw_nds_summary_vw
+        description: >
+          Inventory exposure snapshots by SKU, inventory subtype and
+          exposure timestamp for JCrew's Dropship partners. The source provides reserved, non-reserved and
+          total on-hand units. It represents internal inventory position and their reserved/non-reserved metrics.
+
+  - name: mif_core
+    database: mif
+    schema: mif_mif
+    description: >
+      Operational MIF data synced via Fivetran. Has tables for dropship related inventory, allocation etc.
+    config:
+      freshness:
+        warn_after: { count: 1, period: day }
+    loaded_at_field: _fivetran_synced
+
+    tables:
+      - name: jc_dropship_control
+        description: >
+          Drop ship inventory allocation records by item and drop ship company.
+          Includes uploaded units, units consumed, source activation status
+          and operational timestamps.

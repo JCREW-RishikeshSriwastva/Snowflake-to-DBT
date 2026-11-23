@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_akamai__jc_videos
+    description: "Stage model of Jcrew and Factory Akamai mp4 list."
+    columns:
+      - name: name
+        data_type: varchar
+        description: "JC/FA style color mp4s"
+        tests:
+          - not_null
+          - unique

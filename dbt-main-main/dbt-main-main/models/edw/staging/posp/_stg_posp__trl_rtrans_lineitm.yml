@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_posp__trl_rtrans_lineitm
+    description: >
+      This table represents all line items within a specific retail transaction and gives information about the nature of the line item"
+    columns:
+      - name: Transaction_ID
+        description: '{{ doc("POSP_Transaction_ID") }}'
+      - name: Line_Item_ID
+        description: '{{ doc("POSP_Line_Item_ID") }}'
+        tests:
+          - unique:
+              config:
+                where: "business_date >= DATEADD(DAY, -3, current_date() )" 
+      - name: Retail_Transaction_Line_Item_Sequence
+        description: '{{ doc("POSP_Retail_Transaction_Line_Item_Sequence") }}'
+      - name: Store_Number
+        description: '{{ doc("POSP_Store_Number")}}'
+      - name: Organization_ID
+        description: '{{ doc("POSP_Organization_ID") }}'
+        tests:
+          - accepted_values:
+              values: [1,2]
+      - name: Business_Date
+        description: '{{ doc("POSP_Business_Date") }}'
+        tests:
+          - not_null
+      - name: Workstation_ID
+        description: '{{ doc("POSP_Workstation_ID")}}'
+        tests:
+          - not_null
+      - name: Transaction_Sequence
+        description: '{{ doc("POSP_Transaction_Sequence") }}'
+        tests:
+          - not_null
+      - name: Void_Flag
+        description: "Flag indicating whether the transaction line item was voided."
+        tests:
+          - not_null

@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: int_mif__mw_style
+    description: "Intermediate model for style to base style relation."
+    columns:
+      - name: ext
+        data_type: varchar
+        description: "Available styles."
+        tests:
+          - not_null
+          - unique
+
+      - name: label
+        data_type: varchar
+        description: "Style extended size."
+
+      - name: base
+        data_type: varchar
+        description: "Base style associated with ext."

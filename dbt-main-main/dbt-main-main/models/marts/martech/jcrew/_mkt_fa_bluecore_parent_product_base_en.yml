@@ -1,0 +1,27 @@
+models:
+- name: mkt_fa_bluecore_parent_product_base_en
+  description: This model consolidates product information, including style, image,
+    and pricing details, to support marketing and sales analytics. It aggregates data
+    from various sources to provide a comprehensive view of each product variant,
+    facilitating inventory management and promotional activities.
+  columns:
+  - name: style_color
+    description: A unique identifier for the product variant, combining item group
+      ID and color code.
+    tests:
+      - not_null
+      - unique
+  - name: image_url
+    description: The URL of the product's image, used for display in marketing materials.
+  - name: url
+    description: The URL of the product page, including color-specific information
+      for accurate representation.
+  - name: price
+    description: The maximum listed price of the product variant.
+  - name: sale_price
+    description: The minimum sale price of the product variant, reflecting any discounts.
+  - name: title
+    description: The title of the product variant, used for display and identification.
+  - name: inventory
+    description: The total available inventory for the product variant, accounting
+      for retail and online stock.

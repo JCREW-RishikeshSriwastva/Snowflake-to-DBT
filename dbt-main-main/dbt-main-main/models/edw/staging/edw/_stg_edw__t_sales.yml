@@ -1,0 +1,105 @@
+models:
+  - name: stg_edw__t_sales
+    description:
+      This model serves as a staging layer for sales data in the EDW, transforming and
+      renaming fields from the source sales table to prepare for further analysis. It
+      includes key sales attributes such as calendar day, class type, currency, distribution
+      channel, material, plant and various sales-related metrics.
+    columns:
+      - name: calendar_day
+        description: "{{ doc('edw__calendar_day') }}. In T_Sales, calendar day represents the orderline's ship_date and corresponds to t_demand's zolsh_dt."
+      - name: class_type
+        description: "{{ doc('edw__class_type') }}"
+      - name: document_currency
+        description: "{{ doc('edw__document_currency') }}"
+      - name: distribution_channel
+        description: "{{ doc('edw__distribution_channel') }}"
+      - name: material_id
+        description: "{{ doc('edw__material_id') }}"
+      - name: store_number
+        description: "{{ doc('edw__store_number') }}"
+      - name: return_reason_code
+        description: "{{ doc('edw__return_reason_code') }}"
+      - name: transaction_number
+        description: "{{ doc('edw__transaction_number') }}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_equal:
+              value: 12
+      - name: pos_number
+        description: "{{ doc('edw__pos_number') }}"
+      - name: season_code
+        description: "{{ doc('edw__season_code') }}"
+      - name: season_year
+        description: "{{ doc('edw__season_year') }}"
+      - name: sales_organization
+        description: "{{ doc('edw__sales_organization') }}"
+      - name: order_date
+        description: "{{ doc('edw__order_date') }}"
+      - name: order_id
+        description: "{{ doc('edw__order_id') }}"
+      - name: is_discount
+        description: "{{ doc('edw__is_discount') }}"
+      - name: demand_store
+        description: "{{ doc('edw__demand_store') }}"
+      - name: is_direct_return
+        description: "{{ doc('edw__is_direct_return') }}"
+      - name: direct_return_store
+        description: "{{ doc('edw__direct_return_store') }}"
+      - name: is_employee_discounted
+        description: "{{ doc('edw__is_employee_discounted') }}"
+      - name: is_enterprise
+        description: "{{ doc('edw__is_enterprise') }}"
+      - name: fulfillment_location
+        description: "{{ doc('edw__fulfillment_location') }}"
+      - name: markdown_status
+        description: "{{ doc('edw__markdown_status') }}"
+      - name: order_origin
+        description: "{{ doc('edw__order_origin') }}"
+      - name: order_header_id
+        description: "{{ doc('edw__order_header_id') }}"
+      - name: order_line_item_id
+        description: "{{ doc('edw__order_line_item_id') }}"
+      - name: pickup_store
+        description: "{{ doc('edw__pickup_store') }}"
+      - name: client_id_micros_direct
+        description: "{{ doc('edw__client_id_micros_direct') }}"
+      - name: is_promo
+        description: "{{ doc('edw__is_promo') }}"
+      - name: is_return
+        description: "{{ doc('edw__is_return') }}"
+      - name: is_ship
+        description: "{{ doc('edw__is_ship') }}"
+      - name: is_ship_to_store
+        description: "{{ doc('edw__is_ship_to_store') }}"
+      - name: transaction_key_client_id
+        description: "{{ doc('edw__transaction_key_client_id') }}"
+      - name: dc_specific_article_status
+        description: "{{ doc('edw__dc_specific_article_status') }}"
+      - name: commission_associate_number
+        description: "{{ doc('edw__commission_associate_number') }}"
+      - name: net_price
+        description: "{{ doc('edw__net_price') }}"
+      - name: sales_in_cost_value
+        description: "{{ doc('edw__sales_in_cost_value') }}"
+      - name: discount_value
+        description: "{{ doc('edw__discount_value') }}"
+      - name: sales_quantity_in_sales_unit
+        description: "{{ doc('edw__sales_quantity_in_sales_unit') }}"
+      - name: sales_at_retail_value
+        description: "{{ doc('edw__sales_at_retail_value') }}"
+      - name: exchange_rate_non_us_currency
+        description: "{{ doc('edw__exchange_rate_non_us_currency') }}"
+      - name: initial_ticket_price
+        description: "{{ doc('edw__initial_ticket_price') }}"
+      - name: other_discounts
+        description: "{{ doc('edw__other_discounts') }}"
+      - name: sales_value_original_price
+        description: "{{ doc('edw__sales_value_original_price') }}"
+      - name: overwrite_amount
+        description: "{{ doc('edw__overwrite_amount') }}"
+      - name: sold_at_price
+        description: "{{ doc('edw__sold_at_price') }}"
+      - name: virtual_retail_price
+        description: "{{ doc('edw__virtual_retail_price') }}"
+      - name: updated_at
+        description: "{{ doc('edw__updated_at') }}"

@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_sharepoint__fashion_pyramid
+    description: >
+      Brand and season level classification from inbound.mpa.fashion_pyramid (SharePoint-maintained).
+      Provides fashion bucket, fashion vs basics indicator, season halves, season quarters and life weeks.
+      Grain: brand_id + season_id. No deduplication applied; source is managed at this grain by the business.
+    config:
+      tags: ['sharepoint', 'product', 'zebra']
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - brand_id
+            - season_id
+    columns:
+      - name: brand_id
+        data_type: varchar
+        description: '{{ doc("sharepoint_brand_id") }}'
+
+      - name: season_id
+        data_type: varchar
+        description: '{{ doc("sharepoint_season_id") }}'
+
+      - name: fashion_bucket
+        data_type: varchar
+        description: '{{ doc("sharepoint_fashion_bucket") }}'
+
+      - name: fashion_basic
+        data_type: varchar
+        description: '{{ doc("sharepoint_fashion_basic") }}'
+
+      - name: season_halves
+        data_type: varchar
+        description: '{{ doc("sharepoint_season_halves") }}'
+
+      - name: season_quarters
+        data_type: varchar
+        description: '{{ doc("sharepoint_season_quarters") }}'
+
+      - name: life_weeks
+        data_type: varchar
+        description: '{{ doc("sharepoint_life_weeks") }}'

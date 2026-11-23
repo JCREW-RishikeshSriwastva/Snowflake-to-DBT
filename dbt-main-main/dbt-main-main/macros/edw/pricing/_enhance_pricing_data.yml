@@ -1,0 +1,14 @@
+version: 2
+
+macros:
+
+  - name: enhance_a_table
+    description: "This macro enhances the A071 or A073 table by joining it to MVKE and deriving the A table's material type"
+    arguments:
+      - name: table_name
+        description: "Name of table being enhanced. Should be A071 & A073."
+      - name: is_style
+        description: "Boolean logic flag to determine whether to exclude STYLE_DERIVED skus"
+
+  - name: create_pricing_hierarchy_id
+    description: "Contains logic for creating a hierarchy id from the price_type. Used throughout multiple models in the promo pricing material."

@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_cdp_raw__mw_sendjobs
+    description: "SFMC send jobs (MW); one row per send. Staged from CDP_PROD.RAW.MW_SENDJOBS; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: sendid
+        data_type: varchar
+        description: "Source column SENDID."
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                severity: warn
+      - name: emailname
+        data_type: varchar
+        description: "Source column EMAILNAME."
+      - name: schedtime
+        data_type: timestamp
+        description: "Source column SCHEDTIME."
+      - name: senttime
+        data_type: timestamp
+        description: "Source column SENTTIME."
+      - name: ingested_datetime
+        data_type: timestamp
+        description: "Source column INGESTED_DATETIME."

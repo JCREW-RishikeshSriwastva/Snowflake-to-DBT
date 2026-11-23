@@ -1,0 +1,20 @@
+version: 2
+
+macros:
+  - name: month_name
+    description: accepts a numerical representation of the month and returns the name.
+    arguments:
+      - name: month_of_year
+        description: a numerical representation of the month
+
+  - name: abbreviate_month
+    description: Converts full name to the abbreviated name
+    arguments:
+      - name: month_name
+        description: a full name of the day of the month
+
+  - name: month_number
+    description: accepts a text representation of the month and returns the number
+    arguments:
+      - name: month_name
+        description: a full name of the day of the month

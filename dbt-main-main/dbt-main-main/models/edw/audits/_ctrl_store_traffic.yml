@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: ctrl_store_traffic
+    description: >
+      Control report to compare store traffic part of t_traffic with the new store_traffic
+      mart. Due to additional data processing and multiple data sources for t_traffic,
+      there is a high probability that these two resources will not match
+      100% row-by-row. To resolve that we are, firstly, comparing summed up traffic values
+      for a store each day during past 2 years. Secondly we are ignoring the zero traffic record days
+      and non retail store distribution channel records in the source t_traffic. 
+      The Report may give output for variances caused due to manual file load in t_traffic 
+      which was not loaded back to shoppertrak table. 
+      Currently we have a limit of 4000 variances above which this will error out.
+
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 0
+          max_value: 10_000
+    columns:
+      - name: old_start_date
+        data_type: date
+        description: Traffic Date of legacy t_traffic
+        tests:
+            - not_null
+
+      - name: new_start_date
+        data_type: date
+        description: Traffic Date of new store_traffic mart
+        tests:
+            - not_null:
+               severity: warn
+
+      - name: old_store_number
+        data_type: varchar
+        description: "Plant in the legacy t_traffic"
+
+      - name: new_store_number
+        data_type: varchar
+        description: "Plant in the lnew store_traffic mart"
+
+      - name: old_traffic_in_sum
+        data_type: number
+        description: "Enter count summation value in legacy t_traffic"
+
+      - name: old_traffic_out_sum
+        data_type: number
+        description: "Exit count summation value in legacy t_traffic"
+
+      - name: new_traffic_in_sum
+        data_type: number
+        description: "Enter count summation value in new store_traffic mart"
+
+      - name: new_traffic_out_sum
+        data_type: number
+        description: "Exit count summation value in new store_traffic mart"

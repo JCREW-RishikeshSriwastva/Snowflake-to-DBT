@@ -1,0 +1,49 @@
+models:
+- name: mkt_mw_bv_product_base_en
+  description: This model consolidates product information for Madewell's Bazaarvoice
+    integration, providing a comprehensive view of product attributes, pricing, inventory,
+    and categorization. It is used to facilitate product data synchronization with
+    Bazaarvoice, ensuring accurate and up-to-date product details are available for
+    marketing and customer engagement.
+  columns:
+  - name: externalid
+    description: The unique identifier for the product style.
+    tests:
+      - not_null
+      - unique
+      - dbt_utils.at_least_one
+  - name: name
+    description: The short description of the product.
+  - name: description
+    description: The detailed description of the product.
+  - name: brandexternalid
+    description: The identifier for the brand, set to 'MW' for Madewell.
+  - name: categoryexternalid
+    description: The identifier for the product category, derived from the department
+      name.
+  - name: productpageurl
+    description: The URL of the product page on the Madewell website.
+  - name: qa_productpageurl
+    description: The URL of the product page on the QA environment of the Madewell
+      website.
+  - name: image_url
+    description: The URL of the product image, constructed using the style and default
+      color code.
+  - name: attribute_highestprice
+    description: The highest price of the product.
+  - name: attribute_lowestprice
+    description: The lowest sale price of the product.
+  - name: attribute_fullpriceproduct
+    description: Indicates whether the product is sold at full price.
+  - name: attribute_inventory
+    description: The total inventory quantity available for the product.
+  - name: atribute_department
+    description: The department name associated with the product.
+  - name: attribute_bv_fe_family
+    description: The family ID for Bazaarvoice Frontend integration, if available.
+  - name: attribute_bv_fe_expand
+    description: The expanded family ID for Bazaarvoice Frontend integration, if available.
+  - name: upcs
+    description: The Universal Product Codes (UPCs) associated with the product style.
+  - name: eans
+    description: The European Article Numbers (EANs) associated with the product style.

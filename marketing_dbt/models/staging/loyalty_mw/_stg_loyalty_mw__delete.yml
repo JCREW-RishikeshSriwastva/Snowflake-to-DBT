@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: stg_loyalty_mw__delete
+    description: "Deleted loyalty members. Staged from LOYALTY.MW_PRD.PRD_MW_DELETE; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: record_created_date
+        data_type: timestamp
+        description: "Source column RECORD_CREATED_DATE."
+      - name: loyalty_customer_id
+        data_type: number
+        description: "Source column LOYALTY_CUSTOMER_ID."
+        data_tests:
+          - not_null

@@ -1,0 +1,252 @@
+version: 2
+
+snapshots:
+  - name: snapshot_sharepoint__store_attribute_list
+    description: >
+      The store attribute list excel file is prone to changes and we don't want to lose 
+      the previous data to be on the safer side.
+      We also cannot completely rely on the sharepoint's version history feature.
+      This snapshot use the primary key - 'store_number' to detect changes in the existing data.
+      The 'check' strategy is used to detect and record changes for the list of 
+      columns provided in check_cols section of config block.
+
+    columns:
+      - name: exp_fw_bags
+        data_type: varchar
+        description: '{{doc("sharepoint_exp_fw_bags")}}'
+
+      - name: womens_suiting
+        data_type: varchar
+        description: '{{doc("sharepoint_womens_suiting")}}'
+
+      - name: es_curbside_pick_up_open_date
+        data_type: timestamp_tz
+        description: '{{doc("sharepoint_es_curbside_pick_up_open_date")}}'
+
+      - name: temp_closure_date
+        data_type: varchar
+        description: '{{doc("sharepoint_temp_closure_date")}}'
+
+      - name: store_kids_level
+        data_type: varchar
+        description: "Store level for kids"
+
+      - name: womens_outerwear
+        data_type: varchar
+        description: '{{doc("sharepoint_womens_outerwear")}}'
+
+      - name: womens_swim
+        data_type: varchar
+        description: '{{doc("sharepoint_womens_swim")}}'
+
+      - name: store_concept
+        data_type: varchar
+        description: '{{doc("sharepoint_store_concept")}}'
+
+      - name: w_cash_top
+        data_type: varchar
+        description: '{{doc("sharepoint_w_cash_top")}}'
+
+      - name: md_transfer_store
+        data_type: varchar
+        description: '{{doc("sharepoint_markdown_transfer_store")}}'
+
+      - name: mw_luxe
+        data_type: varchar
+        description: '{{doc("sharepoint_mw_luxe")}}'
+
+      - name: store_mall_type
+        data_type: varchar
+        description: '{{doc("sharepoint_store_mall_type")}}'
+
+      - name: w_sf
+        data_type: number
+        description: "Size of women's section of the store"
+
+      - name: men_s_specialty
+        data_type: varchar
+        description: "TBA - Definition awaited from biz"
+
+      - name: shorts_group
+        data_type: varchar
+        description: '{{doc("sharepoint_shorts_group")}}'
+
+      - name: mens_suiting
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_suiting")}}'
+
+      - name: mall_rank
+        data_type: varchar
+        description: '{{doc("sharepoint_mall_rank")}}'
+
+      - name: promo_holdout_group
+        data_type: varchar
+        description: '{{doc("sharepoint_promo_holdout_group")}}'
+
+      - name: covid_re_open_date
+        data_type: timestamp_tz
+        description: "Reopen date of stores post covid closure"
+
+      - name: m_sf
+        data_type: number
+        description: "Size of men's section of the store"
+
+      - name: m_cash_top
+        data_type: varchar
+        description: "TBA"
+
+      - name: cc_uniform
+        data_type: varchar
+        description: '{{doc("sharepoint_cc_uniform")}}'
+
+      - name: w_denim_level
+        data_type: varchar
+        description: "TBA"
+
+      - name: covid_close_date
+        data_type: timestamp_tz
+        description: '{{doc("sharepoint_covid_close_date")}}'
+
+      - name: total_level
+        data_type: varchar
+        description: '{{doc("sharepoint_total_level")}}'
+
+      - name: store_lattitude
+        data_type: float
+        description: "Store's Latitude"
+
+      - name: store_longitude
+        data_type: float
+        description: "Store's longitude"
+
+      - name: test_group
+        data_type: varchar
+        description: '{{doc("sharepoint_test_group")}}'
+
+      - name: men_s_level_balance_of_depts
+        data_type: varchar
+        description: "TBA"
+
+      - name: resort
+        data_type: varchar
+        description: '{{doc("sharepoint_resort")}}'
+
+      - name: store
+        data_type: varchar
+        description: "Store name"
+
+      - name: store_m_level
+        data_type: varchar
+        description: "Store level for men"
+
+      - name: store_number
+        data_type: number
+        description: "Numeric identifier of a physical retail store location"
+
+      - name: temp_re_open_date
+        data_type: varchar
+        description: "TBA"
+
+      - name: collab_stores
+        data_type: varchar
+        description: '{{doc("sharepoint_collab_stores")}}'
+
+      - name: store_w_level
+        data_type: varchar
+        description: "Store level for women"
+
+      - name: monogram
+        data_type: varchar
+        description: '{{doc("sharepoint_monogram")}}'
+
+      - name: dress_group
+        data_type: varchar
+        description: '{{doc("sharepoint_dress_group")}}'
+
+      - name: segment_traffic
+        data_type: varchar
+        description: '{{doc("sharepoint_segment_traffic")}}'
+
+      - name: cc_sf
+        data_type: number
+        description: "size of kids' section of the store"
+
+      - name: comp_noncomp
+        data_type: varchar
+        description: '{{doc("sharepoint_comp_noncomp")}}'
+
+      - name: men_s_level_fw
+        data_type: varchar
+        description: "TBA"
+
+      - name: segment_fashion
+        data_type: varchar
+        description: '{{doc("sharepoint_segment_fashion")}}'
+
+      - name: men_s_level_denim
+        data_type: varchar
+        description: "TBA"
+
+      - name: assortment_change
+        data_type: varchar
+        description: '{{doc("sharepoint_assortment_change")}}'
+
+      - name: fty_sister_store
+        data_type: varchar
+        description: "TBA"
+
+      - name: jcrew_sister_store
+        data_type: varchar
+        description: "TBA"
+
+      - name: market
+        data_type: varchar
+        description: '{{doc("sharepoint_market")}}'
+
+      - name: mw_sister_store
+        data_type: varchar
+        description: '{{doc("sharepoint_mw_sister_store")}}'
+
+      - name: climate_q_1
+        data_type: varchar
+        description: "Store climate in quarter 1"
+
+      - name: climate_q_2
+        data_type: varchar
+        description: "Store climate in quarter 2"
+
+      - name: climate_q_3
+        data_type: varchar
+        description: "Store climate in quarter 3"
+
+      - name: climate_q_4
+        data_type: varchar
+        description: "Store climate in quarter 4"
+
+      - name: total_selling_sf
+        data_type: number
+        description: "Total store size used for selling, excluding additional area hidden from customers"
+
+      - name: mw_sneaker_shop
+        data_type: varchar
+        description: '{{doc("sharepoint_mw_sneaker_shop")}}'
+
+      - name: plus
+        data_type: varchar
+        description: '{{doc("sharepoint_plus")}}'
+
+      - name: dbt_scd_id
+        data_type: varchar
+        description: "Identifier for the changing dimension."
+
+      - name: dbt_updated_at
+        data_type: timestamp_ntz
+        description: "Timestamp of when the dbt model was last updated."
+
+      - name: dbt_valid_from
+        data_type: timestamp_ntz
+        description: "Timestamp indicating when the dbt model becomes valid."
+
+      - name: dbt_valid_to
+        data_type: timestamp_ntz
+        description: "Timestamp indicating when the dbt model is no longer valid."

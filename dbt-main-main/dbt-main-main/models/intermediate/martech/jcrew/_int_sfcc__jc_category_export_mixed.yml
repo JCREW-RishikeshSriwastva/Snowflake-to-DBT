@@ -1,0 +1,18 @@
+version: 2
+
+models:
+- name: int_sfcc__jc_category_export_mixed
+  description: This model processes and formats style data from the source table, ensuring each style has a consistent length and generates a canonical URL for each style. It is used to standardize style identifiers and provide a direct link to the product page.
+  columns:
+  - name: style
+    description: A standardized identifier for each style, ensuring consistent length.
+    tests:
+      - not_null
+  - name: canonical_url
+    description: The direct URL to the product page for the given style.
+    tests:
+      - not_null
+  - name: style_title
+    description: A cleaned and formatted short description of the style.
+  - name: long_description
+    description: A cleaned and formatted long description of the style.

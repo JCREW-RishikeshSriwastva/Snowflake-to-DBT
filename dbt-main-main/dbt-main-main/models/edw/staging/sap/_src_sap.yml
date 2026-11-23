@@ -1,0 +1,451 @@
+version: 2
+
+sources:
+  - name: sap
+    database: sap_ecc
+    description: >
+      This Database has SAP ECC (ERP Central Component) tables and their corresponding views.
+      This is our source for SAP based data in the areas including, but not limited to, finance, products and plants.
+    schema: prd
+    config:
+      freshness:
+        warn_after: { count: 1, period: day}
+        error_after: { count: 3, period: day}
+    loaded_at_field: glchangetime::timestamp_tz
+    tables:
+      - name: adr6_v
+        description: This view has store email address details
+        config:
+          freshness:
+            warn_after:  {count: 30, period: day}
+            error_after: {count: 9999, period: day}
+      - name: adrc_v
+        description: >
+         This view mirrors central address table data from SAP to store core address details like - 
+         Name, Street, House number, City, Postal code, Region, Country etc.
+        config:
+          freshness:
+            warn_after:  {count: 30, period: day}
+            error_after: {count: 9999, period: day}
+
+      - name: knb1_v
+        description: This view has Store opening date details
+        config:
+          freshness:
+            warn_after:  {count: 30, period: day}
+            error_after: {count: 9999, period: day}
+
+      - name: t001l_v
+        description: This view has Store organization and location details
+        config:
+          freshness:
+            warn_after:  {count: 30, period: day}
+            error_after: {count: 9999, period: day}
+
+      - name: t001w_v
+        description: This view has Store name and location details
+        config:
+          freshness:
+            warn_after:  {count: 30, period: day}
+            error_after: {count: 9999, period: day}
+
+      - name: wrf1_v
+        description: This view has Store opening/closing dates and operation timing details
+        config:
+          freshness:
+            warn_after:  {count: 30, period: day}
+            error_after: {count: 9999, period: day}
+      - name: mara_v
+        description: This view contains identities and information about products/items.
+
+      - name: mean_v
+        description: >
+          SAP material EAN data containing the EAN/UPC identifiers and EAN
+          categories associated with materials. One Material can have multiple EANs.
+
+      - name: vbrk_v
+        description: |
+          The 'VBRK' table in SAP stores billing document header data. This includes 
+          general information about the billing document, such as document number, 
+          billing type, sales organization, and customer details. It is used in the 
+          billing process within SAP's Sales and Distribution (SD) module.
+
+      - name: bkpf_v
+        description: |
+          The 'BKPF' table contains header data for accounting documents in SAP. 
+          It stores essential document details such as document number, company code, 
+          fiscal year, and document type, which are used in financial postings and reporting.
+        config:
+          freshness: null
+      - name: vbrp_v
+        description: |
+          The 'VBRP' table contains line item data for billing documents in SAP. 
+          It holds information related to the specific items on a billing document, 
+          including material number, quantity, price, and billing amount. It is used 
+          in conjunction with the 'VBRK' table for detailed billing analysis.
+
+      - name: vbkd_v
+        description: |
+          The 'VBKD' table in SAP stores additional data related to sales documents, 
+          specifically the document-level details for sales orders, delivery, and billing, 
+          such as payment terms, conditions, and special agreements. It complements the 
+          'VBAK' and 'VBRK' tables for processing sales transactions.
+
+      - name: vbak_v
+        description: |
+          The 'VBAK' table contains header information for sales documents in SAP, 
+          specifically sales orders. It includes data such as sales organization, 
+          distribution channel, document type, and customer information. This table 
+          is essential for processing and tracking sales orders in the SD module.
+
+      - name: mvke_v
+        description: |
+          The 'MVKE' table stores material master data specific to sales views in SAP. 
+          It holds information like sales organization, distribution channel, and 
+          pricing-related details for materials, enabling efficient processing of 
+          sales and distribution transactions.
+
+      - name: vbap_v
+        description: |
+          The 'VBAP' table stores item-level details for sales documents, such as 
+          sales orders, in SAP. It includes material number, quantity, sales price, 
+          and item-specific conditions. It is a key table for processing and analyzing 
+          sales order details in the SD module.
+
+      - name: a073_v
+        description: This view contains identities and information about pricing material number and sales organization.
+
+      - name: a071_v
+        description: This view contains information about material pricing at the individual store level
+
+      - name: a905_v
+        description: This view contains information about pricing conditions
+
+      - name: konp_v
+        description: This view contains identities and information about rate unit and pricing rate.
+
+      - name: mast_v
+        description: This view links Materials to Bill-Of-Materials (BOMs)
+        config:
+          freshness: null
+
+      - name: mbew
+        description: This table contains cost information for items by store-date combination
+        config:
+          freshness: null
+        loaded_at_field: TO_TIMESTAMP_TZ(TO_CHAR(FLOOR(glchangetime)))
+
+      - name: mbew_v
+        description: This table contains cost information for items by store-date combination
+
+      - name: mseg_v
+        description: This view contains Inventory information
+
+      - name: mkpf_v
+        description: MKPF is a well-known standard SAP table that stores Material Document Header information, primarily used in Inventory Management (IM) and Material Management (MM).
+
+      - name: iseg_v
+        description: >
+          ISEG is a standard SAP table that stores Physical Inventory Document Items,
+          primarily used in Inventory Management (MM-IM) to reconcile stocktake counts
+          against book inventory. Header data lives in IKPF (IBLNR + GJAHR).
+      - name: t6wst_v
+        description: Table in SAP contains Assignment of Material Pricing Groups to Service Stations. It is primarily used in the Retail (IS-Retail) or Oil & Gas industry for managing material pricing and service station-related settings.
+        config:
+          freshness:
+           warn_after: { count: 60, period: day }
+           error_after: { count: 9999, period: day}
+      - name: makt_v
+        description: The MAKT table in SAP HANA stores material descriptions in multiple languages.
+      - name: eine_v
+        description: >
+         This line level view works as child view of eina_v with records about agreement between vendor and org on 
+         material pricing with an expiry date on the agreement. 
+         It can be used to derive validty bound product-vendor relationship.
+
+      - name: stpo_v
+        description: This view contains Bill-Of-Material (BOM) line item information
+        config:
+          freshness: null
+
+      - name: t001_v
+        description: This view contains Company code, registered name, country and currency related information
+        config:
+          freshness: null
+
+      - name: t156_v
+        description: This view contains Movement Types and their values
+        config:
+          freshness: null
+
+      - name: t156c_v
+        description: This view contains Stock Types and their values
+        config:
+          freshness: null
+
+      - name: t156m_v
+        description: This view contains Posting String Quantity information
+        config:
+          freshness: null
+
+      - name: tmca_v
+        description: This view contains Movement Type information for Logistics Information System (LIS) updates
+        config:
+          freshness: null
+
+      - name: ekko_v
+        description: >
+          This view contains the header data for purchase orders (PO). 
+          It is used to track the high level details of a purchase order like order date, vendor information and delivery dates.
+
+      - name: ekpo_v
+        description: >
+          This view contains the header line data for purchase orders (PO). 
+          It is used to track the item level details of a purchase order 
+          like material details, quantities, prices, item status and delivery destination.
+
+      - name: ekpa_v
+        description: >
+          This view contains the details related to partners involved in lifecycle of a purchase order. 
+          This can include - ordering entity, primary & secondary vendor, goods supplier, invoice supplier, PO owner etc.
+
+      - name: eipo_v
+        description: >
+          This view stores the data related to export/import items for foreign trade.
+          The information is critical in terms of customs and compliance aspects of international trade.
+
+      - name: konv_v
+        description: >
+         This view stores condition types
+         used to determine pricing, discounts, surcharges, taxes 
+         and other conditions for purchase orders, sales orders, invoices and other related documents.
+
+      - name: eket_v
+        description: >
+         It stores the schedule line details for scheduling agreements.
+         A scheduling agreement is a long term aggrement between JCG and vendor to manage procurement 
+         over a longer term where the delivery of products is planned and scheduled in multiple stages over time (e.g., weekly, monthly)
+
+      - name: ekbe_v
+        description: >
+          This view contains the historical data related to a purchase order througout its lifecycle.
+          It has information like PO, its associated vendors, relevant dates, fulfillemt details 
+          and IDs of related documents like invoices, billing etc.
+          This information is useful for monitoring and auditing purposes.
+
+      - name: eina_v
+        description: This view contains general purchasing agreement records, which includes purchase-independent vendor-material details.
+        config:
+          freshness:
+            warn_after: { count: 30, period: day }
+            error_after: { count: 9999, period: day }
+
+      - name: maw1_v
+        description: Material Master Default Fields and Special Retail Fields. It is primarily used in SAP Retail environments to store retail-specific material master data that extends the standard material master (MARA).
+        config:
+          freshness:
+            warn_after: { count: 30, period: day }
+            error_after: { count: 9999, period: day }
+
+      - name: lfa1_v
+        description: LFA1 is a standard table that contains general dimensional data for vendors at the client level.
+        config:
+          freshness:
+            warn_after: { count: 30, period: day }
+            error_after: { count: 9999, period: day }
+
+      - name: wrf_matgrp_sku_v
+        description: WRF_MATGRP_SKU is a database table typically used in Retail scenarios. This table helps link material groups with SKUs (Stock Keeping Units) and is part of the SAP Retail data model.
+        config:
+          freshness: null
+
+      - name: dd07t_v
+        description: SAP DD07T view, which stores descriptions for fixed values (domain values) associated with SAP data elements.
+        config:
+          freshness:
+            warn_after: { count: 30, period: day }
+            error_after: { count: 9999, period: day }
+
+      - name: klah_v
+        description: SAP KLAH table, which contains class header data in the Classification System. Used to define classes for materials, equipment, customers, etc.
+        config:
+          freshness:
+            warn_after: { count: 30, period: day }
+            error_after: { count: 9999, period: day }
+
+      - name: t134t_v
+        description: SAP T134T table, which stores language-dependent descriptions of material types.
+        config:
+          freshness:
+            warn_after: { count: 30, period: day }
+            error_after: { count: 9999, period: day }
+
+      - name: t023t_v
+        description: SAP T023T table, which contains language-dependent descriptions for material groups.
+        config:
+          freshness:
+            warn_after: { count: 30, period: day }
+            error_after: { count: 9999, period: day }
+      - name: swor_v
+        description: SWOR table stores keywords (also known as catchwords) for classes in the SAP Classification System. These keywords support matchcode and free-text search on classification objects.
+        config:
+          freshness: null
+      - name: "jcrew_zdclrcd"
+        identifier: "\"/JCREW/ZDCLRCD_V\""
+        description: jcrew zdclrcd table/view contains information about the colours
+        config:
+          freshness: null
+
+
+      - name: tcurr_v
+        description: Exchange Rate Source table in SAP. Exchange rates are manually updated by SAP ECC team (Rahul Vasireddy, Prashanth Vepa, Rekha Rachamadugu )
+        config:
+          freshness: null
+
+      - name: s120_v
+        description: |
+          S120 is the SAP POS Communication table storing point-of-sale transaction data.
+          Each row represents a condition line within a POS receipt (store + register + receipt + item + condition).
+          Used as the primary source for T_SALES_PAYMENT (POS/Retail channels F4, R3, R6).
+
+      - name: "jcrew_zposappt"
+        identifier: "\"/JCREW/ZPOSAPPT_V\""
+        description: |
+          J.Crew custom POS Appointments table. Stores flags indicating whether a POS transaction
+          was a client sale, appointment sale, or event sale. Joined to S120 on store + date + register + transaction number.
+        config:
+          freshness: null
+
+      - name: "jcrew_paxar_log"
+        identifier: "\"/JCREW/PAXAR_LOG_V\""
+        description: |
+          J.Crew custom Paxar price ticket/label log view (/JCREW/PAXAR_LOG_V).
+          Columns: MANDT, EBELN, COUNTER, GLREQUEST, BSART, LIFNR, STYLE, WERKS,
+          SALES_PRICE, COMP_PRICE, SEND_DATE_TIME, CHANGED_BY, PRICE_RETAIL,
+          GLCHANGETIME, MERGE_TIMESTAMP, GLDELFLAG.
+          Source for fact_paxar_price (replaces T_PAXAR_PRICE). Delta historically driven by SEND_DATE_TIME.
+          Note: no KONWA currency column on this table.
+        config:
+          freshness: null
+
+      - name: t161t_v
+        description: |
+          SAP T161T — language-dependent purchasing document type texts (BSART → BATXT).
+          Used to enrich Paxar price document_type with English descriptions.
+        config:
+          freshness:
+            warn_after: { count: 30, period: day }
+            error_after: { count: 9999, period: day }
+
+      - name: t005_v
+        description: |
+          SAP T005 country check table (LAND1). Glue view SAP_ECC.PRD.T005_V.
+          Source for dim_country.
+        config:
+          freshness: null
+
+      - name: t005t_v
+        description: |
+          SAP T005T language-dependent country names (LAND1 → LANDX).
+          Glue view SAP_ECC.PRD.T005T_V. Source for dim_country.
+        config:
+          freshness: null
+
+      - name: t6wsp_v
+        description: |
+          SAP T6WSP season check table (SAISO). Glue view SAP_ECC.PRD.T6WSP_V.
+          Source for dim_season (joined to existing T6WST_V).
+        config:
+          freshness: null
+
+      - name: tinc_v
+        description: |
+          SAP TINC customer Incoterms part-1 check table (INCO1).
+          Glue view SAP_ECC.PRD.TINC_V. Source for dim_incoterm.
+        config:
+          freshness: null
+
+      - name: tinct_v
+        description: |
+          SAP TINCT language-dependent Incoterms texts (INCO1 → BEZEI).
+          Glue view SAP_ECC.PRD.TINCT_V. Source for dim_incoterm.
+        config:
+          freshness: null
+
+      - name: t16fb_v
+        description: |
+          SAP T16FB purchasing-document release indicator check table (FRGKE).
+          Glue view SAP_ECC.PRD.T16FB_V. Source for dim_release_indicator.
+        config:
+          freshness: null
+
+      - name: t16fe_v
+        description: |
+          SAP T16FE language-dependent release-indicator texts (FRGKE → FRGET).
+          Glue view SAP_ECC.PRD.T16FE_V. Source for dim_release_indicator.
+          T16FH is release-group texts (FRGGR), not this dictionary.
+        config:
+          freshness: null
+
+      - name: t024_v
+        description: |
+          SAP T024 purchasing groups (EKGRP → EKNAM). Glue view SAP_ECC.PRD.T024_V.
+          Description lives on the check table; there is no separate text table.
+          Source for dim_purchasing_group.
+        config:
+          freshness: null
+
+      - name: t618_v
+        description: |
+          SAP T618 foreign-trade modes of transport (LAND1 + EXPVZ).
+          Glue view SAP_ECC.PRD.T618_V. Source for dim_mode_of_transport.
+        config:
+          freshness: null
+
+      - name: t618t_v
+        description: |
+          SAP T618T language-dependent mode-of-transport texts (EXPVZ → BEZEI).
+          Glue view SAP_ECC.PRD.T618T_V. Source for dim_mode_of_transport.
+        config:
+          freshness: null
+
+      - name: t161_v
+        description: |
+          SAP T161 purchasing document type check table (BSTYP + BSART).
+          Glue view SAP_ECC.PRD.T161_V. Source for dim_purchasing_document_type.
+        config:
+          freshness: null
+
+      - name: t027a_v
+        description: |
+          SAP T027A shipping-instructions check table (EVERS).
+          Glue view SAP_ECC.PRD.T027A_V. Source for dim_shipping_instruction.
+        config:
+          freshness: null
+
+      - name: t027b_v
+        description: |
+          SAP T027B language-dependent shipping-instruction texts (EVERS → EVTXT).
+          Glue view SAP_ECC.PRD.T027B_V. Source for dim_shipping_instruction.
+        config:
+          freshness: null
+
+
+  - name: sap_qx
+    database: sap_ecc
+    description: >
+      This Database has SAP ECC (ERP Central Component) tables and their corresponding views.
+      This is our source for SAP based data in the areas including, but not limited to, finance, products and plants.
+    schema: qax
+    config:
+      freshness: null
+    loaded_at_field: glchangetime::timestamp_tz
+    tables:
+      - name: a073_v
+        description: This view contains identities and information about pricing material number and sales organization.
+
+      - name: a071_v
+        description: This view contains information about material pricing at the individual store level
+
+      - name: konp_v
+        description: This view contains identities and information about rate unit and pricing rate.

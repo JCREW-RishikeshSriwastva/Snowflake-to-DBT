@@ -1,0 +1,45 @@
+models:
+- name: mkt_mw_lily_product_base_en_last
+  description: This model serves as a base for marketing data related to Lily products,
+    focusing on English language entries. It consolidates product information such
+    as brand, style, and attributes, which can be used for marketing analysis and
+    reporting.
+  columns:
+  - name: brand
+    description: The brand of the product.
+  - name: style_color_code
+    description: A unique code representing the style and color of the product.
+    tests:
+      - unique:
+          config:
+            severity: warn            
+      - not_null:
+          config:
+            severity: warn
+  - name: parent_id
+    description: The identifier for the parent product, if applicable.
+  - name: title
+    description: The title or name of the product.
+  - name: description
+    description: A detailed description of the product.
+  - name: gender
+    description: The intended gender for the product, such as male, female, or unisex.
+  - name: product_type
+    description: The general category of the product.
+  - name: internal_product_type
+    description: The internal classification of the product type.
+  - name: class_name
+    description: The class name associated with the product.
+  - name: cat_name
+    description: The category name of the product.
+  - name: color_id
+    description: The identifier for the product's color.
+  - name: color_name
+    description: The name of the product's color.
+  - name: attributes
+    description: Additional attributes of the product, such as size or material.
+  - name: urls
+    description: URLs related to the product, possibly including images or purchase
+      links.
+  - name: occasion
+    description: The occasion or event for which the product is suitable.

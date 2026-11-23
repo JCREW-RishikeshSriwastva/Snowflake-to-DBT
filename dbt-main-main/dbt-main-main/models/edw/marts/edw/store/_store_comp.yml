@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: store_comp
+    description: >
+      Determines whether a store has been open long enough to be used in comparable-period reporting
+      (TY vs LY, LY vs LLY, etc.). A store is "comp" when it has operated for a full comparable period
+      without interruption — no new openings, no closures, no relocations, no remodels.
+      If is_comp_flag is FALSE, that store should not appear in any year-over-year analysis.
+      Primary source is Hyperion (via int_store__hyperion_store_comp_pivoted). Legacy SAP data covers dates
+      prior to 2023-01-29, and warehouse stores are sourced from int_store__add_hyperion_warehouse_store_numbers.
+      Yes, there are three sources. No, you cannot just use one of them.
+
+    columns:
+      - name: pk
+        data_type: varchar
+        description: >
+          Surrogate key hashed from store_number and date_day. One row per store per day.
+          If you are seeing duplicates, the unique test below already knows and is upset about it.
+        data_tests:
+          - unique
+
+      - name: date_day
+        data_type: date
+        description: "{{ doc('hyperion_date_day') }}"
+        data_tests:
+          - not_null
+
+      - name: store_number
+        data_type: varchar
+        description: "{{ doc('hyperion_store_number') }}"
+        data_tests:
+          - not_null
+
+      - name: is_comp_flag
+        data_type: boolean
+        description: >
+          TRUE means the store was open for a full comparable period and is eligible for TY/LY reporting.
+          FALSE means it was not — newly opened, permanently closed, temporarily closed for remodel or relocation.
+          FALSE stores must be excluded from year-over-year and month-over-month comparisons because their
+          sales data is structurally incomparable. This is not a suggestion. Filtering WHERE is_comp_flag = TRUE
+          is the entire point of this table existing. Please do that.
+        data_tests:
+          - not_null
+
+
+      - name: update_ts
+        data_type: timestamp_ltz
+        description: "Timestamp of when the row was generated. Populated by CURRENT_TIMESTAMP at model run time."

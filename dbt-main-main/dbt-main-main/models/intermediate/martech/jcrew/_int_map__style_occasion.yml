@@ -1,0 +1,20 @@
+models:
+- name: int_map__style_occasion
+  description: This model combines style and occasion data to create a unique identifier
+    for each style-brand combination. It aggregates occasions associated with each
+    style and brand, providing a comprehensive view of style occasions for business
+    analysis.
+  columns:
+  - name: style_brand
+    description: A unique identifier for each style and brand combination, formatted
+      as style_code concatenated with brand_name.
+    tests:
+      - not_null
+      - unique
+  - name: style
+    description: The code representing a specific style.
+  - name: brand_name
+    description: The name of the brand associated with the style.
+  - name: style_occasion
+    description: A comma-separated list of occasions associated with the style and
+      brand.

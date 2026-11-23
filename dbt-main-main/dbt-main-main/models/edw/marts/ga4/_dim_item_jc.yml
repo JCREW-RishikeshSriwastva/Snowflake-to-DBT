@@ -1,0 +1,221 @@
+version: 2
+
+models:
+  - name: dim_item_jc
+    description: >
+      ## Overview
+
+      This dimension table creates a comprehensive product catalog by consolidating item data from multiple source systems - GA4, CDP (Customer Data Platform), and EDW (Enterprise Data Warehouse). Only items that exist in the GA4 data are stored in this table.
+         - **EDW** T_Product table is used for MAP DB attributes. 
+         - **CDP** is the source for product categorization fields, product URLs, and image references. 
+         - **GA4** relies on the other two sources for information thus attributes as stored in GA4 are ignored in favor of the other two data sources.
+
+      Key transformations include:
+        - **Multi-source joins**: Combines GA4 item events with CDP product information and EDW product attributes
+        - **Material ID standardization**: Uses `LTRIM()` to handle leading zeros when joining across systems  
+        - **Style vs variant logic**: Distinguishes between style-level and variant-level records based on variant_code availability
+        - **Data quality flags**: Creates `missing_in_edw` and `missing_in_cdp` flags to track data completeness across systems
+
+      **Joins to other GA4 models:**
+        - Joins to `fact_item_event_jc`, `fact_item_transaction_jc` on material_id
+
+      **Aggregation Notes:** Style_ID can be used to aggregate SKUs to the style level. Style_ID is populated even when the material_id represents a style.
+
+      ## Granularity
+
+      The table is at **item-level granularity**, with each row representing either a SKU or style. 
+      Material_id is unique for SKU rows and is_style_row flag can tell you whether the row represents the SKU or style. 
+
+      ## Filters
+
+      Minimal filtering is applied on this table:
+
+      1. **Only GA4 Items**: only items that appear in the GA4 data appear in this table  
+
+      2. **Service Exclusion**: Z-service items (gift cards) are not included as style rows to maintain clean analytics  
+
+      3. **Data Quality Tracking**: No filtering but flags added that record whether a GA4 material_id is missing in EDW or CDP systems
+            
+    columns:
+      - name: material_id
+        description: '{{ doc("edw_material_id") }}'
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique:
+              where: "material_id <> style_id" #Only enforce uniqueness on true materials, not styles
+                
+      - name: is_style_row
+        description: 'Boolean flag indicating if this is a style-level row (no variant context from GA4, excludes Z-services)'
+        data_type: boolean
+                
+      - name: style_id
+        description: '{{ doc("int_ga4_style_id") }}'
+        data_type: varchar
+        
+      - name: color_id
+        description: '{{ doc("int_ga4_color_id") }}'
+        data_type: varchar
+        
+      - name: style_color_id
+        description: 'Composite identifier combining style_id and color_id for unique style+color combinations'
+        data_type: varchar
+
+      - name: color_name
+        description: 'Color Name'
+        data_type: varchar
+                
+      # Product hierarchy from CDP
+      - name: division_code
+        description: 'Product division code from CDP categorization'
+        data_type: varchar
+        
+      - name: division_name
+        description: 'Product division name from CDP categorization'
+        data_type: varchar
+        
+      - name: line_code
+        description: 'Product line code from CDP categorization'
+        data_type: varchar
+        
+      - name: line_name
+        description: 'Product line name from CDP categorization'
+        data_type: varchar
+        
+      - name: department_code
+        description: 'Product department code from CDP categorization'
+        data_type: varchar
+        
+      - name: department_name
+        description: 'Product department name from CDP categorization'
+        data_type: varchar
+        
+      - name: class_code
+        description: 'Product class code from CDP categorization'
+        data_type: varchar
+        
+      - name: class_name
+        description: 'Product class name from CDP categorization'
+        data_type: varchar
+        
+      - name: subclass_code
+        description: 'Product subclass code from CDP categorization'
+        data_type: varchar
+        
+      - name: subclass_name
+        description: 'Product subclass name from CDP categorization'
+        data_type: varchar
+        
+      # Product imagery from CDP
+      - name: style_image
+        description: 'URL to product style image from CDP'
+        data_type: varchar
+        
+      - name: style_color_image
+        description: 'URL to product style+color specific image from CDP'
+        data_type: varchar
+        
+      # Product attributes from EDW
+      - name: extended_size
+        description: '{{ doc("edw_extended_size") }}'
+        data_type: varchar
+        
+      - name: price_point
+        description: '{{ doc("edw_price_point") }}'
+        data_type: varchar
+        
+      - name: silhouette
+        description: '{{ doc("edw_silhouette") }}'
+        data_type: varchar
+        
+      - name: stretch
+        description: '{{ doc("edw_stretch") }}'
+        data_type: varchar
+        
+      - name: waist_size
+        description: '{{ doc("edw_waist_size") }}'
+        data_type: varchar
+        
+      - name: occasion
+        description: '{{ doc("edw_occasion") }}'
+        data_type: varchar
+        
+      - name: web_occasion
+        description: '{{ doc("edw_web_occasion") }}'
+        data_type: varchar
+        
+      - name: body_length
+        description: '{{ doc("edw_body_length") }}'
+        data_type: varchar
+        
+      - name: construction
+        description: '{{ doc("edw_construction") }}'
+        data_type: varchar
+        
+      - name: hem
+        description: '{{ doc("edw_hem") }}'
+        data_type: varchar
+        
+      - name: neckline_rise
+        description: '{{ doc("edw_neckline_rise") }}'
+        data_type: varchar
+        
+      - name: customer
+        description: '{{ doc("edw_customer") }}'
+        data_type: varchar
+        
+      - name: detail
+        description: '{{ doc("edw_detail") }}'
+        data_type: varchar
+        
+      - name: dignity
+        description: '{{ doc("edw_dignity") }}'
+        data_type: varchar
+        
+      - name: is_basic
+        description: '{{ doc("edw_is_basic") }}'
+        data_type: boolean
+        
+      - name: fabric_specific
+        description: '{{ doc("edw_fabric_specific") }}'
+        data_type: varchar
+        
+      - name: longevity
+        description: '{{ doc("edw_longevity") }}'
+        data_type: varchar
+        
+      - name: pattern
+        description: '{{ doc("edw_pattern") }}'
+        data_type: varchar
+        
+      - name: big_idea
+        description: '{{ doc("edw_big_idea") }}'
+        data_type: varchar
+        
+      - name: direct_rollout_code
+        description: '{{ doc("edw_direct_rollout_code") }}'
+        data_type: varchar
+        
+      - name: color_family
+        description: '{{ doc("edw_color_family") }}'
+        data_type: varchar
+        
+      - name: fashion_bucket
+        description: '{{ doc("edw_fashion_bucket") }}'
+        data_type: varchar
+        
+      - name: style_id_name
+        description: '{{ doc("edw_style_id_name") }}'
+        data_type: varchar
+
+      - name: is_missing_in_edw
+        description: Indicates if material_id from GA4 was missing in EDW leading to null population of attributes filled from EDW
+        data_type: boolean
+
+      - name: is_missing_in_cdp
+        description: Indicates if material_id from GA4 was missing in CDP leading to null population of attributes filled from CDP
+        data_type: boolean
+
+      - name: updated_at
+        description: Timestamp of when the row was created
+        data_type: timestamp

@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: stg_cdp__jc_promo_sendjobs
+    description: "Stage model of JCrew promotions from Salesforce marketing send jobs, referencing [title of spreadsheet](https://docs.google.com/spreadsheets/d/1vkWmULYjlSID3wFoVbYCMCDRpD7oQtLS5KdCMFpYwFI/edit#gid=572781214&range=A1) and CDP.PUBLIC.PROMOTIONTYPESUMMARY "
+    columns:
+      - name: promotion_id
+        data_type: varchar
+        description: "Identifier of promotions, sourced from SFMC's SENDID & AG1 Promotions's ID, The unique identifier of the campaign in JCrew systems."
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error
+
+      - name: level_1_code
+        data_type: varchar
+        description: "level_1_code"
+
+      - name: level_1_name
+        data_type: varchar
+        description: "level_1_name"
+
+      - name: level_2_code
+        data_type: varchar
+        description: "level_2_code"
+
+      - name: level_2_name
+        data_type: varchar
+        description: "level_2_name"
+
+      - name: level_3_code
+        data_type: varchar
+        description: "level_3_code"
+
+      - name: level_3_name
+        data_type: varchar
+        description: "level_3_name"
+
+      - name: level_4_code
+        data_type: varchar
+        description: "level_4_code"
+
+      - name: level_4_name
+        data_type: varchar
+        description: "level_4_name"
+
+      - name: level_5_code
+        data_type: varchar
+        description: "level_5_code"
+
+      - name: level_5_name
+        data_type: varchar
+        description: "level_5_name"
+
+      - name: campaign_id
+        data_type: varchar
+        description: "Aliased from promotion_id"
+
+      - name: campaign_name
+        data_type: varchar
+        description: "The name of this campaign."
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: "Last timestamp of any update to a promotion"

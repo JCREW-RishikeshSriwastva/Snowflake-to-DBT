@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: mkt_fa_zembula_product_base_en_temp
+    description: "Factory Martech Mart temp table for Zembula Product Base US Feed."
+    columns:
+      - name: style
+        data_type: varchar
+        description: "Product's style code."
+
+      - name: sku
+        data_type: varchar
+        description: "Unique available skus and unique identifier for the table."
+        tests:
+          - not_null
+          - unique
+
+      - name: title
+        data_type: varchar
+        description: "Product's title."
+
+      - name: sale_price
+        data_type: varchar
+        description: "Sale price of the product in United States."
+
+      - name: full_price
+        data_type: varchar
+        description: "Price of the product in United States."
+
+      - name: currency
+        data_type: varchar
+        description: "Fixed US currency code \"USD\""
+
+      - name: image_url
+        data_type: varchar
+        description: "Product's image link."
+
+      - name: pdp_url
+        data_type: varchar
+        description: "Product's URL for United States website."
+
+      - name: inv
+        data_type: float
+        description: "Available inventory count."
+
+      - name: rating
+        data_type: varchar
+        description: "Product's user rating."
+
+      - name: shots
+        data_type: varchar
+        description: "Product's available shots."

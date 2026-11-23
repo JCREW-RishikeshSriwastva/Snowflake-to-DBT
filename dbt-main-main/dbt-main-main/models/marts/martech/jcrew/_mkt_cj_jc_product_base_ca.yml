@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: mkt_cj_jc_product_base_ca
+    description: "Mart model for CA Commission Junction file"
+    columns:
+      - name: ID
+        data_type: varchar
+        description: "Unique available skus/styles and primary key for the table."
+        tests:
+        - not_null
+        - unique

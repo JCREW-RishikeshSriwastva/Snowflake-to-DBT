@@ -1,0 +1,47 @@
+version: 2
+
+sources:
+  - name: cdp_mw
+    database: cdp
+    schema: public
+    description: "CDP 1.0 (Madewell) imported share. Read-only; refreshed by the CDP vendor."
+    config:
+      freshness: null
+    tables:
+      - name: transactionsummary
+        description: "Transaction line items (one row per transaction item) with revenue, loyalty and CDP 1.0 status-type attributes."
+        config:
+          loaded_at_field: transactiontimestamp
+      - name: customersummary
+        description: "One row per master customer with lifetime, loyalty, employee and data-science attributes."
+        config:
+          meta:
+            contains_pii: true
+      - name: customer
+        description: "Source-level customer records (one row per CDP customer id) with contact and loyalty attributes."
+        config:
+          meta:
+            contains_pii: true
+      - name: mastercustomer
+        description: "Customer id to master customer id cross reference."
+      - name: organizationsummary
+        description: "Store / organization hierarchy and attributes."
+      - name: address
+        description: "Customer addresses."
+        config:
+          meta:
+            contains_pii: true
+      - name: productsummary
+        description: "Product (SKU / colour) attributes."
+      - name: productcategorysummary
+        description: "Product category hierarchy (levels 1-5)."
+      - name: productcategoryxref
+        description: "Product to product category cross reference."
+      - name: transactionitemmessagexref
+        description: "Transaction item to promotion message cross reference (promo codes)."
+      - name: transactionpaymentmethodxref
+        description: "Transaction to payment method cross reference."
+      - name: paymentmethod
+        description: "Payment method reference."
+      - name: timesummary
+        description: "CDP fiscal calendar (one row per day)."

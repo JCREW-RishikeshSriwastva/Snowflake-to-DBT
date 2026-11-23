@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_edw__t_store_budget
+    description: >
+      Model to fetch the history data from from edw store budget. Duplicates are present on the table. 
+      Later in store_budget, this data gets aggregated to remove the dupes."
+    columns:
+      - name: store_budget_date
+        description: '{{ doc("sharepoint_store_forecast_date")}}'
+        tests:
+            - not_null
+      - name: store_number
+        description: '{{ doc("sharepoint_store_number")}}'
+        tests:
+          - relationships:
+              field: store_number
+              to: ref('store')
+      - name: ip_ss
+        description: '{{ doc("sharepoint_ip_ss")}}'
+
+      - name: currency_type
+        description: '{{ doc("sharepoint_currency_type")}}'
+
+      - name: amount
+        description: '{{ doc("sharepoint_amount")}}'
+        tests:
+            - not_null              
+      - name: pk
+        description: "Created surrogate key based on legacy table date, store number and ip_ss field"
+
+      - name: updated_at
+        description: "{{ doc('sharepoint_update_ts') }}"
+

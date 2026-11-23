@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: lkp_time_zone_hour
+    description: converts local hour to eastern US hour based on local time zone
+    columns: 
+      - name: timezone
+        data_type: varchar
+        description: 3 character code of the location's time zone
+        tests:
+          - not_null
+    
+      - name: lcl_hour
+        data_type: varchar
+        description: hour in local time zone in HH format
+        tests:
+          - not_null
+    
+      - name: est_hour
+        data_type: varchar
+        description: hour in eastern US time zone in HH format
+    
+      - name: hour_num
+        data_type: number
+        description: hour in eastern US time zone in H format

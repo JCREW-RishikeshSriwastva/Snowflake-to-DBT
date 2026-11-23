@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg_sap__bkpf
+    description:
+      "This model extracts and renames selected columns from the SAP BKPF table which contains information on
+      financial transactions, specifically accounting document id and currency-related data."
+    columns:
+      - name: accounting_document_id
+        description: "{{ doc('sap_accounting_document_id')}}"
+        tests:
+          - not_null
+      - name: local_currency
+        description: "Local currency (HWAER from SAP), same as currency"
+        tests:
+          - not_null

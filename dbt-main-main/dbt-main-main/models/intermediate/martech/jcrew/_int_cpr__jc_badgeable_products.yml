@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: int_cpr__jc_badgeable_products
+    description: "Intermediate model for JCrew badgeable products."
+    columns:
+      - name: product_code
+        data_type: varchar
+        description: "style"
+        tests:
+          - unique
+          - not_null
+      - name: is_curated_badge
+        data_type: varchar
+        description: "Is curated indicator"
+      - name: is_new_style_badge
+        data_type: varchar
+        description: "Is new style indicator"
+      - name: is_new_color_badge
+        data_type: varchar
+        description: "Is new color indicator"
+      - name: is_best_seller_badge
+        data_type: varchar
+        description: "Is best seller indicator"
+      - name: is_top_rated_badge
+        data_type: varchar
+        description: "Is top rated indicator"
+      - name: is_new_to_sale_badge
+        data_type: varchar
+        description: "Is new to sale indicator"
+      - name: is_further_reduced_badge
+        data_type: varchar
+        description: "Is further reduced inidcator"
+      - name: is_new_last_2_weeks_badge
+        data_type: varchar
+        description: "Is new last 2 weeks indicator"
+      - name: is_new_last_4_weeks_badge
+        data_type: varchar
+        description: "Is new last 4 weeks indicator"

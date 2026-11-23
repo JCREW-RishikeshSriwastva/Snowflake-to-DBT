@@ -1,0 +1,101 @@
+version: 2
+
+models:
+  - name: int_product__explode_prepack_components
+    description: |
+      **REUSABLE BOM EXPLOSION**: Generic product-level model that explodes prepack BOMs into components.
+      
+      This model is intentionally separated from purchase order logic to make BOM explosion reusable
+      across different business processes (PO, inventory, sales etc.).
+      
+      **Purpose:**
+      - Extract pure product relationship logic (prepack -> components)
+      - Calculate component proportions for cost proration
+      - Provide a single source of truth for prepack explosions
+      
+      **Business Logic:**
+      1. Identifies prepacks from MARA (materials with BOMs in MAST)
+      2. Joins to STPO (BOM structure) to get component materials and quantities
+      3. Aggregates total component quantity per prepack (denominator for proration)
+      4. Returns one row per prepack-component relationship
+      
+      **Example Output:**
+      ```
+      prepack_material_id: PP001
+      component_material_id: RED001
+      component_quantity: 2
+      prepack_total_quantity: 5
+      → This means PP001 contains 2 units of RED001 out of 5 total components
+      ```
+      
+      **Downstream Usage:**
+      - `int_purchase_order__explode_prepack_rows`: Uses this to create CHILD rows
+      - Future inventory/sales models: Can reuse this for their own explosions
+      
+      **Grain:** One row per prepack_material_id + component_material_id
+      
+      **Materialized as:** Table (used by multiple models)
+      
+    config:
+      tags: ['product', 'bom', 'reference']
+      
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - prepack_material_id
+            - component_material_id
+          config:
+            severity: error
+            
+    columns:
+      - name: prepack_material_id
+        description: >
+          {{doc("sap_material_id")}}
+          The parent prepack material ID (ATTYP='11' in MARA).
+        data_tests:
+          - not_null
+              
+      - name: prepack_total_quantity
+        description: >
+          Total component quantity across all components in this prepack.
+          
+          **Calculation:** SUM(component_quantity) for this prepack_material_id
+          
+          **Usage:** Denominator for cost proration in downstream models.
+          
+          **Example:**
+          - Prepack PP001 contains: 2 red shirts + 3 blue shirts
+          - prepack_total_quantity = 5
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "> 0"
+              
+      - name: bill_of_material_id
+        description: '{{doc("sap_bill_of_material_id")}}'
+        data_tests:
+          - not_null
+          
+      - name: component_material_id
+        description: >
+          {{doc("sap_component_material_id")}}
+          {{doc("sap_material_id")}}
+          The child component material ID from the BOM (typically ATTYP='02').
+        data_tests:
+          - not_null
+          
+      - name: component_quantity
+        description: >
+          {{doc("sap_component_quantity")}}
+          Number of units of this component in one prepack.
+          
+          **Example:** If component_quantity = 3, one prepack contains 3 units of this component.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "> 0"
+              
+      - name: component_base_uom
+        description: >
+          {{doc("sap_base_uom")}}
+          Unit of measure for the component quantity.

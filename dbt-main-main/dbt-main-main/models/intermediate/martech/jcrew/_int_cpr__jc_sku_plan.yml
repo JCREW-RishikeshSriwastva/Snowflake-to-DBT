@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: int_cpr__jc_sku_plan
+    description: "Intermediate model of JCrew And Factory SKU plan, derived from stage model \"stg_cpr__jc_sku_plan\"."
+    columns:
+      - name: style_edition
+        data_type: varchar
+        description: "Primary key for table, made using concatenated values of coloumn STYLE, COLOR_CD, SIZE_ID AND EDITION."
+        tests:
+          - unique
+          - not_null
+
+      - name: ean_upc
+        data_type: varchar
+        description: "Product SKU number."
+
+      - name: style
+        data_type: varchar
+        description: "Product style code."
+
+      - name: variant
+        data_type: varchar
+        description: "Product's variant number."
+
+      - name: edition
+        data_type: varchar
+        description: "Product edition number."
+
+      - name: cntx_dt
+        data_type: date
+        description: "Product's cntx date."
+
+      - name: load_dt
+        data_type: date
+        description: "Product's load date."

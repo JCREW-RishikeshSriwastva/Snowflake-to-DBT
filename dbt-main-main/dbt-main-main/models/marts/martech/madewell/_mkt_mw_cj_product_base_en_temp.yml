@@ -1,0 +1,108 @@
+version: 2
+
+models:
+  - name: mkt_mw_cj_product_base_en_temp
+    description: "Madewell Martech Mart table for CJ Product Base US Feed."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Product SKU"
+        tests:
+          - unique
+          - not_null
+
+      - name: title
+        data_type: varchar
+        description: "Title of the Product"
+
+      - name: description
+        data_type: varchar
+        description: "Description of the Product"
+
+      - name: google_product_category
+        data_type: varchar
+        description: "Product's hierarchy"
+
+      - name: product_type
+        data_type: varchar
+        description: "Product's hierarchy"
+
+      - name: link
+        data_type: varchar
+        description: "URL of the product"
+
+      - name: image_link
+        data_type: varchar
+        description: "Image link of the product"
+        tests:
+          - not_null
+
+      - name: condition
+        data_type: varchar
+        description: "Condition of product"
+
+      - name: price
+        data_type: number
+        description: "Price of the product"
+
+      - name: sale_price
+        data_type: number
+        description: "Sale price of the product"
+
+      - name: brand
+        data_type: varchar
+        description: "Brand of the product"
+
+      - name: mpn
+        data_type: varchar
+        description: "Product MPN"
+
+      - name: item_group_id
+        data_type: varchar
+        description: "Product's style information"
+
+      - name: gender
+        data_type: varchar
+        description: "Product's gender classification"
+
+      - name: age_group
+        data_type: varchar
+        description: "Product's age group"
+
+      - name: color
+        data_type: varchar
+        description: "Product's colour information"
+
+      - name: size
+        data_type: varchar
+        description: "Product's size information"
+
+      - name: availability
+        data_type: varchar
+        description: "Product's availibility"
+
+      - name: size_type
+        data_type: varchar
+        description: "Product's size type."
+
+      - name: availability_date
+        data_type: varchar
+        description: "Product's availability date"
+
+      - name: additional_image_link
+        data_type: varchar
+        description: "Additional image link of the product"
+        tests:
+          - not_null
+
+      - name: size_system
+        data_type: varchar
+        description: "Product's size system"
+
+      - name: custom_label_0
+        data_type: varchar
+        description: "Product's hierarchy"
+
+      - name: custom_label_1
+        data_type: varchar
+        description: "Custom label for Sale and Regular information"

@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: cdp_raw
+    database: cdp_prod
+    schema: raw
+    description: "CDP 2.0 raw landing zone: Salesforce Marketing Cloud bounce and send-job feeds."
+    config:
+      loaded_at_field: ingested_datetime
+      freshness: null
+    tables:
+      - name: jc_bounces
+        description: "SFMC email bounces (JC)."
+        config:
+          meta:
+            contains_pii: true
+      - name: jc_sendjobs
+        description: "SFMC send jobs (JC); one row per send."
+      - name: fa_bounces
+        description: "SFMC email bounces (FA)."
+        config:
+          meta:
+            contains_pii: true
+      - name: fa_sendjobs
+        description: "SFMC send jobs (FA); one row per send."
+      - name: mw_bounces
+        description: "SFMC email bounces (MW)."
+        config:
+          meta:
+            contains_pii: true
+      - name: mw_sendjobs
+        description: "SFMC send jobs (MW); one row per send."

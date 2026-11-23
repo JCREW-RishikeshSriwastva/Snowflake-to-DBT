@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: stg_loyalty_mw__customers
+    description: "Current loyalty member records. Staged from LOYALTY.MW_PRD.PRD_MW_CUSTOMERS; columns limited to those used by the marketing stored procedures."
+    config:
+      meta:
+        contains_pii: true
+    columns:
+      - name: record_created_date
+        data_type: timestamp
+        description: "Source column RECORD_CREATED_DATE."
+      - name: loyalty_customer_id
+        data_type: number
+        description: "Source column LOYALTY_CUSTOMER_ID."
+        data_tests:
+          - not_null
+      - name: email
+        data_type: varchar
+        description: "Source column EMAIL."
+      - name: external_customer_id
+        data_type: varchar
+        description: "Source column EXTERNAL_CUSTOMER_ID."
+      - name: enrolled_at
+        data_type: timestamp
+        description: "Source column ENROLLED_AT."
+      - name: status
+        data_type: varchar
+        description: "Source column STATUS."
+      - name: top_tier_name
+        data_type: varchar
+        description: "Source column TOP_TIER_NAME."
+      - name: address
+        data_type: varchar
+        description: "Source column ADDRESS."
+      - name: city
+        data_type: varchar
+        description: "Source column CITY."
+      - name: state
+        data_type: varchar
+        description: "Source column STATE."
+      - name: country
+        data_type: varchar
+        description: "Source column COUNTRY."
+      - name: channel
+        data_type: varchar
+        description: "Source column CHANNEL."
+      - name: brand
+        data_type: varchar
+        description: "Source column BRAND."

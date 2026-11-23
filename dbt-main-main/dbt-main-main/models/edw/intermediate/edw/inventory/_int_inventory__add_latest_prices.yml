@@ -1,0 +1,313 @@
+version: 2
+
+models:
+  - name: int_inventory__add_latest_prices
+    description: |
+      **Business Purpose:** Enhances inventory movements with latest available pricing data using window functions to provide most recent price information for downstream reporting and analysis.
+      
+      **Table Design:** View | Fact | **Grain:** One row per material document line item per stock type (client_id + material_document_id + material_document_year + material_line_item_id + material_id + stock_type)
+      
+      **Key Transformations:**
+      - Uses LAST_VALUE window functions partitioned by material_id and store_number to determine latest prices
+      - Joins to extended original prices (ZOPR) with date filtering to exclude same-day updates
+      - Calculates latest_original_retail_price using COALESCE logic between pricing conditions and existing values
+      - Derives latest_ticket_price from the most recent inventory movement per material/store combination
+      - Orders by document_posting_date to ensure chronological price progression
+      
+      **Usage:** Provides latest pricing context for inventory analysis without requiring separate price lookups. View materialization ensures fresh data.
+      
+      **Known Limitations:** Pricing updates cut off at midnight to match legacy inventory table behavior. Latest prices calculated per material/store combination only.
+    
+    config:
+      meta:
+        data_domain: "inventory"
+        source_systems: ["sap", "edw"]
+
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Surrogate key for inventory movements including stock type"
+        config:
+          meta:
+            column_type: "primary_key"
+        tests:
+          - unique:
+              config:
+                where: "last_synced_at >= TO_TIMESTAMP(DATE(SYSDATE()) - 3)"
+      - name: amount_in_local_currency
+        data_type: number(38,2)
+        description: "{{ doc('sap_amount_in_local_currency') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: article_status
+        data_type: varchar
+        description: "{{ doc('edw__article_status') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: base_uom
+        data_type: varchar
+        description: "{{ doc('sap_base_uom') }}"
+      - name: business_area
+        data_type: varchar
+        description: "{{ doc('sap_business_area') }}"
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id')}}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: color_code
+        data_type: varchar
+        description: "{{ doc('sap_material_color_code') }}"
+      - name: company_code
+        data_type: varchar
+        description: '{{doc("sap_company_code")}}'
+      - name: cost_center
+        data_type: varchar
+        description: "{{ doc('sap_cost_center') }}"
+      - name: created_at
+        data_type: timestamp_ntz
+        description: "{{ doc('sap_created_at') }}"
+      - name: currency
+        data_type: varchar
+        description: "{{ doc('sap_currency') }}"
+      - name: customer_id
+        data_type: varchar
+        description: "{{ doc('sap_customer_id') }}"
+        config:
+          meta:
+            column_type: "foreign_key"
+            contains_pii: true
+      - name: debit_credit_indicator
+        data_type: varchar
+        description: "{{ doc('sap_debit_credit_indicator') }}"
+      - name: delivery_costs_in_local_currency
+        data_type: number(38,2)
+        description: "{{ doc('sap_delivery_costs_in_local_currency') }}"
+      - name: distribution_channel
+        data_type: varchar
+        description: "{{ doc('sap_distribution_channel') }}"
+      - name: document_date
+        data_type: date
+        description: "{{ doc('sap_document_date') }}"
+      - name: document_posting_date
+        data_type: date
+        description: "{{ doc('sap_document_posting_date') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: document_posting_year
+        data_type: number(38,0)
+        description: "{{ doc('sap_document_posting_year') }}"
+      - name: generic_material_id
+        data_type: varchar
+        description: "{{ doc('sap_generic_material_id') }}"
+      - name: gl_account_id
+        data_type: varchar
+        description: "{{ doc('sap_gl_account_id') }}"
+      - name: icx_type
+        data_type: varchar
+        description: "{{ doc('inventory_icx_type') }}"
+      - name: is_icx
+        data_type: boolean
+        description: "{{ doc('inventory_is_icx') }}"
+      - name: is_in_transit
+        data_type: boolean
+        description: "{{ doc('inventory_is_in_transit') }}"
+      - name: is_prepack_sku
+        data_type: boolean
+        description: "{{ doc('inventory_is_prepack_sku') }}"
+      - name: is_reversal_movement_type
+        data_type: boolean
+        description: "{{ doc('sap_is_reversal_movement_type') }}"
+      - name: issuing_distribution_channel
+        data_type: varchar
+        description: "{{ doc('sap_distribution_channel') }}"
+      - name: issuing_material_id
+        data_type: varchar
+        description: "{{ doc('sap_issuing_material_id') }}"
+      - name: issuing_store_number
+        data_type: varchar
+        description: "{{ doc('sap_issuing_store_number') }}"
+      - name: item_automatically_created
+        data_type: varchar
+        description: "{{ doc('sap_item_automatically_created') }}"
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: latest_original_retail_price
+        data_type: number(38,2)
+        description: "Most recent original retail price (ZOPR) using LAST_VALUE window function"
+        config:
+          meta:
+            column_type: "measure"
+      - name: latest_ticket_price
+        data_type: number(38,2)
+        description: "Most recent ticket price using LAST_VALUE window function partitioned by material/store"
+        config:
+          meta:
+            column_type: "measure"
+      - name: markdown_status
+        data_type: varchar
+        description: "{{ doc('edw__markdown_status') }}"
+      - name: material_category
+        data_type: varchar
+        description: '{{doc("sap_material_category")}}'
+      - name: material_document_id
+        data_type: varchar
+        description: "{{ doc('sap_material_document_id')}}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: material_document_year
+        data_type: number
+        description: "{{ doc('sap_material_document_year')}}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: material_id
+        data_type: varchar
+        description: "{{ doc('sap_material_id') }}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: material_line_item_id
+        data_type: number(38,0)
+        description: "{{ doc('sap_material_line_item_id') }}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: movement_indicator
+        data_type: varchar
+        description: "{{ doc('sap_movement_indicator') }}"
+      - name: movement_reason
+        data_type: varchar
+        description: "{{ doc('sap_movement_reason') }}"
+      - name: movement_type
+        data_type: varchar
+        description: "{{ doc('sap_movement_type') }}"
+      - name: original_retail_price
+        data_type: number(38,2)
+        description: "{{doc('sap_original_retail_price')}}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: posting_string_for_quantities
+        data_type: varchar
+        description: "{{ doc('sap_posting_string_for_quantities') }}"
+      - name: prepack_generic_material_id
+        data_type: varchar
+        description: "{{ doc('sap_prepack_generic_material_id') }}"
+      - name: prepack_material_id
+        data_type: varchar
+        description: "{{ doc('sap_prepack_material_id') }}"
+      - name: profit_center
+        data_type: varchar
+        description: "{{ doc('sap_profit_center') }}"
+      - name: purchase_document_id
+        data_type: varchar
+        description: "{{ doc('sap_purchase_document_id') }}"
+      - name: purchase_line_item_id
+        data_type: number(38,0)
+        description: "{{ doc('sap_purchase_line_item_id') }}"
+      - name: quantity
+        data_type: number(38,0)
+        description: "{{ doc('sap_quantity') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: sales_line_item_id
+        data_type: number(38,0)
+        description: "{{ doc('sap_sales_line_item_id') }}"
+      - name: sales_order_id
+        data_type: varchar
+        description: "{{ doc('sap_sales_order_id') }}"
+      - name: sales_organization
+        data_type: varchar
+        description: "{{doc('sap_sales_organization')}}"
+      - name: season_code
+        data_type: varchar
+        description: "{{ doc('sap_season_code') }}"
+      - name: season_year
+        data_type: number(38,0)
+        description: "{{ doc('sap_season_year') }}"
+      - name: size
+        data_type: varchar
+        description: "{{ doc('sap_size') }}"
+      - name: special_stock_indicator
+        data_type: varchar
+        description: "{{ doc('sap_special_stock_indicator') }}"
+      - name: stock_cost
+        data_type: number(38,2)
+        description: "Sign-adjusted amount for additive aggregation"
+        config:
+          meta:
+            column_type: "measure"
+      - name: stock_delivery_costs_in_local_currency
+        data_type: number(38,2)
+        description: "{{ doc('sap_delivery_costs_in_local_currency') }}"
+      - name: stock_quantity
+        data_type: number(38,0)
+        description: "Sign-adjusted quantity for additive aggregation"
+        config:
+          meta:
+            column_type: "measure"
+      - name: stock_retail_value
+        data_type: number(38,2)
+        description: "Sign-adjusted retail value for inventory valuation"
+        config:
+          meta:
+            column_type: "measure"
+      - name: stock_type
+        data_type: varchar
+        description: "{{ doc('sap_stock_type') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: stock_value_at_sales_prices_excluding_vat
+        data_type: number(38,2)
+        description: "{{ doc('sap_value_at_sales_prices_excluding_vat') }}"
+      - name: stock_value_at_sales_prices_including_vat
+        data_type: number(38,2)
+        description: "{{ doc('sap_value_at_sales_prices_including_vat') }}"
+      - name: storage_location
+        data_type: varchar
+        description: "{{ doc('sap_storage_location') }}"
+      - name: store_category
+        data_type: varchar
+        description: "{{ doc('sap_store_category') }}"
+      - name: store_number
+        data_type: varchar
+        description: "{{ doc('sap_store_number') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: style_material_id
+        data_type: varchar
+        description: "{{ doc('sap_style_material_id') }}"
+      - name: supplying_vendor_id
+        data_type: varchar
+        description: "{{ doc('sap_supplying_vendor_id') }}"
+      - name: ticket_price
+        data_type: number(38,2)
+        description: "{{ doc('sap_ticket_price') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: updated_at
+        data_type: timestamp_ltz
+        description: "Timestamp of when the row was materialized"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: value_at_sales_prices_excluding_vat
+        data_type: number(38,2)
+        description: "{{ doc('sap_value_at_sales_prices_excluding_vat') }}"
+      - name: value_at_sales_prices_including_vat
+        data_type: number(38,2)
+        description: "{{ doc('sap_value_at_sales_prices_including_vat') }}"
+      - name: vendor_id
+        data_type: varchar
+        description: "{{ doc('sap_vendor_id') }}"

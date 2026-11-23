@@ -1,0 +1,178 @@
+version: 2
+
+models:
+  - name: mkt_fa_product_base_en
+    description: "Factory Martech Mart table for Product Base US Feed."
+    columns:
+      - name: sku
+        data_type: varchar
+        description: "Unique available skus and primary key for the table."
+        tests:
+        - not_null
+        - unique
+
+      - name: title
+        data_type: varchar
+        description: "Product's title."
+
+      - name: desc
+        data_type: varchar
+        description: "Product's description."
+
+      - name: google_product_category
+        data_type: varchar
+        description: "Product's google hierarchy."
+
+      - name: product_type
+        data_type: varchar
+        description: "Product's hierarchy."
+
+      - name: link
+        data_type: varchar
+        description: "Product's URL for United States website."
+
+      - name: ca_link
+        data_type: varchar
+        description: "Product's URL for Canadaian website."
+
+      - name: image_link
+        data_type: varchar
+        description: "Product's image link."
+        tests:
+          - not_null
+
+      - name: condition
+        data_type: varchar
+        description: "Produt's condition."
+
+      - name: price
+        data_type: varchar
+        description: "Price of the product in United States."
+
+      - name: sale
+        data_type: varchar
+        description: "Sale price of the product in United States."
+
+      - name: ca_price
+        data_type: varchar
+        description: "Price of the product in Canada."
+
+      - name: ca_sale
+        data_type: varchar
+        description: "Sale price of the product in Canada."
+
+      - name: brand
+        data_type: varchar
+        description: "Product's brand."
+
+      - name: mpn
+        data_type: varchar
+        description: "Product's MPN."
+
+      - name: item_group_id
+        data_type: varchar
+        description: Product's style code."
+
+      - name: gender
+        data_type: varchar
+        description: "Product's gender classification."
+
+      - name: age_group
+        data_type: varchar
+        description: "Product's age group."
+
+      - name: color
+        data_type: varchar
+        description: "Product's colour."
+
+      - name: size
+        data_type: varchar
+        description: "Product's size."
+
+      - name: availability
+        data_type: varchar
+        description: "Product's availibility in United States."
+
+      - name: ca_availability
+        data_type: varchar
+        description: "Product's availibility in Canada."
+
+      - name: cog
+        data_type: varchar
+        description: "Product's cog."
+
+      - name: adwords_redirect
+        data_type: varchar
+        description: "Product's adwords url."
+
+      - name: image_link_ext
+        data_type: varchar
+        description: "Product's additional image links."
+
+      - name: size_type
+        data_type: varchar
+        description: "Product's size type."
+
+      - name: availability_date
+        data_type: varchar
+        description: "Product's availability date."
+
+      - name: variant
+        data_type: varchar
+        description: "Product's variant code."
+
+      - name: gtin
+        data_type: varchar
+        description: "Global Trade Item Number from the CPR jc_sku feed."
+
+      - name: custom_label
+        data_type: varchar
+        description: "Product's custom label for Swimware."
+
+      - name: release_date
+        data_type: date
+        description: "Product's release date."
+
+      - name: is_promo
+        data_type: varchar
+        description: "Product's promo flag for United States."
+
+      - name: is_markdown
+        data_type: varchar
+        description: "Product's markdown flag for United States"
+
+      - name: ca_is_promo
+        data_type: varchar
+        description: "Product's promo flag for Canada."
+
+      - name: ca_is_markdown
+        data_type: varchar
+        description: "Product's markdown flag for Canada."
+
+      - name: merchattrchoices_brand
+        data_type: varchar
+        description: "Merchant brand name."
+
+      - name: base_style
+        data_type: varchar
+        description: "Product's base style."
+
+      - name: long_description
+        data_type: varchar
+        description: "Product's long description."
+
+      - name: long_description_tech
+        data_type: varchar
+        description: "Product's tech long description."
+
+      - name: long_description_fit
+        data_type: varchar
+        description: "Product's fit long description."
+
+      - name: color_family_desc
+        data_type: varchar
+        description: "Product's color family."
+
+      - name: color_cd
+        data_type: varchar
+        description: "Product's color code."

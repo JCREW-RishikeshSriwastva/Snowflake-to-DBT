@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: int_cdp__jc_customer_unified
+    description: >
+      JC customer rows from the daily AG1 feed (stg_cdp__jc_customer_all) and CDP history
+      (stg_cdp__jc_customer_hist), merged per customer_id. The retained row is the latest by
+      last_updated_datetime; when ALL and HIST tie on that timestamp, the ALL feed row is kept.
+      rowcreated is the minimum rowcreated across both feeds for that customer (earliest known creation).
+    columns:
+      - name: source_customer_id
+        data_type: varchar
+        description: Surrogate key from the winning staging row (customer_source + customer_id); not recomputed here.
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error
+
+      - name: customer_id
+        data_type: varchar
+        description: Natural business key (SourceCustomerNumber); used to merge ALL and HIST.
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: >
+          From the chosen staging row: greatest last_updated_datetime for the customer after union;
+          ties prefer stg_cdp__jc_customer_all.
+
+      - name: rowcreated
+        data_type: timestamp
+        description: >
+          MIN(rowcreated) across ALL and HIST for this customer_id, preserving earliest known creation
+          while attributes reflect the latest row.
+
+    data_tests:
+      - dbt_utils.expression_is_true:
+          expression: "rowcreated is null or last_updated_datetime is null or rowcreated <= last_updated_datetime"
+          config:
+            severity: warn

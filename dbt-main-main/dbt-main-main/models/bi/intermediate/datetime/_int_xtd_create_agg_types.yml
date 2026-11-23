@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: int_xtd_create_agg_types
+    description: |
+      This model generates all the XTD types used when loading facts into the XTD-based aggregate tables.
+      Only a certain number of the XTD types are loaded into these XTD-based agg tables, 
+      as we only load the most heavily used XTDs, as the more loaded, the less performant the agg tables become.. 
+    columns: 
+      - name: TYPE
+        data_type: varchar
+        description: '{{ doc("xtd_type")}}'
+        tests:
+          - not_null
+    
+      - name: XTD_NAME
+        data_type: varchar
+        description: '{{ doc("xtd_xtd_name")}}'
+        tests:
+          - not_null
+    
+      - name: AS_OF_DATE
+        data_type: date
+        description: '{{ doc("xtd_as_of_date")}}'
+    
+      - name: AS_OF_DATE_TEXT
+        data_type: varchar
+        description: '{{ doc("xtd_as_of_date_text")}}'
+    
+      - name: AS_OF_DATE_SORT
+        data_type: number
+        description: '{{ doc("xtd_as_of_date_sort")}}'
+    
+      - name: XTD_NAME_SORT
+        data_type: number
+        description: '{{ doc("xtd_xtd_name_sort")}}'
+    
+      - name: XTD_NAME_DATE
+        data_type: varchar
+        description: '{{ doc("xtd_xtd_name_date")}}'
+    
+      - name: XTD_NAME_DATE_SORT
+        data_type: number
+        description: '{{ doc("xtd_xtd_name_date_sort")}}'
+    
+      - name: BASIC_XTD
+        data_type: varchar
+        description: '{{ doc("xtd_basic_xtd")}}'

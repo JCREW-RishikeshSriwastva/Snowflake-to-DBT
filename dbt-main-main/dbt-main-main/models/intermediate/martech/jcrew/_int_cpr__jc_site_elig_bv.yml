@@ -1,0 +1,44 @@
+version: 2
+
+models:
+- name: int_cpr__jc_site_elig_bv
+  description: This model filters and combines product and site eligibility data to
+    determine which products are active and eligible for sale on the JC site. It integrates
+    data from product styles, site eligibility, and SKU details, ensuring only active
+    and non-deleted products are included.
+  columns:
+  - name: style
+    description: The style identifier for the product.
+    tests:
+      - not_null
+  - name: sku
+    description: The stock keeping unit, a unique identifier for each product.
+    tests:
+      - not_null
+  - name: delete_flag
+    description: Indicates whether the product is marked for deletion ('N' for no,
+      'Y' for yes).
+  - name: style_status
+    description: Indicates if the style is active ('Y' for yes, 'N' for no).
+  - name: jc
+    description: Flag indicating JC site eligibility ('1' for eligible).
+  - name: fa
+    description: Eligibility flag for FA site.
+  - name: jcprv
+    description: Eligibility flag for JC private view.
+  - name: faprv
+    description: Eligibility flag for FA private view.
+  - name: sale
+    description: Indicates the sale status of the product ('1' or '2' for on sale).
+  - name: load_dt
+    description: The date when the data was loaded.
+  - name: us_list_price
+    description: The list price of the product in US dollars.
+  - name: us_sale_price
+    description: The sale price of the product in US dollars.
+  - name: oh
+    description: The on-hand quantity of the product.
+  - name: oo
+    description: The on-order quantity of the product.
+  - name: short_description
+    description: A brief description of the product.

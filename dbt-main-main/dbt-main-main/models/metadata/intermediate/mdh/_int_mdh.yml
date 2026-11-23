@@ -1,0 +1,259 @@
+version: 2
+
+models:
+  - name: int_mdh__decom_scope
+    description: >
+      One row per object on the BW decommission scoping sheet, resolved against
+      Snowflake's catalog. Acts as the spine for every downstream mart so that
+      objects with no activity still appear.
+    columns:
+      - name: fqn
+        description: Fully qualified object name, uppercased and trimmed.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: snowflake_database
+        description: Database portion of the FQN.
+        data_type: varchar
+      - name: snowflake_schema
+        description: Schema portion of the FQN.
+        data_type: varchar
+      - name: object_name
+        description: Unqualified object name.
+        data_type: varchar
+      - name: is_decom_in_scope
+        description: Parsed from the sheet's Decom_In_Scope column. Null where the sheet is blank.
+        data_type: boolean
+      - name: is_decom_only
+        description: >
+          Whether the object needs only decommissioning with no rebuild. Null where
+          the sheet is blank or carries a question mark.
+        data_type: boolean
+      - name: is_phdata_owned
+        description: Whether phData is doing the work for this object.
+        data_type: boolean
+      - name: business_area
+        description: Business area from the sheet, e.g. MAP, Core, MP&A, Intraday.
+        data_type: varchar
+      - name: is_data_still_needed
+        description: Y, N, or ? from the sheet. Kept as text because it is a judgement, not a boolean.
+        data_type: varchar
+      - name: complexity
+        description: Free-text complexity tags from the sheet, e.g. FACT-CORE, LOOKUP.
+        data_type: varchar
+      - name: table_id
+        description: Snowflake table identifier, null when the object no longer exists.
+        data_type: number
+      - name: object_type
+        description: >
+          BASE TABLE, VIEW, or null when the object no longer exists. The sheet
+          contains a number of V_ views alongside the T_ tables.
+        data_type: varchar
+      - name: is_transient
+        description: Transient tables carry no failsafe storage.
+        data_type: boolean
+      - name: current_row_count
+        description: Current row count from ACCOUNT_USAGE, for sizing the rebuild.
+        data_type: number
+      - name: current_bytes
+        description: Current logical size in bytes.
+        data_type: number
+      - name: created
+        description: When the object was created.
+        data_type: timestamp_ltz
+      - name: last_altered
+        description: Bumps on data writes as well as schema changes. Not a DDL proxy.
+        data_type: timestamp_ltz
+      - name: last_ddl
+        description: Snowflake's own timestamp for the last genuine schema change.
+        data_type: timestamp_ltz
+      - name: last_ddl_by
+        description: User who made the last schema change.
+        data_type: varchar
+      - name: exists_in_snowflake
+        description: False when the object on the sheet has already been dropped.
+        data_type: boolean
+        data_tests:
+          - not_null
+
+  - name: int_mdh__table_write_events
+    description: >
+      One row per (query_id, object) DML write against an in-scope object, joined to
+      the statement that performed it. Incremental, retaining history past
+      ACCOUNT_USAGE's ~365 day window.
+    columns:
+      - name: query_id
+        description: Statement that performed the write.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: fqn
+        description: Object that was written to.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('int_mdh__decom_scope')
+              field: fqn
+      - name: object_id
+        description: Snowflake's internal identifier for the written object.
+        data_type: number
+      - name: query_start_time
+        description: When the writing statement started. Drives the incremental watermark.
+        data_type: timestamp_ltz
+      - name: query_type
+        description: Statement kind, e.g. MERGE, COPY, INSERT, TRUNCATE_TABLE, DELETE.
+        data_type: varchar
+      - name: write_event_category
+        description: load, clear, structural, or other. Cadence and classification key off this.
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              values: ['load', 'clear', 'structural', 'other']
+      - name: user_name
+        description: User that ran the statement.
+        data_type: varchar
+      - name: role_name
+        description: Role the statement ran under. Often identifies the owning pipeline.
+        data_type: varchar
+      - name: warehouse_name
+        description: Warehouse that executed the statement.
+        data_type: varchar
+      - name: start_time
+        description: >
+          Statement start from QUERY_HISTORY. Matches query_start_time; both are kept
+          so the model can be joined on either side without re-deriving one.
+        data_type: timestamp_ltz
+      - name: end_time
+        description: When the statement finished.
+        data_type: timestamp_ltz
+      - name: total_elapsed_milliseconds
+        description: Wall-clock duration, for spotting loads that are getting slower.
+        data_type: number
+      - name: rows_inserted
+        description: Rows inserted by the statement, across all its target objects.
+        data_type: number
+      - name: rows_updated
+        description: Rows updated by the statement, across all its target objects.
+        data_type: number
+      - name: rows_deleted
+        description: Rows deleted by the statement, across all its target objects.
+        data_type: number
+      - name: rows_impacted
+        description: rows_inserted + rows_updated + rows_deleted for the statement.
+        data_type: number
+      - name: modified_column_count
+        description: How many columns the statement touched on this object.
+        data_type: number
+      - name: objects_modified_by_query
+        description: Count of distinct objects the statement wrote to.
+        data_type: number
+      - name: is_multi_target_statement
+        description: >
+          True when the statement wrote to more than one object, meaning its row
+          counts cannot be attributed to this table alone.
+        data_type: boolean
+        data_tests:
+          - not_null
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - query_id
+            - fqn
+
+  - name: int_mdh__table_ddl_events
+    description: >
+      One row per real DDL event against an in-scope object. SHOW and DESCRIBE are
+      excluded. Swaps appear once per side, so a table participating in a swap is
+      always found by its own fqn.
+    columns:
+      - name: query_id
+        description: Statement that performed the DDL.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: fqn
+        description: Object the DDL acted on.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('int_mdh__decom_scope')
+              field: fqn
+      - name: object_id
+        description: Snowflake's internal identifier for the object the DDL acted on.
+        data_type: number
+      - name: query_start_time
+        description: When the DDL statement started. Drives the incremental watermark.
+        data_type: timestamp_ltz
+      - name: operation_type
+        description: Raw Snowflake operation, e.g. CREATE, REPLACE, ALTER, DROP.
+        data_type: varchar
+      - name: ddl_change_type
+        description: Derived bucket for the kind of change the statement made.
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              values:
+                - swap
+                - drop_object
+                - create_object
+                - replace_object
+                - column_change
+                - comment_only
+                - other
+      - name: creation_mode
+        description: How the object was created, e.g. CREATE or CREATE_OR_REPLACE.
+        data_type: varchar
+      - name: is_swap
+        description: True when the statement was an ALTER TABLE ... SWAP WITH.
+        data_type: boolean
+      - name: swap_target_fqn
+        description: The staging or production counterpart the object was swapped with.
+        data_type: varchar
+      - name: is_schema_change
+        description: True only for genuine structural changes, excluding swaps and comment-only ALTERs.
+        data_type: boolean
+        data_tests:
+          - not_null
+      - name: columns_affected_count
+        description: Number of columns named in the DDL properties payload.
+        data_type: number
+      - name: column_sub_operations
+        description: Per-column sub-operations, e.g. ADD, DROP, ALTER_COLUMN_ALTER_TYPE.
+        data_type: array
+      - name: has_column_added
+        description: Whether any column was added by this statement.
+        data_type: boolean
+      - name: has_column_dropped
+        description: Whether any column was dropped by this statement.
+        data_type: boolean
+      - name: has_column_type_changed
+        description: Whether any column's data type changed.
+        data_type: boolean
+      - name: has_column_comment_changed
+        description: >
+          Whether the statement reset column comments, as dbt's persist_docs does on
+          every run. Excluded from is_schema_change so it does not inflate DDL churn.
+        data_type: boolean
+      - name: user_name
+        description: User that ran the DDL.
+        data_type: varchar
+      - name: query_type
+        description: Statement kind from QUERY_HISTORY, e.g. ALTER_TABLE, CREATE_TABLE.
+        data_type: varchar
+      - name: role_name
+        description: Role the DDL ran under. Distinguishes pipeline DDL from hand-run changes.
+        data_type: varchar
+      - name: warehouse_name
+        description: Warehouse that executed the statement. Null for metadata-only operations.
+        data_type: varchar
+      - name: total_elapsed_milliseconds
+        description: Wall-clock duration of the DDL statement.
+        data_type: number
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - query_id
+            - fqn

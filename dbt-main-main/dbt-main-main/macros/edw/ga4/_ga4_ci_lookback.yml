@@ -1,0 +1,26 @@
+version: 2
+
+macros:
+  - name: ga4_ci_lookback
+    description: >
+      Adds a date filter to GA4 models when running them in the QA environment to limit the
+      amount of data materialized during CI runs. 
+      Only active when target.name == 'qa'.
+
+    arguments:
+      - name: column
+        type: varchar
+        description: The date column to filter on. Defaults to 'event_date' variable.
+
+      - name: days
+        type: integer
+        description: >  
+          Number of days of lookback from CURRENT_DATE. Defaults to the
+          'ga4_ci_lookback_days' variable (15 days if variable not set).
+
+      - name: prefix
+        type: varchar
+        description: >
+          SQL keyword to append before filter. Use 'AND' (default)
+          when appending to an existing WHERE clause, or 'WHERE' when this is the
+          first condition in the filter block.

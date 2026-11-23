@@ -1,0 +1,170 @@
+models:
+- name: mkt_jc_pmg_product_base_ca
+  description: This model serves as the final product base for marketing purposes,
+    ensuring data integrity by checking threshold conditions before loading data from
+    a temporary table. It is used to provide a comprehensive view of product attributes
+    for marketing and analysis.
+  columns:
+  - name: id
+    description: Unique identifier for each product.
+    tests:
+      - not_null
+      - unique
+  - name: title
+    description: The name of the product.
+  - name: description
+    description: Detailed description of the product.
+  - name: g_google_product_category
+    description: Google's product category classification.
+  - name: g_product_type
+    description: Type of product as classified by Google.
+  - name: link
+    description: URL link to the product page.
+  - name: image_link
+    description: URL link to the product image.
+  - name: condition
+    description: Condition of the product, e.g., new or used.
+  - name: price
+    description: Standard price of the product.
+  - name: sale_price
+    description: Discounted price of the product during sales.
+  - name: g_brand
+    description: Brand of the product as recognized by Google.
+  - name: g_mpn
+    description: Manufacturer Part Number as recognized by Google.
+  - name: g_item_group_id
+    description: Identifier for grouping similar product variants.
+  - name: g_gender
+    description: Target gender for the product.
+  - name: g_age_group
+    description: Target age group for the product.
+  - name: g_color
+    description: Color of the product.
+  - name: g_size
+    description: Size of the product.
+  - name: g_availability
+    description: Availability status of the product.
+  - name: cog
+    description: Cost of goods for the product.
+  - name: g_adwords_redirect
+    description: AdWords redirect URL for the product.
+  - name: image_link_ext
+    description: External URL link to additional product images.
+  - name: g_size_type
+    description: Type of size classification for the product.
+  - name: g_availability_date
+    description: Date when the product becomes available.
+  - name: variant
+    description: Variant of the product, if applicable.
+  - name: custom_label_0
+    description: Custom label for additional product categorization.
+  - name: release_date
+    description: Date when the product was released.
+  - name: is_promo
+    description: Indicates if the product is part of a promotion.
+  - name: is_markdown
+    description: Indicates if the product is marked down in price.
+  - name: g_material
+    description: Material composition of the product.
+  - name: g_pattern
+    description: Pattern design of the product.
+  - name: current_season
+    description: Current season for which the product is relevant.
+  - name: categoryheader
+    description: Header category for the product.
+  - name: primary_color
+    description: Primary color of the product.
+  - name: long_desc
+    description: Extended description of the product.
+  - name: long_fit
+    description: Detailed fit information for the product.
+  - name: long_tech
+    description: Technical specifications of the product.
+  - name: is_marketplace
+    description: Indicates if the product is available on a marketplace.
+  - name: shots
+    description: Distinct image shot suffixes parsed from Scene7 URLs (5+6 alphanumeric
+      prefix pattern after s7-img-facade/), from the primary image link and comma-separated
+      extension links, ordered alphabetically.
+  - name: gtin
+    description: GTIN details of the product.
+
+  - name: lily_back_style
+    data_type: varchar
+    description: "The back style attribute from Lily for the product."
+
+  - name: lily_color_family
+    data_type: varchar
+    description: "The color family attribute from Lily for the product."
+
+  - name: lily_coverage
+    data_type: varchar
+    description: "The coverage attribute from Lily for the product."
+
+  - name: lily_denim_color
+    data_type: varchar
+    description: "The denim color attribute from Lily for the product."
+
+  - name: lily_denim_wash
+    data_type: varchar
+    description: "The denim wash attribute from Lily for the product."
+
+  - name: lily_details
+    data_type: varchar
+    description: "The details attribute from Lily for the product."
+
+  - name: lily_embellishments
+    data_type: varchar
+    description: "The embellishments attribute from Lily for the product."
+
+  - name: lily_fabric_content
+    data_type: varchar
+    description: "The fabric content attribute from Lily for the product."
+
+  - name: lily_fabric_quality
+    data_type: varchar
+    description: "The fabric quality attribute from Lily for the product."
+
+  - name: lily_fit
+    data_type: varchar
+    description: "The fit attribute from Lily for the product."
+
+  - name: lily_heel_height
+    data_type: varchar
+    description: "The heel height attribute from Lily for the product."
+
+  - name: lily_length
+    data_type: varchar
+    description: "The length attribute from Lily for the product."
+
+  - name: lily_neck_style
+    data_type: varchar
+    description: "The neck style attribute from Lily for the product."
+
+  - name: lily_occasion
+    data_type: varchar
+    description: "The occasion attribute from Lily for the product."
+
+  - name: lily_rise
+    data_type: varchar
+    description: "The rise attribute from Lily for the product."
+
+  - name: lily_sleeve_length
+    data_type: varchar
+    description: "The sleeve length attribute from Lily for the product."
+
+  - name: lily_sleeve_style
+    data_type: varchar
+    description: "The sleeve style attribute from Lily for the product."
+
+  - name: lily_strap_detail
+    data_type: varchar
+    description: "The strap detail attribute from Lily for the product."
+
+  - name: lily_stretch
+    data_type: varchar
+    description: "The stretch attribute from Lily for the product."
+
+  - name: lily_style
+    data_type: varchar
+    description: "The style attribute from Lily for the product."

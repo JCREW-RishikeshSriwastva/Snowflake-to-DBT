@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_data_science__jcfa_tu_demos
+    description: "TransUnion demographics for J.Crew / Factory master customers. Staged from DS.PUBLIC.JCFA_TU_DEMOS; columns limited to those used by the marketing stored procedures."
+    config:
+      meta:
+        contains_pii: true
+    columns:
+      - name: mastercustomerid
+        data_type: varchar
+        description: "Source column MASTERCUSTOMERID."
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                severity: warn
+      - name: dob
+        data_type: varchar
+        description: "Source column DOB."
+      - name: gender
+        data_type: varchar
+        description: "Source column GENDER."
+      - name: hhi
+        data_type: varchar
+        description: "Source column HHI."
+      - name: marital_status
+        data_type: varchar
+        description: "Source column MARITAL_STATUS."

@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_map__cmappattern
+    description: "stg_map__cmappattern"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for pattern, a surrogate key based on patternid"
+        tests:
+          - unique
+
+      - name: pattern_id
+        data_type: varchar
+        description: '{{doc("map_pattern_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+
+      - name: pattern
+        data_type: varchar
+        description: "pattern name in select statement"

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: int_store__add_hyperion_warehouse_store_numbers
+    description: "This table contains the warehouse data. It has been derived from t_store and dim_retail_calendar as the hyperion data does not contain warehouses."
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Surrogate key generated as a part of incremental strategy."
+
+      - name: date_day
+        data_type: varchar
+        description: "The date in YYYY-MM-DD Format."
+
+      - name: store_number
+        data_type: varchar
+        description: "These store_numbers belong to the Warehouses."
+        data_tests:
+          - not_null
+
+      - name: is_comp_flag
+        data_type: boolean
+        description: "The is_comp_flag is hard coded to TRUE for the Warehouses."
+        data_tests:
+          - not_null
+
+      - name: update_ts
+        data_type: timestamp
+        description: "These timestamp when the model was run."

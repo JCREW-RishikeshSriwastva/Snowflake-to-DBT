@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_sharepoint__event_tracker
+
+    description: "This table contains self-reported store event sales."
+    columns:
+      - name: event_date
+        data_type: date
+        description: '{{ doc("sharepoint_store_event_date") }}'
+
+      - name: store_number
+        data_type: varchar
+        description: '{{ doc("sharepoint_store_number") }}'
+        tests:
+          - not_null
+
+      - name: event_sales
+        data_type: double
+        description: '{{ doc("sharepoint_store_event_sales") }}'
+
+      - name: event_type
+        data_type: string
+        description: '{{ doc("sharepoint_store_event_type") }}'
+
+      - name: appointment_type
+        data_type: string
+        description: '{{ doc("sharepoint_store_appointment_type") }}'
+        
+      - name: appointment_date
+        data_type: date
+        description: '{{ doc("sharepoint_store_appointment_date") }}'
+
+      - name: recap_type
+        data_type: string
+        description: '{{ doc("sharepoint_store_recap_type") }}' 
+        tests:
+          - not_null
+
+      - name: appointment_sales
+        data_type: double
+        description: '{{ doc("sharepoint_store_appointment_sales") }}' 
+       

@@ -1,0 +1,517 @@
+version: 2
+
+models:
+  - name: store
+    description: >
+      store model assembles data primarily from multiple SAP ECC(ERP Central Component) views 
+      materialized from corresponding base tables and brought to Snowflake via SNP Glue.
+      The model is further enriched by the table - store attribute list 
+      materialized into Snowflake via Fivetran by referring to the csv files 
+      dropped on sharepoint by the business.
+      This model has plant information like number, name, type, location details, operating hours, product type etc. 
+      to be further used in downstream marts like dim_location in PowerBI.
+    
+    columns:
+
+      - name: location_key
+        data_type: varchar
+        description: "Surrogate key for store dimension"
+
+      - name: store_number
+        data_type: varchar
+        description: >
+         Store Number is a numerical identifier 
+         of a physical retail store, wholesale location or a warehouse
+         from either of the three brands - JCrew, Factory, Madewell.
+         Legacy Name: plant
+        data_tests:
+          - not_null
+          - unique
+          - dbt_utils.at_least_one # to ensure join with t001w is working fine
+
+      - name: country
+        data_type: varchar
+        description: '{{doc("sap_country")}}'
+
+      - name: distribution_channel
+        data_type: varchar
+        description: '{{doc("sap_distribution_channel")}}'
+        data_tests:
+          - accepted_values:
+              values:
+                [
+                  "W4",
+                  "I4",
+                  "F4",
+                  "I6",
+                  "F6",
+                  "R6",
+                  "W6",
+                  "I0",
+                  "R5",
+                  "I5",
+                  "R3",
+                  "W3"
+                ]
+
+      - name: factcal_id
+        data_type: varchar
+        description: '{{doc("sap_factcal_id")}}'
+
+      - name: latitude
+        data_type: float
+        description: '{{doc("sharepoint_latitude")}}'
+
+      - name: longitude
+        data_type: float
+        description: '{{doc("sharepoint_longitude")}}'
+
+      - name: store_category
+        data_type: varchar
+        description: "Store Category. Legacy Name: plantcat"
+
+      - name: postal_cd
+        data_type: varchar
+        description: '{{doc("sap_postal_code")}}'
+
+      - name: purch_org
+        data_type: varchar
+        description: '{{doc("sap_purchasing_org")}}'
+
+      - name: state
+        data_type: varchar
+        description: '{{doc("sap_state")}}'
+
+      - name: customer_id
+        data_type: varchar
+        description: '{{doc("sap_customer_id")}}. Legacy name - rt_custpl'
+
+      - name: sales_org
+        data_type: varchar
+        description: '{{doc("sap_sales_org")}}. Legacy Name salesorg'
+
+      - name: region_code
+        data_type: varchar
+        description: '{{doc("sap_region_code")}}. Legacy Name - zregion'
+
+      - name: district
+        data_type: varchar
+        description: '{{doc("sap_district")}}. Legacy Name - zdistrict'
+
+      - name: climate_q1_code
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q2_code")}}'
+
+      - name: store_total_size
+        data_type: number
+        description: '{{doc("sap_store_total_size")}}. The legacy name for this field in t_store - zstot_siz'
+        data_tests:
+          - dbt_utils.at_least_one # to ensure join with wrf1 is working fine
+        
+
+      - name: store_opened_date
+        data_type: date
+        description: '{{doc("sap_store_opened_date")}}. Legacy name for this field in t_store - zsd_opnd'
+
+      - name: store_comp_indicator
+        data_type: varchar
+        description: '{{doc("sap_store_comp_indicator")}}'
+
+      - name: store_address
+        data_type: varchar
+        description: "Combination of house number and Store street aka store address"
+
+      - name: city
+        data_type: varchar
+        description: "Store city"
+
+      - name: store_closed_date
+        data_type: date
+        description: '{{doc("sap_store_closed_date")}}. Legacy name for this field in t_store - zsd_close'
+
+      - name: store_opened_year
+        data_type: number
+        description: '{{doc("sap_store_opened_year")}}. Legacy name for this field in t_store - zsyr_opnd'
+
+      - name: climate_q2_code
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q2_code")}}'
+
+      - name: climate_q3_code
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q3_code")}}'
+
+      - name: climate_q4_code
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q4_code")}}'
+
+      - name: telephone_number
+        data_type: varchar
+        description: '{{doc("sap_telephone_number")}}. Legacy Name in t_store - zindict2'
+        data_tests:
+          - dbt_utils.at_least_one # to ensure join with adrc is working fine
+
+      - name: fax_number
+        data_type: varchar
+        description: '{{doc("sap_fax_number")}}. Legacy Name in t_store - zindict3'
+
+      - name: sub_region_code
+        data_type: varchar
+        description: '{{doc("sap_sub_region_code")}}. Legacy Name in t_store - zindict5'
+
+      - name: store_address_number
+        data_type: varchar
+        description: "Store street address number. Known as zindict6 in legacy t_store"
+
+      - name: store_hours_mon
+        data_type: varchar
+        description: '{{doc("sap_store_hours_mon")}}'
+
+      - name: store_hours_tus
+        data_type: varchar
+        description: '{{doc("sap_store_hours_tus")}}'
+
+      - name: store_hours_wed
+        data_type: varchar
+        description: '{{doc("sap_store_hours_wed")}}'
+
+      - name: store_hours_thu
+        data_type: varchar
+        description: '{{doc("sap_store_hours_thu")}}'
+
+      - name: store_hours_fri
+        data_type: varchar
+        description: '{{doc("sap_store_hours_fri")}}'
+
+      - name: store_hours_sat
+        data_type: varchar
+        description: '{{doc("sap_store_hours_sat")}}'
+
+      - name: store_hours_sun
+        data_type: varchar
+        description: '{{doc("sap_store_hours_sun")}}'
+
+      - name: store_preopen_date
+        data_type: date
+        description: "Store Pre-Opening date which is mostly 90 days prior to store opening date"
+
+      - name: comp_code
+        data_type: varchar
+        description: '{{doc("sap_comp_code")}}'
+
+      - name: region_group
+        data_type: varchar
+        description:  "Store Supplier code aka Region group - Lynchburg(LBFAM)/Ashville(AVRMM) with legacy name as zsupp_sl"
+
+      - name: store_currency
+        data_type: varchar
+        description: '{{doc("sap_currency")}}'
+
+      - name: store_language
+        data_type: varchar
+        description: '{{doc("sap_store_language")}}. Legacy name in t_store - langu'
+
+      - name: loc_currency
+        data_type: varchar
+        description: "Store Local Currency"
+
+      - name: store_street_name
+        data_type: varchar
+        description: "Street name of the store location. This is a store-specific rename of the generic street field from the address master. Legacy name: zstreet"
+
+      - name: layout
+        data_type: varchar
+        description: '{{doc("sap_layout")}}. Legacy name - zcrewind'
+
+      - name: time_zone
+        data_type: varchar
+        description: '{{doc("sap_time_zone")}}. Known as zstrzone in legacy t_store'
+
+      - name: snowflake_timezone
+        data_type: varchar
+        description: 'Mapped value of snowflake equivalent timezone'
+        data_tests:
+          - not_null:
+             where: store_opened_date < current_date+120
+            # If this test breaks, it's because there's a new value in the timezone column of stg_sap__adrc. 
+            # That value must be mapped in the timezone_abbreviations seed
+            
+      - name: store_email
+        data_type: varchar
+        description: "Store email address. Legacy Names - zsemail/zindict4"
+        data_tests:
+          - dbt_utils.at_least_one # to ensure join with adr6 is working fine
+
+      - name: concession_group
+        data_type: varchar
+        description: "Legacy Field - c_cusgrp"
+
+      - name: distribution_channel_name
+        data_type: varchar
+        description: '{{doc("sap_distribution_channel_name")}}'
+
+      - name: region
+        data_type: varchar
+        description: '{{doc("sap_region")}}.Known as zregion_t in legacy t_store"'
+
+      - name: district_code
+        data_type: varchar
+        description: '{{doc("sap_district_code")}}'
+
+      - name: district
+        data_type: varchar
+        description: "Store District name/description"
+
+      - name: store_name
+        data_type: varchar
+        description: 'Name of the store. Legacy Name - plant_t'
+
+      - name: sales_org_name
+        data_type: varchar
+        description: '{{doc("sap_sales_org_name")}}'
+
+      - name: climate_q1
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q1")}}'
+        data_tests:
+          - dbt_utils.at_least_one # to ensure join with store_attribute_list is working fine
+
+      - name: climate_q2
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q2")}}'
+
+      - name: climate_q3
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q3")}}'
+
+      - name: climate_q4
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q4")}}'
+
+      - name: climate_q1_code
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q1_code")}}'
+
+      - name: climate_q2_code
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q2_code")}}'
+
+      - name: climate_q3_code
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q3_code")}}'
+
+      - name: climate_q4_code
+        data_type: varchar
+        description: '{{doc("sharepoint_climate_q4_code")}}'
+
+      - name: sub_region
+        data_type: varchar
+        description: '{{doc("sap_sub_region")}}'
+
+      - name: exp_fw_bags
+        data_type: varchar
+        description: '{{doc("sharepoint_exp_fw_bags")}}'
+
+      - name: womens_suiting
+        data_type: varchar
+        description: '{{doc("sharepoint_womens_suiting")}}'
+
+      - name: es_curbside_pick_up_open_date
+        data_type: timestamp_tz
+        description: '{{doc("sharepoint_es_curbside_pick_up_open_date")}}'
+
+      - name: temp_closure_date
+        data_type: timestamp_tz
+        description: '{{doc("sharepoint_temp_closure_date")}}'
+
+      - name: store_level_kids
+        data_type: varchar
+        description: '{{doc("sharepoint_store_level_kids")}}'
+
+      - name: womens_outerwear
+        data_type: varchar
+        description: '{{doc("sharepoint_womens_outerwear")}}'
+
+      - name: womens_swim
+        data_type: varchar
+        description: '{{doc("sharepoint_womens_swim")}}'
+
+      - name: store_concept
+        data_type: varchar
+        description: '{{doc("sharepoint_store_concept")}}'
+
+      - name: w_cash_top
+        data_type: varchar
+        description: '{{doc("sharepoint_w_cash_top")}}'
+
+      - name: mw_luxe
+        data_type: varchar
+        description: '{{doc("sharepoint_mw_luxe")}}'
+
+      - name: mw_sneaker_shop
+        data_type: varchar
+        description: '{{doc("sharepoint_mw_sneaker_shop")}}'
+
+      - name: plus
+        data_type: varchar
+        description: '{{doc("sharepoint_plus")}}'
+
+      - name: store_mall_type
+        data_type: varchar
+        description: '{{doc("sharepoint_store_mall_type")}}'
+
+      - name: women_store_size
+        data_type: number
+        description: '{{doc("sharepoint_women_store_size")}}'
+
+      - name: men_store_size
+        data_type: number
+        description: '{{doc("sharepoint_men_store_size")}}'
+
+      - name: children_store_size
+        data_type: number
+        description: '{{doc("sharepoint_children_store_size")}}'
+
+      - name: store_selling_size
+        data_type: number
+        description: '{{doc("sharepoint_store_selling_size")}}'
+        
+      - name: mens_specialty
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_specialty")}}'
+
+      - name: shorts_group
+        data_type: varchar
+        description: '{{doc("sharepoint_shorts_group")}}'
+
+      - name: mens_suiting
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_suiting")}}'
+
+      - name: mall_rank
+        data_type: varchar
+        description: '{{doc("sharepoint_mall_rank")}}'
+
+      - name: promo_holdout_group
+        data_type: varchar
+        description: '{{doc("sharepoint_promo_holdout_group")}}'
+
+      - name: covid_reopen_date
+        data_type: timestamp_tz
+        description: '{{doc("sharepoint_covid_reopen_date")}}'
+
+      - name: m_cash_top
+        data_type: varchar
+        description: '{{doc("sharepoint_m_cash_top")}}'
+
+      - name: cc_uniform
+        data_type: varchar
+        description: '{{doc("sharepoint_cc_uniform")}}'
+
+      - name: womens_denim_level
+        data_type: varchar
+        description: '{{doc("sharepoint_womens_denim_level")}}'
+
+      - name: covid_close_date
+        data_type: timestamp_tz
+        description: '{{doc("sharepoint_covid_close_date")}}'
+
+      - name: total_level
+        data_type: varchar
+        description: '{{doc("sharepoint_total_level")}}'
+
+      - name: test_group
+        data_type: varchar
+        description: '{{doc("sharepoint_test_group")}}'
+
+      - name: mens_level_balance_of_depts
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_level_balance_of_depts")}}'
+
+      - name: resort
+        data_type: varchar
+        description: '{{doc("sharepoint_resort")}}'
+
+      - name: store_level_men
+        data_type: varchar
+        description: '{{doc("sharepoint_store_level_men")}}'
+
+      - name: temp_reopen_date
+        data_type: timestamp_tz
+        description: '{{doc("sharepoint_temp_reopen_date")}}'
+
+      - name: collab_stores
+        data_type: varchar
+        description: '{{doc("sharepoint_collab_stores")}}'
+
+      - name: store_level_women
+        data_type: varchar
+        description: '{{doc("sharepoint_store_level_women")}}'
+
+      - name: monogram
+        data_type: varchar
+        description: '{{doc("sharepoint_monogram")}}'
+
+      - name: dress_group
+        data_type: varchar
+        description: '{{doc("sharepoint_dress_group")}}'
+
+      - name: segment_traffic
+        data_type: varchar
+        description: '{{doc("sharepoint_segment_traffic")}}'
+
+      - name: comp_noncomp
+        data_type: varchar
+        description: '{{doc("sharepoint_comp_noncomp")}}'
+
+      - name: mens_level_fw
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_level_fw")}}'
+
+      - name: segment_fashion
+        data_type: varchar
+        description: '{{doc("sharepoint_segment_fashion")}}'
+
+      - name: mens_denim_level
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_denim_level")}}'
+
+      - name: assortment_change
+        data_type: varchar
+        description: '{{doc("sharepoint_assortment_change")}}'
+
+      - name: fa_sister_store
+        data_type: varchar
+        description: '{{doc("sharepoint_fa_sister_store")}}'
+
+      - name: jc_sister_store
+        data_type: varchar
+        description: '{{doc("sharepoint_jc_sister_store")}}'
+
+      - name: mw_sister_store
+        data_type: varchar
+        description: '{{doc("sharepoint_mw_sister_store")}}'
+
+      - name: assortment_change
+        data_type: varchar
+        description: '{{doc("sharepoint_assortment_change")}}'
+
+      - name: market
+        data_type: varchar
+        description: '{{doc("sharepoint_market")}}'
+
+      - name: postal_code
+        data_type: varchar
+        description: '{{ doc("sap_postal_code") }}'
+
+      - name: purchasing_org
+        data_type: varchar
+        description: '{{ doc("sap_purchasing_org") }}'
+
+      - name: markdown_transfer_store
+        data_type: varchar
+        description: '{{ doc("sharepoint_markdown_transfer_store") }}'
+
+      - name: updated_at
+        data_type: timestamp_tz
+        description: Timestamp indicating when the dbt model ran to update the record.

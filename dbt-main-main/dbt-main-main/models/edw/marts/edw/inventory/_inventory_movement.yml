@@ -1,0 +1,319 @@
+version: 2
+
+models:
+  - name: inventory_movement
+    description: >
+
+      **Overview**
+
+      Inventory Movement contains all of the data needed to build inventory-related metrics.
+      Contextual data about each inventory movement is included, such as how the movement
+      fits into our organization, when it occurred, its quantity and value, and what kind of
+      movement it is (e.g. a stock transfer).
+
+      **Granularity**
+        
+      The grain of the table is the combination of the material document line item (MSEG), a material and a stock type:
+        client_id
+        material_document_id
+        material_document_year
+        material_line_item_id
+        material_id
+        stock_type
+
+      **Filters**
+        - Only undeleted data from fiscal year 2017 onwards is included.
+          
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "The surrogate key value from the driving staging table (MSEG) and a material and a stock type"
+        tests:
+          - unique:
+              config:
+                where: "last_synced_at >= TO_TIMESTAMP(DATE(SYSDATE()) - 3)"
+      - name: all_movements_prepack_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_all_movements_prepack_transfer_cost') }}"
+      - name: all_movements_prepack_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_all_movements_prepack_transfer_units') }}"
+      - name: all_movements_transfer_amount
+        data_type: decimal
+        description: "{{ doc('inventory_all_movements_transfer_amount') }}"
+      - name: all_movements_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_all_movements_transfer_cost') }}"
+      - name: all_movements_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_all_movements_transfer_units') }}"
+      - name: amount_in_local_currency
+        data_type: decimal
+        description: "{{ doc('sap_amount_in_local_currency') }}"
+      - name: base_uom
+        data_type: varchar
+        description: "{{ doc('sap_base_uom') }}"
+      - name: business_area
+        data_type: varchar
+        description: "{{ doc('sap_business_area') }}"
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id')}}"
+      - name: color_code
+        data_type: varchar
+        description: "{{ doc('sap_material_color_code') }}"
+      - name: company_code
+        data_type: varchar
+        description: '{{doc("sap_company_code")}}'
+      - name: cost_center
+        data_type: varchar
+        description: "{{ doc('sap_cost_center') }}"
+      - name: created_at
+        data_type: timestamp_ntz
+        description: "{{ doc('sap_created_at') }}"
+      - name: currency
+        data_type: varchar
+        description: "{{ doc('sap_currency') }}"
+      - name: customer_id
+        data_type: varchar
+        description: "{{ doc('sap_customer_id') }}"
+      - name: debit_credit_indicator
+        data_type: varchar
+        description: "{{ doc('sap_debit_credit_indicator') }}"
+      - name: delivery_costs_in_local_currency
+        data_type: decimal
+        description: "{{ doc('sap_delivery_costs_in_local_currency') }}"
+      - name: distribution_channel
+        data_type: varchar
+        description: "{{ doc('sap_distribution_channel') }}"
+      - name: document_date
+        data_type: date
+        description: "{{ doc('sap_document_date') }}"        
+      - name: document_posting_date
+        data_type: date
+        description: "{{ doc('sap_document_posting_date') }}"
+      - name: document_posting_year
+        data_type: number
+        description: "{{ doc('sap_document_posting_year') }}"
+      - name: generic_material_id
+        data_type: varchar
+        description: "{{ doc('sap_generic_material_id') }}"
+      - name: gl_account_id
+        data_type: varchar
+        description: "{{ doc('sap_gl_account_id') }}"
+      - name: icx_prepack_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_icx_prepack_transfer_cost') }}"
+      - name: icx_prepack_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_icx_prepack_transfer_units') }}"
+      - name: icx_transfer_amount
+        data_type: decimal
+        description: "{{ doc('inventory_icx_transfer_amount') }}"
+      - name: icx_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_icx_transfer_cost') }}"
+      - name: icx_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_icx_transfer_units') }}"
+      - name: icx_type
+        data_type: varchar
+        description: "{{ doc('inventory_icx_type') }}"
+      - name: is_icx
+        data_type: boolean
+        description: "{{ doc('inventory_is_icx') }}"
+      - name: is_in_transit
+        data_type: boolean
+        description: "{{ doc('inventory_is_in_transit') }}"
+      - name: is_inventory_correction
+        data_type: boolean
+        description: "{{ doc('sap_is_inventory_correction') }}"
+      - name: is_physical_inventory
+        data_type: boolean
+        description: "{{ doc('sap_is_physical_inventory') }}"
+      - name: is_prepack_sku
+        data_type: boolean
+        description: "{{ doc('inventory_is_prepack_sku') }}"
+      - name: is_return
+        data_type: boolean
+        description: "{{ doc('sap_is_return') }}"
+      - name: is_reversal_movement_type
+        data_type: boolean
+        description: "{{ doc('sap_is_reversal_movement_type') }}"
+      - name: is_stock_transfer
+        data_type: boolean
+        description: "{{ doc('sap_is_stock_transfer') }}"
+      - name: issuing_distribution_channel
+        data_type: varchar
+        description: "{{ doc('sap_distribution_channel') }}"
+      - name: issuing_material_id
+        data_type: varchar
+        description: "{{ doc('sap_issuing_material_id') }}"
+      - name: issuing_store_number
+        data_type: varchar
+        description: "{{ doc('sap_issuing_store_number') }}"
+      - name: item_automatically_created
+        data_type: varchar
+        description: "{{ doc('sap_item_automatically_created') }}"
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: markdown_status
+        data_type: varchar
+        description: "{{ doc('edw__markdown_status') }}"
+      - name: material_category
+        data_type: varchar
+        description: '{{doc("sap_material_category")}}'
+      - name: material_document_id
+        data_type: varchar
+        description: "{{ doc('sap_material_document_id')}}"
+      - name: material_document_year
+        data_type: number
+        description: "{{ doc('sap_material_document_year')}}"
+      - name: material_id
+        data_type: varchar
+        description: "{{ doc('sap_material_id') }}"
+      - name: material_line_item_id
+        data_type: number
+        description: "{{ doc('sap_material_line_item_id') }}"
+      - name: miscellaneous_prepack_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_miscellaneous_prepack_transfer_cost') }}"
+      - name: miscellaneous_prepack_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_miscellaneous_prepack_transfer_units') }}"
+      - name: miscellaneous_transfer_amount
+        data_type: decimal
+        description: "{{ doc('inventory_miscellaneous_transfer_amount') }}"
+      - name: miscellaneous_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_miscellaneous_transfer_cost') }}"
+      - name: miscellaneous_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_miscellaneous_transfer_units') }}"
+      - name: movement_indicator
+        data_type: varchar
+        description: "{{ doc('sap_movement_indicator') }}"
+      - name: movement_reason
+        data_type: varchar
+        description: "{{ doc('sap_movement_reason') }}"
+      - name: movement_type
+        data_type: varchar
+        description: "{{ doc('sap_movement_type') }}"
+      - name: net_adjusted_prepack_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_net_adjusted_prepack_transfer_cost') }}"
+      - name: net_adjusted_prepack_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_net_adjusted_prepack_transfer_units') }}"
+      - name: net_adjusted_transfer_amount
+        data_type: decimal
+        description: "{{ doc('inventory_net_adjusted_transfer_amount') }}"
+      - name: net_adjusted_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_net_adjusted_transfer_cost') }}"
+      - name: net_adjusted_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_net_adjusted_transfer_units') }}"
+      - name: original_retail_price
+        data_type: decimal
+        description: "{{doc('sap_original_retail_price')}}"
+      - name: posting_string_for_quantities
+        data_type: varchar
+        description: "{{ doc('sap_posting_string_for_quantities') }}"
+      - name: prepack_material_id
+        data_type: varchar
+        description: "{{ doc('sap_prepack_material_id') }}"
+      - name: profit_center
+        data_type: varchar
+        description: "{{ doc('sap_profit_center') }}"
+      - name: purchase_document_id
+        data_type: varchar
+        description: "{{ doc('sap_purchase_document_id') }}"
+      - name: purchase_line_item_id
+        data_type: number
+        description: "{{ doc('sap_purchase_line_item_id') }}"
+      - name: quantity
+        data_type: number
+        description: "{{ doc('sap_quantity') }}"
+      - name: received_prepack_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_received_prepack_transfer_cost') }}"
+      - name: received_prepack_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_received_prepack_transfer_units') }}"
+      - name: received_transfer_amount
+        data_type: decimal
+        description: "{{ doc('inventory_received_transfer_amount') }}"
+      - name: received_transfer_cost
+        data_type: decimal
+        description: "{{ doc('inventory_received_transfer_cost') }}"
+      - name: received_transfer_units
+        data_type: number
+        description: "{{ doc('inventory_received_transfer_units') }}"
+      - name: sales_line_item_id
+        data_type: number
+        description: "{{ doc('sap_sales_line_item_id') }}"
+      - name: sales_order_id
+        data_type: varchar
+        description: "{{ doc('sap_sales_order_id') }}"
+      - name: sales_organization
+        data_type: varchar
+        description: "{{doc('sap_sales_organization')}}"
+      - name: season_code
+        data_type: varchar
+        description: "{{ doc('sap_season_code') }}"
+      - name: season_year
+        data_type: number
+        description: "{{ doc('sap_season_year') }}"
+      - name: size
+        data_type: varchar
+        description: "{{ doc('sap_size') }}"
+      - name: special_stock_indicator
+        data_type: varchar
+        description: "{{ doc('sap_special_stock_indicator') }}"
+      - name: stock_cost
+        data_type: decimal
+        description: "{{ doc('sap_amount_in_local_currency') }}"
+      - name: stock_delivery_costs_in_local_currency
+        data_type: decimal
+        description: "{{ doc('sap_delivery_costs_in_local_currency') }}"
+      - name: stock_quantity
+        data_type: number
+        description: "{{ doc('sap_quantity') }}"
+      - name: stock_retail_value
+        data_type: decimal
+        description: "{{ doc('inventory_stock_retail_value') }}"
+      - name: stock_type
+        data_type: varchar
+        description: "{{ doc('sap_stock_type') }}"
+      - name: stock_value_at_sales_prices_excluding_vat
+        data_type: decimal
+        description: "{{ doc('sap_value_at_sales_prices_excluding_vat') }}"
+      - name: stock_value_at_sales_prices_including_vat
+        data_type: decimal
+        description: "{{ doc('sap_value_at_sales_prices_including_vat') }}"
+      - name: storage_location
+        data_type: varchar
+        description: "{{ doc('sap_storage_location') }}"
+      - name: store_category
+        data_type: varchar
+        description: "{{ doc('sap_store_category') }}"
+      - name: store_number
+        data_type: varchar
+        description: "{{ doc('sap_store_number') }}"
+      - name: ticket_price
+        data_type: decimal
+        description: "{{ doc('sap_ticket_price') }}"
+      - name: updated_at
+        data_type: timestamp_ltz
+        description: "{{ doc('inventory_updated_at') }}"
+      - name: value_at_sales_prices_excluding_vat
+        data_type: decimal
+        description: "{{ doc('sap_value_at_sales_prices_excluding_vat') }}"
+      - name: value_at_sales_prices_including_vat
+        data_type: decimal
+        description: "{{ doc('sap_value_at_sales_prices_including_vat') }}"
+      - name: vendor_id
+        data_type: varchar
+        description: "{{ doc('sap_vendor_id') }}"

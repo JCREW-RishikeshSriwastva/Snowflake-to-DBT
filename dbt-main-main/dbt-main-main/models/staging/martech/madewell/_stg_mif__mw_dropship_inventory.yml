@@ -1,0 +1,30 @@
+models:
+- name: stg_mif__mw_dropship_inventory
+  description: This model provides a filtered view of the dropship inventory data,
+    excluding records marked as deleted. It is used to maintain an up-to-date inventory
+    list for dropshipping operations.
+  columns:
+  - name: _fivetran_id
+    description: A unique identifier for the record, used for tracking changes.
+  - name: create_date
+    description: The date and time when the inventory record was created.
+  - name: gtin
+    description: The Global Trade Item Number associated with the inventory item.
+  - name: inventory
+    description: The quantity of the item available in inventory.
+  - name: upc
+    description: The Universal Product Code for the inventory item.
+  - name: last_modified_date
+    description: The date and time when the inventory record was last modified.
+  - name: sku
+    description: The Stock Keeping Unit identifier for the inventory item.
+    tests:
+      - unique
+      - not_null
+  - name: variant
+    description: The variant of the inventory item, if applicable.
+  - name: is_deleted
+    description: Indicates whether the record has been marked as deleted.
+  - name: synced_at
+    description: The timestamp when the record was last synced, including timezone
+      information.

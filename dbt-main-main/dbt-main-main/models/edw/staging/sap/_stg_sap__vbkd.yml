@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_sap__vbkd
+    description: "Extracts and stages SAP sales document item conditions data from the VBKD table, including pricing and discounts for sales order items."
+    columns:
+      - name: ship_to_order_number
+        description: "{{ doc('sap_ship_to_order_number') }}"
+        tests:
+          - not_null
+
+      - name: sold_to_order_number
+        description: "{{ doc('sap_sold_to_order_number') }}" 
+        tests:
+          - not_null
+
+      - name: sales_document_id
+        description: "{{ doc('sap_sales_document_id') }}"
+        tests:
+          - not_null
+
+      - name: sales_line_item_number
+        description: "{{ doc('sap_sales_line_item_number') }}"
+        tests:
+          - not_null
+
+      - name: billing_date
+        description: "{{ doc('sap_billing_date') }}"
+
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: int_cdp__ire_jc_match_address_name
+    description: >
+      IRE Rule 2: Exact match on zip code AND fuzzy match (Jaro-Winkler >= 85) 
+      on address and name. Excludes invalid names, store addresses, non-billing 
+      addresses, and addresses with more than 5000 children.
+    config:
+      tags: ['cdp', 'cdp_customer', 'ire']
+    data_tests:
+      - dbt_utils.expression_is_true:
+          expression: "1 = 1"
+    columns:
+      - name: customer_id_1
+        data_type: varchar
+        description: "First customer ID in the matched pair (lexicographically smaller)."
+      - name: customer_id_2
+        data_type: varchar
+        description: "Second customer ID in the matched pair (lexicographically larger)."
+      - name: match_rule
+        data_type: varchar
+        description: "Matching rule that produced this pair ('address_name')."

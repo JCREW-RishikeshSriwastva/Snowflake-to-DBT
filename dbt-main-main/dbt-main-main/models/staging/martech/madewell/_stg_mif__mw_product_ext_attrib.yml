@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_mif__mw_product_ext_attrib
+    description: "The product ext attribute table for MW"
+    columns:
+      - name: style
+        description: Unique identifier for Madewell styles, ensuring each style is distinct and valid.
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      - name: thirddpartybrand
+        description: The merchant brand associated with each style.
+      - name: country_ship_restrict
+        description: Countries where shipping is restricted for the style.
+      - name: styled_with_skus
+        description: SKUs that are styled together with the main product.
+      - name: ship_method_restrict
+        description: Shipping methods that are restricted for the style.
+
+      - name: long_description_tech
+        data_type: varchar
+        description: "Tech long description of style."
+      
+      - name: long_description_fit
+        data_type: varchar
+        description: "Fit Long description of style."

@@ -1,0 +1,63 @@
+models:
+- name: stg_mao__pay_billing_address
+  description: >
+    MAO payment billing addresses (PII) linked to payment methods and headers.
+  columns:
+  - name: payment_billing_address_pk
+    description: "Billing address PK tied to the payment method (one address per method)."
+    data_tests:
+      - not_null
+  - name: address_address1
+    description: "First line of the billing address."
+  - name: address_address3
+    description: "Third line of the billing address, if applicable."
+  - name: address_phone
+    description: "Phone number associated with the billing address."
+  - name: address_lastname
+    description: "Last name of the individual associated with the billing address."
+  - name: updated_by
+    description: "User or service that last updated the MAO record."
+  - name: purge_date
+    description: "Date and time when the record is scheduled for purging."
+  - name: org_id
+    description: "MAO organization id for the tenant/brand owning this record."
+  - name: address_email
+    description: "Email address associated with the billing address."
+  - name: address_country
+    description: "Country of the billing address."
+  - name: context_id
+    description: "MAO context / environment id on the billing address."
+  - name: address_county
+    description: "County of the billing address."
+  - name: created_by
+    description: "MAO user id that created the order header (join key to org_user)."
+  - name: address_address2
+    description: "Second line of the billing address."
+  - name: process
+    description: "MAO process name that last touched the record."
+  - name: address_firstname
+    description: "First name of the individual associated with the billing address."
+  - name: address_state
+    description: "State of the billing address."
+  - name: payment_method_pk
+    description: "MAO payment method PK for this transaction (nullable on header-only orphans)."
+  - name: address_city
+    description: "City of the billing address."
+  - name: version
+    description: "Optimistic-lock version of the MAO row."
+  - name: _fivetran_deleted
+    description: "True when Fivetran soft-deleted the source row."
+  - name: address_postalcode
+    description: "Postal code of the billing address, standardized to uppercase."
+  - name: created_at_utc
+    description: "Source created timestamp in UTC."
+  - name: updated_at_utc
+    description: "Source updated timestamp in UTC."
+  - name: _fivetran_synced_utc
+    description: "Fivetran sync timestamp in UTC."
+  - name: created_at
+    description: "Source create timestamp for the section entity (line / charge / tax / payment method)."
+  - name: updated_at
+    description: "Updated timestamp converted to America/New_York for reporting."
+  - name: _fivetran_synced
+    description: "Fivetran sync timestamp for the VAS instruction row."

@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_hyperion__store_comp
+    description: "Stage model of the Store Comp data coming in from Hyperion."
+    data_tests:
+      - dbt_utils.expression_is_true:
+          expression: "ARRAY_SIZE(SPLIT(point_of_view, ',')) = 8"
+          config:
+            severity: error
+            name: point_of_view_has_8_segments
+    columns:
+      - name: period_day
+        data_type: varchar
+        description: "This column is used to store the period or date for which the data is relevant."
+        data_tests:
+          - not_null
+
+      - name: ac_comp_flag
+        data_type: varchar
+        description:
+          "This column is a comparision flag. It is hardcoded as 1 but the actual is_comp_flag is derived from point_of_view post pivot Not making any changes
+          as this column is not relevant."
+
+      - name: point_of_view
+        data_type: varchar
+        description: "This column stores the perspective or context from which the data is being analyzed."
+        data_tests:
+          - not_null
+
+      - name: data_load_cube_name
+        data_type: varchar
+        description: "This column  stores the name of the data cube or data set that was loaded into the table."
+        data_tests:
+          - not_null
+
+      - name: update_ts
+        data_type: timestamp
+        description: "Timstamp when the model was run."

@@ -1,0 +1,30 @@
+version: 2
+
+macros:
+  - name: day_name
+    description: accepts a numerical representation of the day and returns the name.
+    arguments:
+      - name: day_of_week
+        description: a numerical representation of the day of the week
+      - name: offset
+        description: optional offset. Some packages index sunday as 0 while some index sunday as 1 (defaults to 0)
+
+  - name: abbreviate_day
+    description: Converts full name to the abbreviated name
+    arguments:
+      - name: day_name
+        description: a full name of the day of the week
+
+  - name: day_number
+    description: accepts a text representation of the day and returns the number
+    arguments:
+      - name: day_name
+        description: a full name of the day of the week
+      - name: offset
+        description: optional offset. Some packages index sunday as 0 while some index sunday as 1 (defaults to 0)
+
+  - name: is_weekday
+    description: returns true if the day is a weekday
+    arguments:
+      - name: day_name
+        description: a full name of the day of the week

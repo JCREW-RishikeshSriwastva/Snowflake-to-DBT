@@ -1,0 +1,255 @@
+version: 2
+
+models:
+  - name: stg_sap__mara
+    description: >
+      **Purpose**:
+      MARA is the core product master that defines each material (product or component) at a global level. 
+      The row provides global (non-plant-specific) product attributes such as units, hierarchy, type, and identifiers.
+
+      **Grain**:
+      One row represents one material master record per client: MANDT + MATNR (client_id + material_id). 
+
+      **Common Joins**:
+      - MAKT (Material Descriptions): add language-specific product names. Join on MAKT.MANDT = MARA.MANDT (client_id) and MAKT.MATNR = MARA.MATNR (material_id).
+      - MARC (Material–Plant): get plant/site-specific settings. Join on MARC.MANDT = MARA.MANDT (client_id) and MARC.MATNR = MARA.MATNR (material_id); then analyze by MARC.WERKS (store_number).
+      - MBEW (Material Valuation): add current unit cost by valuation area. Join on MBEW.MANDT = MARA.MANDT (client_id) and MBEW.MATNR = MARA.MATNR (material_id); value area via MBEW.BWKEY (store_number) and optional MBEW.BWTAR (valuation_type).
+      - MARD (Storage Location Stock): combine on‑hand quantities with product attributes. Join on MARD.MANDT = MARA.MANDT (client_id) and MARD.MATNR = MARA.MATNR (material_id); quantities by MARD.WERKS (store_number) and MARD.LGORT (storage_location).
+      - MSEG (Material Document Items): analyze movements by product. Join on MSEG.MANDT = MARA.MANDT (client_id) and MSEG.MATNR = MARA.MATNR (material_id); movement context uses MSEG.WERKS (store_number) and BWART (movement_type).
+      - MVKE (Sales Org Data): get sales‑related settings (pricing/sales org). Join on MVKE.MANDT = MARA.MANDT (client_id) and MVKE.MATNR = MARA.MATNR (material_id); sales org via MVKE.VKORG and MVKE.VTWEG.
+      - T134 (Material Types), T023 (Material Groups), T179 (Product Hierarchy): decode master data attributes. Join via MARA.MTART (material_type), MARA.MATKL (material_group_code), MARA.PRDHA (product_hierarchy).
+      - MEAN (EAN/GTINs, if used): enrich alternate barcodes. Join on MEAN.MANDT = MARA.MANDT (client_id) and MEAN.MATNR = MARA.MATNR (material_id); EAN via MEAN.EAN11 (→ eanupc/trade_item_id).
+
+      **SAP Module**:
+      Materials Management (Logistics – General). 
+      MARA is shared across modules and is frequently used with Sales & Distribution, Production Planning, and Finance for cross‑process product reporting.
+    
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for SAP MARA, a surrogate key based on MATNR and MANDT."
+        data_tests:
+          - unique:
+              config:
+                where: "is_deleted = false"
+          
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id')}}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              row_condition: "is_deleted = false"
+
+      - name: material_id
+        data_type: varchar
+        description: "{{ doc('sap_material_id') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              row_condition: "is_deleted = false"
+
+      - name: material_category
+        data_type: varchar
+        description: '{{doc("sap_material_category")}}'
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_equal:
+              value: 2
+              row_condition: "is_deleted = false"
+
+      - name: parent_material_id
+        data_type: varchar
+        description: "{{ doc('sap_parent_material_id') }}"
+
+      - name: prepack_generic_material_id
+        data_type: varchar
+        description: "{{ doc('sap_prepack_generic_material_id') }}"
+
+      - name: eanupc
+        data_type: varchar
+        description: "{{ doc('sap_eanupc') }}"
+
+      - name: eanupc_padded
+        data_type: varchar
+        description: "{{ doc('sap_eanupc') }}. Left padded with 0 to 12 digits"
+
+      - name: season_code
+        data_type: varchar
+        description: "{{ doc('sap_season_code') }}"
+      - name: season_year
+        data_type: number
+        description: "{{ doc('sap_season_year') }}"
+      - name: color_code
+        data_type: varchar
+        description: "{{ doc('sap_material_color_code') }}"
+
+      - name: merch_categorization_subclass
+        data_type: varchar
+        description: "Merchandise categorization subclass based on material group (MATKL)."
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              row_condition: "is_deleted = false"
+
+      - name: base_uom
+        data_type: varchar
+        description: "{{ doc('sap_base_uom') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 3
+              row_condition: "is_deleted = false"
+
+      - name: created_at_date
+        data_type: date
+        description: "{{ doc('sap_created_at_date') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              row_condition: "is_deleted = false"
+
+      - name: created_by
+        data_type: varchar
+        description: "{{ doc('sap_created_by') }}"
+
+      - name: product_division
+        data_type: varchar
+        description: "{{ doc('sap_product_division') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 2
+              row_condition: "is_deleted = false"
+
+      - name: trade_item_id
+        data_type: varchar
+        description: "{{ doc('sap_trade_item_id') }}"
+
+      - name: industry_sector
+        data_type: varchar
+        description: "{{ doc('sap_industry_sector') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 1
+              row_condition: "is_deleted = false"
+
+      - name: material_group_code
+        data_type: varchar
+        description: "{{ doc('sap_material_group_code') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              row_condition: "is_deleted = false"
+      - name: style_material_id
+        data_type: varchar
+        description: "{{ doc('sap_style_material_id') }}"
+
+      - name: weight_unit
+        data_type: varchar
+        description: "{{ doc('sap_weight_unit') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 3
+              row_condition: "is_deleted = false"
+
+      - name: fabric
+        data_type: varchar
+        description: "{{ doc('sap_fabric') }}"
+
+      - name: group_silhouette
+        data_type: varchar
+        description: "{{ doc('sap_group_silhouette') }}"
+
+      - name: silhouette
+        data_type: varchar
+        description: "{{ doc('sap_silhouette') }}"
+
+      - name: size
+        data_type: varchar
+        description: "{{ doc('sap_size') }}"
+
+      - name: comp_price
+        data_type: number
+        description: "{{ doc('sap_comp_price') }}"
+
+      - name: treatment
+        data_type: varchar
+        description: "{{ doc('sap_treatment') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 4
+              row_condition: "is_deleted = false"
+
+      - name: product_development_id
+        data_type: varchar
+        description: "{{ doc('sap_product_development_id') }}"
+
+      - name: net_weight
+        data_type: number
+        description: "{{ doc('sap_net_weight') }}"
+
+      - name: product_hierarchy
+        data_type: varchar
+        description: "{{ doc('sap_product_hierarchy') }}"
+
+      - name: procurement_rule
+        data_type: varchar
+        description: "{{ doc('sap_procurement_rule') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 1
+              row_condition: "is_deleted = false"
+
+      - name: season_factory
+        data_type: varchar
+        description: "{{ doc('sap_season_factory') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 4
+              row_condition: "is_deleted = false"
+
+      - name: item_category_group
+        data_type: varchar
+        description: "{{ doc('sap_item_category_group') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 4
+              row_condition: "is_deleted = false"
+
+      - name: is_deleted
+        data_type: boolean
+        description: "{{ doc('sap_is_deleted') }}"
+
+      - name: material_type
+        data_type: varchar
+        description: "{{ doc('sap_material_type') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 4
+              row_condition: "is_deleted = false"
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: gross_weight
+        data_type: number
+        description: "{{ doc('sap_gross_weight') }}"
+      - name: source_of_supply
+        data_type: varchar
+        description: "{{ doc('sap_source_of_supply') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 1
+              row_condition: "is_deleted = false"
+      - name: extended_size
+        data_type: varchar
+        description: "{{ doc('sap_extended_size') }}"
+      - name: price_band_category
+        data_type: varchar
+        description: "{{ doc('sap_price_band_category') }}"
+        data_tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              max_value: 2
+              row_condition: "is_deleted = false"
+      - name: is_basic
+        data_type: boolean
+        description: "{{ doc('sap_is_basic') }}"

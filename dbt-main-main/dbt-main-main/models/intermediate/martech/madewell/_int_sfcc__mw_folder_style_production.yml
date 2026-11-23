@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: int_sfcc__mw_folder_style_production
+    description: "Intermediate model of Madewell style production folder"
+    columns:
+      - name: style
+        data_type: varchar
+        description: "Product's Style & Color combination."
+        tests:
+          - not_null
+
+      - name: folder_id
+        data_type: varchar
+        description: "Style's folder id."
+        tests:
+          - not_null:
+              config:
+                severity: warn

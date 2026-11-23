@@ -1,0 +1,189 @@
+version: 2
+
+models:
+  - name: mkt_mw_pmg_product_base_en_temp
+    description: "Madewell Martech Mart table for PMG Product Base US Feed."
+    columns:
+      - name: sku
+        data_type: varchar
+        description: "Product SKU ID."
+        tests:
+          - unique
+          - not_null
+
+      - name: title
+        data_type: varchar
+        description: "Title of the Product."
+
+      - name: desc
+        data_type: varchar
+        description: "Description of the Product."
+
+      - name: type
+        data_type: varchar
+        description: "Product's category."
+
+      - name: type2
+        data_type: varchar
+        description: "Product's category."
+
+      - name: link
+        data_type: varchar
+        description: "URL of the product."
+
+      - name: image
+        data_type: varchar
+        description: "Image link of the product."
+        tests:
+          - not_null
+
+      - name: condition
+        data_type: varchar
+        description: "Condition of product."
+
+      - name: price
+        data_type: number
+        description: "Price of the product."
+
+      - name: sale_price
+        data_type: number
+        description: "Sale price of the product."
+
+      - name: brand
+        data_type: varchar
+        description: "Brand of the product."
+
+      - name: mpn
+        data_type: varchar
+        description: "Product MPN."
+
+      - name: style
+        data_type: varchar
+        description: "Product's style code."
+
+      - name: gender
+        data_type: varchar
+        description: "Product's gender classification."
+
+      - name: age_group
+        data_type: varchar
+        description: "Product's age group."
+
+      - name: color
+        data_type: varchar
+        description: "Product's colour information."
+
+      - name: size
+        data_type: varchar
+        description: "Product's size information."
+
+      - name: availability
+        data_type: varchar
+        description: "Product's availibility."
+
+      - name: cost
+        data_type: number
+        description: "Cost of the product."
+
+      - name: adwords_url
+        data_type: varchar
+        description: "Product's adwords url."
+
+      - name: image_ext
+        data_type: varchar
+        description: "Product's image link ext."
+
+      - name: size_type
+        data_type: varchar
+        description: "Product's size type."
+
+      - name: availability_date
+        data_type: varchar
+        description: "Product's availability date."
+
+      - name: gtin
+        data_type: varchar
+        description: "Product's varient information."
+
+      - name: custom
+        data_type: varchar
+        description: "Custom label for Swimwear."
+
+      - name: shots
+        data_type: varchar
+        description: "Product's available shots."
+
+      - name: is_marketplace
+        data_type: varchar
+        description: "Marketplace product identifier."
+
+      - name: average_user_rating
+        data_type: number
+        description: "Average user rating."
+
+      - name: total_reviews
+        data_type: number
+        description: "Total reviews."
+
+      - name: default_color_code
+        data_type: varchar
+        description: "Product's default color code."
+
+      - name: is_final_sale
+        data_type: varchar
+        description: "Product's final sale flag."
+      
+      - name: online_from
+        data_type: varchar
+        description: "Product's debut date."
+
+      - name: family_id
+        data_type: varchar
+        description: "product's family id."
+
+      - name: consumer_notice
+        description: consumer notice for the product.
+      - name: lily_back_style
+        description: The back style attribute from Lily for the product.
+      - name: lily_color_family
+        description: The color family attribute from Lily for the product.
+      - name: lily_coverage
+        description: The coverage attribute from Lily for the product.
+      - name: lily_denim_color
+        description: The denim color attribute from Lily for the product.
+      - name: lily_denim_wash
+        description: The denim wash attribute from Lily for the product.
+      - name: lily_details
+        description: The details attribute from Lily for the product.
+      - name: lily_embellishments
+        description: The embellishments attribute from Lily for the product.
+      - name: lily_fabric_content
+        description: The fabric content attribute from Lily for the product.
+      - name: lily_fabric_quality
+        description: The fabric quality attribute from Lily for the product.
+      - name: lily_fit
+        description: The fit attribute from Lily for the product.
+      - name: lily_heel_height
+        description: The heel height attribute from Lily for the product.
+      - name: lily_length
+        description: The length attribute from Lily for the product.
+      - name: lily_material
+        description: The material attribute from Lily for the product.
+      - name: lily_neck_style
+        description: The neck style attribute from Lily for the product.
+      - name: lily_occasion
+        description: The occasion attribute from Lily for the product.
+      - name: lily_patterns_print
+        description: The patterns and prints attribute from Lily for the product.
+      - name: lily_rise
+        description: The rise attribute from Lily for the product.
+      - name: lily_sleeve_length
+        description: The sleeve length attribute from Lily for the product.
+      - name: lily_sleeve_style
+        description: The sleeve style attribute from Lily for the product.
+      - name: lily_strap_detail
+        description: The strap detail attribute from Lily for the product.
+      - name: lily_stretch
+        description: The stretch attribute from Lily for the product.
+      - name: lily_style
+        description: The style attribute from Lily for the product.

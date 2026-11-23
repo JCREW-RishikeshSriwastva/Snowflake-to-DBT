@@ -1,0 +1,97 @@
+version: 2
+
+models:
+  - name: int_sales__calculate_retail_receipts
+    description: |
+      Core transformation model that reconstructs T_SALES_PAYMENT (SAP BW InfoCube Z_C07_15)
+      from ECC source tables. Replaces the BW transformation chain (8 cube-to-cube flows + 1 datasource)
+      with a single dbt model.
+
+      Source: stg_sap__s120 (POS Communication)
+      Lookups: stg_sap__mara (season), stg_sap__zposappt (appointment flags)
+
+      Transformation logic:
+        - Direct field pass-through from S120 with semantic renaming
+        - S120 already stores correct sign for returns/cancellations (no sign-flip needed)
+        - SALE_HOUR derivation from transaction time
+        - Season code/year from MARA material master
+        - Client/Appointment/Event flags from ZPOSAPPT
+        - Measures stored in document currency only; USD conversion owned by BI semantic layer
+
+      Known gaps (BW-derived fields set to NULL):
+        - markdown_status: BW price comparison logic (requires BW team input)
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - store_number
+            - posting_date
+            - material_id
+            - receipt_number
+            - pos_register_number
+            - condition_type
+            - condition_sequence_number
+          config:
+            severity: warn
+    columns:
+      - name: store_number
+        description: Store / Plant code (WERKS)
+        data_tests:
+          - not_null
+      - name: posting_date
+        description: POS transaction posting date
+        data_tests:
+          - not_null
+      - name: material_id
+        description: SAP material / article number (alphanumeric, no zero-padding)
+        data_tests:
+          - not_null
+      - name: receipt_number
+        description: POS receipt number (15-char zero-padded)
+        data_tests:
+          - not_null
+      - name: pos_register_number
+        description: POS register / terminal number (10-char zero-padded)
+        data_tests:
+          - not_null
+      - name: condition_type
+        description: Condition type (KSCHL) — grain key
+        data_tests:
+          - not_null
+      - name: condition_sequence_number
+        description: Condition sequence number — grain key
+        data_tests:
+          - not_null
+      - name: distribution_channel
+        description: Distribution channel (F4=Factory, R3=Retail, R6=Outlet)
+        data_tests:
+          - not_null
+      - name: document_currency
+        description: Document currency code (original transaction currency)
+        data_tests:
+          - not_null
+      - name: net_sales_excluding_tax
+        description: Net sales excluding tax in document currency. Already signed — negative for returns.
+      - name: net_sales_including_tax
+        description: Net sales including tax in document currency. Already signed — negative for returns.
+      - name: sales_cost
+        description: Sales cost value in document currency. Already signed.
+      - name: tender
+        description: Tender / means of payment amount in document currency. Already signed.
+      - name: commission
+        description: Commission amount in document currency. Already signed.
+      - name: price_reduction
+        description: Price reduction / markdown amount in document currency. Already signed.
+      - name: price_difference
+        description: Price difference POS retail vs R/3 in document currency. Already signed.
+      - name: sales_base_quantity
+        description: Sales quantity in base unit of measure (UMSMNG). Already signed.
+      - name: sales_quantity
+        description: Sales quantity in sales unit (VKMNG). Already signed.
+      - name: condition_count
+        description: Number of pricing conditions (ANZCOND).
+      - name: receipt_item_count
+        description: Number of receipt line items (BONPOS).
+      - name: transaction_count
+        description: Number of POS transactions (AZBON).
+      - name: bonus_buy_coupon_number
+        description: "Bonus buy coupon number (ZBBYCPNUM). Derived from store_promo_code: numeric values LPAD to 12 chars, non-numeric = NULL."

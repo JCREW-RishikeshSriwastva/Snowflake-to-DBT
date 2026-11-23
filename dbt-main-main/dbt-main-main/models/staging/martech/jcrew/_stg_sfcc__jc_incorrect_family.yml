@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_sfcc__jc_incorrect_family
+    description: "Stage model of JCrew incorrect family ids, derived from SFCC file \"Products_with_incorrect_familyId_Jcrew_US.csv\"."
+    columns:
+      - name: family_detail
+        data_type: varchar
+        description: "Bad merged family Ids"
+        tests:
+          - not_null
+          - unique

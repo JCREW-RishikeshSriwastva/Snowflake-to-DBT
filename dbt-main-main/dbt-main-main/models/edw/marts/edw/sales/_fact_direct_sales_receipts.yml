@@ -1,0 +1,112 @@
+version: 2
+
+models:
+  - name: fact_direct_sales_receipts
+    description: |
+      Direct (MAO / OMS) payment receipts fact. Peer of fact_retail_sales_receipts (POS).
+
+      Rebuilds EDW.ANALYTICS.T_PAYMENT_ALL (BW ADSO /BIC/ZADSO_19A2).
+
+      Grain: payment_transaction_pk + brand_id.
+      BW also had ZCCD_ID in the key; omitted here because it is always NULL for MAO.
+
+      MAO decode logic lives in int_sales__calculate_direct_receipts.
+
+      First build / full refresh: MAO ∪ legacy T_Payment_All rows whose
+      payment_transaction_pk is not in MAO. Incremental: MAO merge only.
+      PCI fields (token, account, expiry, name) are excluded.
+    columns:
+      - name: payment_transaction_key
+        description: Surrogate merge key — hash of (payment_transaction_pk, brand_id).
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "payment_date >= dateadd('day', -30, current_date())"
+
+      - name: payment_transaction_pk
+        description: MAO payment transaction PK (unpadded).
+        data_tests:
+          - not_null
+
+      - name: brand_id
+        description: Brand from stg_mao__ord_order (J / F / M).
+        data_tests:
+          - accepted_values:
+              values: ['J', 'F', 'M']
+              config:
+                severity: warn
+
+      - name: order_pk
+        description: ORD_ORDER.PK via order_id join (unpadded).
+
+      - name: order_id
+        description: Business order id from payment header / transaction.
+
+      - name: payment_method_pk
+        description: FK to stg_mao__pay_payment_method.
+
+      - name: payment_header_pk
+        description: FK to stg_mao__pay_payment_header.
+
+      - name: card_type
+        description: UPPER(MAO card_type). Maps to T_ ZCCDBRAND.
+
+      - name: payment_type
+        description: Raw MAO payment_type (not BW CCD/PPL abbrev).
+
+      - name: payment_group
+        description: >
+          Derived — ApplePay override else UPPER(REPLACE(payment_type, ' ', '')).
+          Maps to T_ ZPY_GRP.
+
+      - name: payment_state_code
+        description: >
+          Derived from transaction_type + payment_response_status
+          (BIL / CAN / AUT / CRD / INV). Maps to T_ ZSTATE_CD.
+          NULL when the combination has no BW code: failed or abandoned authorizations,
+          failed refunds / reversals, return credits, balance checks.
+          T_PAYMENT_ALL only holds transactions of orders that settled (BIL); to match BW,
+          restrict to orders with a BIL transaction.
+
+      - name: payment_close_result_code
+        description: >
+          Derived — Closed+Success→S, Closed+Failure→F, else NULL.
+          Maps to T_ ZCCT_CD.
+
+      - name: transaction_type
+        description: Raw MAO transaction_type (Settlement, Authorization, …).
+
+      - name: payment_response_status
+        description: MAO payment_response_status (Success / Failure / …).
+
+      - name: status
+        description: MAO transaction status (Open / Closed / …).
+
+      - name: processed_amount
+        description: MAO processed_amount (one row per payment_transaction_pk).
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: payment_date
+        description: Eastern calendar date of transaction_date.
+
+      - name: create_date
+        description: Eastern calendar date of created_at.
+
+      - name: currency_code
+        description: Method currency_code, default USD.
+
+      - name: row_source
+        description: mao or t_payment_all.
+        data_tests:
+          - accepted_values:
+              values: ['mao', 't_payment_all']
+
+      - name: created_at
+        description: First load timestamp (merge_exclude_columns).
+
+      - name: updated_at
+        description: Source updated_at (MAO) or T_ UPDATE_TS (legacy); used for incremental watermark.

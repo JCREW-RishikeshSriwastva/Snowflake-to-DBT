@@ -1,0 +1,235 @@
+version: 2
+
+models:
+  - name: date_shifted
+    description: PBI date view that only includes the shifted calendar for LY and LLY dates
+    columns: 
+      - name: Date Key
+        data_type: number
+        description: '{{ doc("datetime_date_key")}}'
+        quote: true
+        tests:
+          - not_null
+    
+      - name: Date
+        data_type: date
+        description: '{{ doc("datetime_calendar_date")}}'
+        quote: true
+        tests:
+          - not_null
+    
+      - name: FY Day Sort
+        data_type: number
+        description: '{{ doc("datetime_fisc_year_day")}}'
+        quote: true
+    
+      - name: FY Day
+        data_type: varchar
+        description: '{{ doc("datetime_fisc_year_day_desc")}}'
+        quote: true
+    
+      - name: FY
+        data_type: varchar
+        description: '{{ doc("datetime_fisc_year_desc")}}'
+        quote: true
+    
+      - name: Year
+        data_type: number
+        description: '{{ doc("datetime_fisc_year_num")}}'
+        quote: true
+    
+      - name: Season
+        data_type: varchar
+        description: '{{ doc("datetime_season")}}'
+        quote: true
+    
+      - name: Season Sort
+        data_type: number
+        description: '{{ doc("datetime_season_sort")}}'
+        quote: true
+    
+      - name: FY Season Sort
+        data_type: number
+        description: '{{ doc("datetime_fy_season_sort")}}'
+        quote: true
+    
+      - name: FY Season
+        data_type: varchar
+        description: '{{ doc("datetime_fy_season")}}'
+        quote: true
+    
+      - name: Qtr
+        data_type: varchar
+        description: '{{ doc("datetime_fisc_qtr_desc")}}'
+        quote: true
+    
+      - name: FY Qtr Sort
+        data_type: number
+        description: '{{ doc("datetime_fisc_year_qtr")}}'
+        quote: true
+    
+      - name: FY Qtr
+        data_type: varchar
+        description: '{{ doc("datetime_fisc_year_qtr_desc")}}'
+        quote: true
+    
+      - name: Period Sort
+        data_type: number
+        description: '{{ doc("datetime_fisc_period_num")}}'
+        quote: true
+    
+      - name: Period
+        data_type: varchar
+        description: '{{ doc("datetime_fisc_period_desc")}}'
+        quote: true
+    
+      - name: Month
+        data_type: varchar
+        description: '{{ doc("datetime_fisc_period_desc2")}}'
+        quote: true
+    
+      - name: FY Period Sort
+        data_type: number
+        description: '{{ doc("datetime_fisc_year_period")}}'
+        quote: true
+    
+      - name: FY Period
+        data_type: varchar
+        description: '{{ doc("datetime_fisc_year_period_desc")}}'
+        quote: true
+    
+      - name: Day of Period
+        data_type: number
+        description: '{{ doc("datetime_day_of_period")}}'
+        quote: true
+    
+      - name: Week Sort
+        data_type: number
+        description: '{{ doc("datetime_fisc_week_num")}}'
+        quote: true
+    
+      - name: Week
+        data_type: varchar
+        description: '{{ doc("datetime_fisc_week_desc")}}'
+        quote: true
+    
+      - name: FY Week Sort
+        data_type: number
+        description: '{{ doc("datetime_fisc_year_week")}}'
+        quote: true
+    
+      - name: FY Week
+        data_type: varchar
+        description: '{{ doc("datetime_fisc_year_week_desc")}}'
+        quote: true
+    
+      - name: FY Month Week
+        data_type: varchar
+        description: combines Fisc Year 3 byte month abbreviation and week of the month
+        quote: true
+    
+      - name: Day of Week
+        data_type: number
+        description: '{{ doc("datetime_day_of_week")}}'
+        quote: true
+    
+      - name: Day
+        data_type: varchar
+        description: '{{ doc("datetime_day_of_week_name")}}'
+        quote: true
+    
+      - name: Week Day
+        data_type: varchar
+        description: '{{ doc("datetime_week_day")}}'
+        quote: true
+    
+      - name: Day of Year
+        data_type: number
+        description: '{{ doc("datetime_fisc_day_num")}}'
+        quote: true
+    
+      - name: LY Date
+        data_type: date
+        description: last years date in date format (use shifted LY date when 53 week is the LY)
+        quote: true
+    
+      - name: LY Date Key
+        data_type: number
+        description: last years date in integer format (use shifted LY date when 53 week is the LY)
+        quote: true
+    
+      - name: LLY Date Key
+        data_type: number
+        description: LLY years date in integer format (use shifted LY date when 53 week is the LLY)
+        quote: true
+    
+      - name: LLLY Date Key
+        data_type: number
+        description: '{{ doc("datetime_llly_date_key")}}'
+        quote: true
+    
+      - name: LLLLY Date Key
+        data_type: number
+        description: '{{ doc("datetime_lllly_date_key")}}'
+        quote: true
+    
+      - name: LY Shift Date Key
+        data_type: number
+        description: '{{ doc("datetime_ly_shft_date_key")}}'
+        quote: true
+    
+      - name: LLY Shift Date Key
+        data_type: number
+        description: '{{ doc("datetime_lly_shft_date_key")}}'
+        quote: true
+    
+      - name: BOP Date Key
+        data_type: number
+        description: '{{ doc("datetime_prev_date_key")}}'
+        quote: true
+    
+      - name: BOP LY Date Key
+        data_type: number
+        description: last years previous date in integer format (use shifted LY date when 53 week is the LY)
+        quote: true
+    
+      - name: BOP LLY Date Key
+        data_type: number
+        description: LLY years previous date in integer format (use shifted LY date when 53 week is the LLY)
+        quote: true
+    
+      - name: History Mode
+        data_type: varchar
+        description: '{{ doc("datetime_history_mode")}}'
+        quote: true
+    
+      - name: LY Shift Mode
+        data_type: varchar
+        description: deprecated column
+        quote: true
+    
+      - name: Day Counter
+        data_type: number
+        description: '{{ doc("datetime_date_counter")}}'
+        quote: true
+    
+      - name: Week Counter
+        data_type: number
+        description: '{{ doc("datetime_week_counter")}}'
+        quote: true
+    
+      - name: Period Counter
+        data_type: number
+        description: '{{ doc("datetime_period_counter")}}'
+        quote: true
+    
+      - name: Qtr Counter
+        data_type: number
+        description: '{{ doc("datetime_qtr_counter")}}'
+        quote: true
+    
+      - name: QSH Weeks
+        data_type: varchar
+        description: '{{ doc("datetime_qsh_weeks")}}'
+        quote: true
+    

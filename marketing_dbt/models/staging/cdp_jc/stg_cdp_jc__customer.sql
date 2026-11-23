@@ -1,0 +1,76 @@
+with source as (
+
+    select * from {{ source('cdp_jc', 'customer') }}
+
+),
+
+renamed as (
+
+    select
+        id as id,
+        company as company,
+        email as email,
+        state as state,
+        age as age,
+        emailstatus as emailstatus,
+        gender as gender,
+        donotemail as donotemail,
+        donotmail as donotmail,
+        source as source,
+        c_loyaltyid as c_loyaltyid,
+        c_loyaltyflag as c_loyaltyflag,
+        c_donotemailjc as c_donotemailjc,
+        c_donotemailfa as c_donotemailfa,
+        c_loyaltytier as c_loyaltytier,
+        c_loyaltysignupstore as c_loyaltysignupstore,
+        c_loyaltysignupchannel as c_loyaltysignupchannel,
+        c_plccflag as c_plccflag,
+        c_employeeflag as c_employeeflag,
+        c_rewarddollarsavailable as c_rewarddollarsavailable,
+        c_loyaltypointsredeemed as c_loyaltypointsredeemed,
+        c_loyaltypointsexpired as c_loyaltypointsexpired,
+        c_loyaltysignupdate as c_loyaltysignupdate,
+        c_loyaltynextpointexpirationdate as c_loyaltynextpointexpirationdate,
+        c_plccsignupdate as c_plccsignupdate,
+        c_suspectflag as c_suspectflag,
+        c_firsttransactionchanneljc as c_firsttransactionchanneljc,
+        c_firsttransactionchannelfa as c_firsttransactionchannelfa,
+        c_closeststorejc as c_closeststorejc,
+        c_closeststorefa as c_closeststorefa,
+        c_primaryphysicalstorejc as c_primaryphysicalstorejc,
+        c_primaryphysicalstorefa as c_primaryphysicalstorefa,
+        c_distancetocloseststorejc as c_distancetocloseststorejc,
+        c_distancetocloseststorefa as c_distancetocloseststorefa,
+        c_lastredemptiondate as c_lastredemptiondate,
+        c_employeestartdate as c_employeestartdate,
+        c_employeeenddate as c_employeeenddate,
+        c_plccclosedate as c_plccclosedate,
+        c_prioreoytier as c_prioreoytier,
+        c_nextrewardexpirationdate as c_nextrewardexpirationdate,
+        c_rewardsexpired as c_rewardsexpired,
+        c_reviewpointsjc as c_reviewpointsjc,
+        c_reviewpointsfa as c_reviewpointsfa,
+        c_dschurnsegmentjc as c_dschurnsegmentjc,
+        c_dsclvrevenue1yearjc as c_dsclvrevenue1yearjc,
+        c_dsclvprofit1yearjc as c_dsclvprofit1yearjc,
+        c_dsdiscountsensitivitysegmentjc as c_dsdiscountsensitivitysegmentjc,
+        c_dsdepartmentaffinity1jc as c_dsdepartmentaffinity1jc,
+        c_dsdepartmentaffinity2jc as c_dsdepartmentaffinity2jc,
+        c_dsdepartmentaffinity3jc as c_dsdepartmentaffinity3jc,
+        c_dschurnsegmentfa as c_dschurnsegmentfa,
+        c_dsclvrevenue1yearfa as c_dsclvrevenue1yearfa,
+        c_dsclvprofit1yearfa as c_dsclvprofit1yearfa,
+        c_dsdiscountsensitivitysegmentfa as c_dsdiscountsensitivitysegmentfa,
+        c_dsdepartmentaffinity1fa as c_dsdepartmentaffinity1fa,
+        c_dsdepartmentaffinity2fa as c_dsdepartmentaffinity2fa,
+        c_dsdepartmentaffinity3fa as c_dsdepartmentaffinity3fa,
+        c_cobrandsignupdate as c_cobrandsignupdate,
+        c_cobrandclosedate as c_cobrandclosedate,
+        c_cobrandflag as c_cobrandflag,
+        c_plccpartnerid as c_plccpartnerid,
+        c_cobrandpartnerid as c_cobrandpartnerid
+    from source
+
+)
+
+select * from renamed

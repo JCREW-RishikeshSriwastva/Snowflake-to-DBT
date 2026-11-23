@@ -1,0 +1,205 @@
+version: 2
+
+models:
+  - name: int_purchase_order__prepare_goods_receipt
+    description: |
+      **INTERMEDIATE MODEL: Prepare Goods Receipt (All Grains)**
+
+      Prepares goods receipt data for mart consumption at receipt-event grain.
+      One row per actual goods receipt posting (PO + line + material + document_posting_date), driven by EKBE.
+      Aggregates exploded children costs back to prepack parents per receipt event.
+      Provides separate quantity and cost columns for generics vs prepacks.
+
+      **Grain:** purchase_document_id + purchase_line_item_id + material_id + document_posting_date + row_type
+
+      **row_type:**
+      'GENERIC' -> Normal SKU (transactional)
+      'PARENT' -> Prepack header SKU (transactional)
+      'CHILD' -> Exploded prepack component (derived)
+
+      **Materialization: Incremental (merge)**
+      - unique_key: purchase_document_id + purchase_line_item_id + material_id + document_posting_date + row_type
+      - On incremental runs: processes only new EKBE events (posting_date > MAX(document_posting_date) in table)
+      - On full refresh (first run): processes EKBE events from 2023-01-30 forward, then UNIONs
+        pre-2023-01-30 rows from stg_edw__t_po_goods_receipt (legacy BW GR table) as historical backfill
+
+      **Historical Backfill (legacy_historical CTE, first run only):**
+      - Source: stg_edw__t_po_goods_receipt where document_date < '2023-01-30'
+          (all GR events for POs created before the SAP data cutoff, regardless of when goods were received)
+      - row_type derived from ZPP_ART equality: empty/null -> GENERIC, self-referencing -> PARENT, set and different -> CHILD
+      - Columns not available in legacy are NULL: material_category, net_price, price_unit,
+        expected_quantity, expected_quantity_prepack
+      - product_key and location_key are resolved via the same dim_product / store joins as the SAP path
+      - **Legacy grain caveat:** The BW source table (t_po_goods_receipt) can contain multiple rows for the
+        same purchase_document_id + purchase_line_item_id + material_id + document_posting_date combination,
+        split by UPD_DATE (BW extraction date). This is a BW technical artifact and is intentionally
+        preserved here - the legacy data is a one-time historical backfiland aggregating across UPD_DATE
+        splits would risk altering the original BW figures. As a result, the pk uniqueness guarantee only
+        holds for SAP-path rows (is_legacy_data = FALSE). Consumers aggregating across the full table
+        should filter to is_legacy_data = FALSE or group by pk to avoid double-counting legacy rows.
+
+      **Data Flow:**
+      1. stg_sap__ekbe (VGABE=1): determines receipt events and per-event received quantity
+      2. int_purchase_order__base_enriched: provides metadata, condition rates and PO attributes
+      3. stg_edw__t_po_goods_receipt (first run only): provides pre-cutoff historical rows
+      4. int_purchase_order__prepare_goods_receipt (this model):
+         - INNER JOINs base_enriched to EKBE receipt events, expanding to one row per receipt date
+         - Calculates net_price and all condition amounts using per-event receipt_quantity
+         - UNIONs legacy historical rows on first run
+
+
+
+    columns:
+      - name: pk
+        description: >
+          Surrogate key for the goods receipt model. MD5 hash of
+          purchase_document_id + purchase_line_item_id + material_id + document_posting_date + row_type.
+          Used as the unique_key for incremental merge strategy.
+          Uniqueness is enforced only on SAP-path rows (is_legacy_data = FALSE) because the legacy BW
+          source can have multiple rows for the same grain split by UPD_DATE (see model description for details).
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "is_legacy_data = FALSE"
+      - name: purchase_document_id
+        description: '{{doc("sap_purchase_document_id")}}'
+      - name: purchase_line_item_id
+        description: '{{doc("sap_purchase_line_item_id")}}'
+      - name: material_id
+        description: >
+          {{doc("purchase_order_material_id")}}
+          {{doc("sap_material_id")}}
+      - name: row_type
+        description: '{{doc("purchase_order_row_type")}}'
+      - name: prepack_material_id
+        description: '{{doc("purchase_order_prepack_material_id")}}'
+      - name: product_key
+        description: '{{doc("purchase_order_product_key")}}'
+      - name: location_key
+        description: '{{doc("purchase_order_location_key")}}'
+      - name: company_code
+        description: '{{doc("sap_company_code")}}'
+      - name: document_type
+        description: '{{doc("sap_document_type")}}'
+      - name: store_number
+        description: '{{doc("sap_store_number")}}'
+      - name: purchasing_org
+        description: '{{doc("sap_purchasing_org")}}'
+      - name: purchasing_group
+        description: '{{doc("sap_purchasing_group")}}'
+      - name: vendor_id
+        description: '{{doc("sap_vendor_id")}}'
+      - name: secondary_vendor_id
+        description: '{{doc("purchase_order_secondary_vendor_id")}}'
+      - name: storage_location
+        description: '{{doc("sap_storage_location")}}'
+      - name: distribution_channel
+        description: '{{doc("purchase_order_distribution_channel")}}'
+      - name: sales_organization
+        description: '{{doc("purchase_order_sales_organization")}}'
+      - name: material_category
+        description: '{{doc("purchase_order_material_category")}}'
+        data_tests:
+          - accepted_values:
+              values: ['02', '11']
+              config:
+                where: "material_category IS NOT NULL"  # NULL is expected for legacy historical rows
+      - name: color_code
+        description: '{{doc("sap_color_code")}}'
+      - name: size
+        description: '{{doc("sap_size")}}'
+      - name: base_uom
+        description: '{{doc("sap_base_uom")}}'
+      - name: document_date
+        description: '{{doc("sap_document_date")}}'
+      - name: expected_delivery_date
+        description: '{{doc("purchase_order_expected_delivery_date")}}'
+      - name: document_posting_date
+        description: '{{doc("purchase_order_document_posting_date")}}'
+      - name: original_ship_date
+        description: '{{doc("purchase_order_original_ship_date")}}'
+      - name: revised_ship_date
+        description: '{{doc("purchase_order_revised_ship_date")}}'
+      - name: in_store_date
+        description: '{{doc("sap_in_store_date")}}'
+      - name: document_currency
+        description: '{{doc("sap_document_currency")}}'
+      - name: local_currency
+        description: '{{doc("purchase_order_local_currency")}}'
+      - name: currency_type
+        description: '{{doc("purchase_order_currency_type")}}'
+      - name: received_quantity
+        description: '{{doc("purchase_order_received_quantity")}}'
+      - name: received_quantity_prepack
+        description: '{{doc("purchase_order_received_quantity_prepack")}}'
+      - name: expected_quantity
+        description: 'Expected/ordered quantity from EKET (eket.menge). For GENERIC and CHILD: total_quantity. For PARENT: 0. This is the originally ordered quantity, not received.'
+      - name: expected_quantity_prepack
+        description: 'Expected/ordered prepack quantity from EKET (eket.menge). For PARENT: total_quantity. All other rows: 0.'
+      - name: net_price
+        description: >
+          Net price per unit in document currency. For CHILD rows: prorated from parent net price
+          (parent_net_price / prepack_total_quantity) to avoid division-by-zero on fully received POs.
+          For GENERIC and PARENT: sourced directly from int_purchase_order__base_enriched.
+          {{doc("purchase_order_net_price")}}
+      - name: price_unit
+        description: '{{doc("sap_price_unit")}}'
+      - name: misc_charge_percent
+        description: '{{doc("purchase_order_misc_charge_percent")}}'
+      - name: duty_percent
+        description: '{{doc("purchase_order_duty_percent")}}'
+      - name: commission_percent
+        description: '{{doc("purchase_order_commission_percent")}}'
+      - name: broker_fee_percent
+        description: '{{doc("purchase_order_broker_fee_percent")}}'
+      - name: misc_charge_amount
+        description: '{{doc("purchase_order_misc_charge_amount")}}'
+      - name: duty_amount
+        description: '{{doc("purchase_order_duty_amount")}}'
+      - name: commission_amount
+        description: '{{doc("purchase_order_commission_amount")}}'
+      - name: broker_fee_amount
+        description: '{{doc("purchase_order_broker_fee_amount")}}'
+      - name: freight_amount
+        description: '{{doc("purchase_order_freight_amount")}}'
+      - name: received_amount
+        description: '{{doc("purchase_order_received_amount")}}'
+      - name: received_amount_prepack
+        description: '{{doc("purchase_order_received_amount_prepack")}}'
+      - name: goods_receipt_amount
+        description: '{{doc("purchase_order_goods_receipt_amount")}}'
+      - name: goods_receipt_landed_cost
+        description: '{{doc("purchase_order_goods_receipt_landed_cost")}}'
+      - name: goods_receipt_landed_cost_prepack
+        description: '{{doc("purchase_order_goods_receipt_landed_cost_prepack")}}'
+      - name: received_retail_value
+        description: '{{doc("purchase_order_received_retail_value")}}'
+      - name: initial_price
+        description: '{{doc("purchase_order_initial_price")}}'
+      - name: shipping_instructions
+        description: '{{doc("sap_shipping_instructions")}}'
+      - name: item_shipping_method
+        description: '{{doc("sap_item_shipping_method")}}'
+      - name: commodity_code
+        description: '{{doc("purchase_order_commodity_code")}}'
+      - name: material_origin_country
+        description: '{{doc("purchase_order_material_origin_country")}}'
+      - name: incoterms
+        description: '{{doc("sap_incoterms")}}'
+      - name: sourcing_type
+        description: '{{doc("purchase_order_sourcing_type")}}'
+      - name: document_release_indicator
+        description: '{{doc("sap_document_release_indicator")}}'
+      - name: season_code
+        description: '{{doc("sap_season_code")}}'
+      - name: season_year
+        description: '{{doc("sap_season_year")}}'
+      - name: procurement_type
+        description: '{{doc("sap_procurement_type")}}'
+      - name: is_prepack_parent
+        description: '{{doc("purchase_order_is_prepack_parent")}}'
+      - name: is_legacy_data
+        description: '{{ doc("purchase_order_is_legacy_data") }}'
+      - name: updated_at
+        description: '{{doc("purchase_order_updated_at")}}'

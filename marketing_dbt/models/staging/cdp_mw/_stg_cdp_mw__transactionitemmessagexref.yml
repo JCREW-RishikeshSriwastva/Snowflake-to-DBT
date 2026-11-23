@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_cdp_mw__transactionitemmessagexref
+    description: "Transaction item to promotion message cross reference (promo codes). Staged from CDP.PUBLIC.TRANSACTIONITEMMESSAGEXREF; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: messageid
+        data_type: varchar
+        description: "Source column MESSAGEID."
+      - name: sourcetransactionitemnumber
+        data_type: varchar
+        description: "Source column SOURCETRANSACTIONITEMNUMBER."
+      - name: type
+        data_type: varchar
+        description: "Source column TYPE."
+      - name: source
+        data_type: varchar
+        description: "Source column SOURCE."

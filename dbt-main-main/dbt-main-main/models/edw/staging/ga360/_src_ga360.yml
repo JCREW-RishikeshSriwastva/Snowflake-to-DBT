@@ -1,0 +1,102 @@
+version: 2
+
+sources:
+  - name: src_ga360_jc
+    database: ga360
+    schema: jc_prd
+    description: >
+     This schema has tables for brand JCrew focussing on information received from Google Analytics (GA)
+     for source and channel level information for each transaction.
+     It also has online traffic information for JC in separate tables as per source.
+     Traffic info is fetched from Google's Universal Analytics (UA) for FY2023
+     and from Google Analytics 4 (GA4) since FY2024 onwards.
+     Legacy online traffic data source was Adobe
+     and as of today is only available to fetch from legacy t_traffic
+     
+
+    tables:
+      - name: ga4_prd_day_platform_sessions
+        description: >
+         GA4 Table to store datewise information for online traffic 
+         that JCrew's website and app(iOS) receieve.
+         The traffic data from GA4 is fetched since FM1 2024 (2024/02/04 onwards).
+        config:
+          freshness:
+            warn_after: {count: 1, period: day}
+            error_after: {count: 3, period: day}
+        loaded_at_field: record_created_date::timestamp
+
+      - name: prd_day_country_sessions
+        description: >
+         Universal Analytics (UA) Table to store datewise information for web traffic 
+         that JCrew's website received during FY2023 (2023/01/29 to 2024/02/03).
+
+      - name: prd_day_country_platform
+        description: >
+         Universal Analytics (UA) Table to store datewise information for app traffic 
+         that JCrew's APP received during FY2023 (2023/01/29 to 2024/02/03).
+
+  - name: src_ga360_fa
+    database: ga360
+    schema: fa_prd
+    description: >
+     This schema has tables for brand Factory focussing on information received from Google Analytics (GA)
+     for source and channel level information for each transaction.
+     It also has online traffic information for FA in separate tables as per source.
+     Traffic info is fetched from Google's Universal Analytics (UA) for FY2023
+     and from Google Analytics 4 (GA4) since FY2024 onwards.
+     Legacy online traffic data source was Adobe
+     and as of today is only available to fetch from legacy t_traffic.
+     We don't fetch country platform table for FA since FA doesn't have a mobile app as of March'24
+
+    tables:
+      - name: ga4_prd_day_platform_sessions
+        description: >
+         GA4 Table to store datewise information for online traffic 
+         that Factory's website receives.
+         The traffic data from GA4 is fetched since FM1 2024 (2024/02/04 onwards).
+        config:
+          freshness:
+            warn_after: {count: 1, period: day}
+            error_after: {count: 3, period: day}
+        loaded_at_field: record_created_date::timestamp
+
+      - name: prd_day_country_sessions
+        description: >
+         Universal Analytics (UA) Table to store datewise information for web traffic 
+         that Factory's website received during FY2023 (2023/01/29 to 2024/02/03).
+
+  - name: src_ga360_mw
+    database: ga360
+    schema: mw_prd
+    description: >
+     This schema has tables for brand Madewell focussing on information received from Google Analytics (GA)
+     for source and channel level information for each transaction.
+     It also has online traffic information for MW in separate tables as per source.
+     Traffic info is fetched from Google's Universal Analytics (UA) for FY2023
+     and from Google Analytics 4 (GA4) since FY2024 onwards.
+     Legacy online traffic data source was Adobe
+     and as of today is only available to fetch from legacy t_traffic
+    
+    tables:
+      - name: ga4_prd_day_platform_sessions
+        description: >
+         GA4 Table to store datewise information for online traffic 
+         that Madewell's website and apps(iOS/Android) receieve.
+         The traffic data from GA4 is fetched since FM1 2024 (2024/02/04 onwards).
+        config:
+          freshness:
+            warn_after: {count: 1, period: day}
+            error_after: {count: 3, period: day}
+        loaded_at_field: record_created_date::timestamp
+        
+      - name: prd_day_country_sessions
+        description: >
+         Universal Analytics (UA) Table to store datewise information for web traffic 
+         that Madewell's website received during FY2023 (2023/01/29 to 2024/02/03).
+
+      - name: prd_day_country_platform
+        description: >
+         Universal Analytics (UA) Table to store datewise information for app traffic 
+         that Madewell's iOS and Android APPs received during FY2023 (2023/01/29 to 2024/02/03).
+

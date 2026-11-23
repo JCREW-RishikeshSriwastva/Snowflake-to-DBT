@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_cdp__mw_address
+    description: >
+      Madewell addresses from daily (stg_cdp__mw_address) and CDP history (stg_cdp__mw_address_hist).
+      One row per address_id (SAP source address number); latest by last_updated_datetime, with
+      ties preferring the daily feed. Preserves source_address_id from the winning staging row.
+    columns:
+      - name: source_address_id
+        data_type: varchar
+        description: Surrogate key from the winning staging row (content + address_source hash).
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error
+
+      - name: address_id
+        data_type: varchar
+        description: Natural SAP address identifier (sourceaddressnumber); dedupe grain.
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: From the retained row after choosing the latest snapshot across feeds.

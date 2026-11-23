@@ -1,0 +1,43 @@
+models:
+- name: int_jc_lily_product_base_en
+  description: This model consolidates product information for J.Crew, focusing on
+    active and upcoming SKUs. It integrates data from various sources to provide a
+    comprehensive view of each product, including style, category, and image URLs,
+    tailored for gender-specific marketing and inventory management.
+  columns:
+  - name: brand
+    description: The brand associated with the product, fixed as 'jcrew_grp'.
+  - name: style_color_code
+    description: A unique identifier for the product style and color combination.
+    tests:
+      - not_null
+      - unique
+  - name: parent_id
+    description: The parent style identifier for the product.
+  - name: title
+    description: The title or short description of the product.
+  - name: description
+    description: A detailed description of the product, combining long description,
+      fit, and technical details.
+  - name: gender
+    description: The target gender for the product, categorized as 'Babys', 'Boys',
+      'Girls', 'Men', or 'Women'.
+  - name: product_type
+    description: The category ID representing the product type.
+  - name: internal_product_type
+    description: The internal canonical category ID for the product type.
+  - name: class_name
+    description: The class name of the product, indicating its classification within
+      the product hierarchy.
+  - name: cat_name
+    description: The category name of the product.
+  - name: color_id
+    description: The color code identifier for the product.
+  - name: color_name
+    description: The name of the product's color, excluding the color code.
+  - name: urls
+    description: A concatenated string of URLs for product images, including EIEC,
+      SWATCH, ONFIGM, and ONFIGS.
+  - name: row_num
+    description: A sequential number for each product style and color combination,
+      used for ordering.

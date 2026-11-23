@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_cdp_jc__address
+    description: "Customer addresses. Staged from CDP_JC.PUBLIC.ADDRESS; columns limited to those used by the marketing stored procedures."
+    config:
+      meta:
+        contains_pii: true
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: sourceaddressnumber
+        data_type: varchar
+        description: "Source column SOURCEADDRESSNUMBER."
+      - name: city
+        data_type: varchar
+        description: "Source column CITY."
+      - name: zip
+        data_type: varchar
+        description: "Source column ZIP."
+      - name: state
+        data_type: varchar
+        description: "Source column STATE."
+      - name: country
+        data_type: varchar
+        description: "Source column COUNTRY."
+      - name: name
+        data_type: varchar
+        description: "Source column NAME."
+      - name: type
+        data_type: varchar
+        description: "Source column TYPE."
+      - name: source
+        data_type: varchar
+        description: "Source column SOURCE."

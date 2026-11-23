@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_map__t_map_attributes_sf
+    description: "Staging model for T_MAP_ATTRIBUTES_SF with selected columns."
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list:
+            [
+              "style_key",
+              "color_key"
+            ]
+          transform: upper
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for MAP stg_map__t_map_attributes_sf, a surrogate key based on STYLEKEY and COLORKEY."
+        data_tests:
+          - unique
+      - name: style_key
+        description: "{{ doc('map_style_key') }}"
+      - name: color_key
+        description: "{{ doc('map_color_key') }}"
+      - name: size_set
+        description: "Sizeset attribute."
+      - name: gift_box_option
+        description: "Gift box option."
+      - name: hem_option
+        description: "Hem option."
+      - name: knit_woven_option
+        description: "Knit or woven option."
+      - name: retail_ticket_type
+        description: "Retail ticket type."
+      - name: factory_ticket_type
+        description: "Factory ticket type."
+      - name: technical_desc_line_1
+        description: "Technical description line 1."
+      - name: technical_desc_line_2
+        description: "Technical description line 2."
+      - name: technical_desc_line_3
+        description: "Technical description line 3."
+      - name: technical_desc_line_4
+        description: "Technical description line 4."
+      - name: technical_desc_line_5
+        description: "Technical description line 5."
+      - name: web_occasion
+        description: "Web occasion."
+      - name: web_silhouette_3
+        description: "Web silhouette 3."
+      - name: new_repeat
+        description: "New or repeat attribute."
+      - name: scope
+        description: "Scope attribute."
+      - name: top_40_custom_group
+        description: "Top 40 custom group."
+      - name: sap_season_code
+        description: "SAP season code."

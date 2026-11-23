@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: stg_edw__t_map_attributes_period
+    description: >
+      MAP quarterly planning attributes from t_map_attributes_period used by the Zebra product feed.
+      Staging is a pass-through of columns consumed downstream. Source may have multiple scenario
+      rows per style+color+period; period selection and MAX collapse happen in
+      int_zebra_outbound__resolve_map_periods.
+    columns:
+      - name: style_key
+        description: '{{ doc("edw_style_key") }}'
+        data_type: varchar
+        data_tests:
+        - not_null
+
+      - name: color_key
+        description: '{{ doc("edw_color_key") }}'
+        data_type: varchar
+        data_tests:
+        - not_null
+
+      - name: period_name
+        description: MAP planning period in YYYYQ format (e.g. 20272 = FY2027 Q2)
+        data_type: varchar
+        data_tests:
+        - not_null
+
+      - name: custom_group
+        description: '{{ doc("edw_custom_group") }}'
+        data_type: varchar
+
+      - name: custom_attribute_1
+        description: '{{ doc("edw_custom_attribute_1") }}'
+        data_type: varchar
+
+      - name: custom_attribute_2
+        description: '{{ doc("edw_custom_attribute_2") }}'
+        data_type: varchar
+
+      - name: custom_attribute_3
+        description: '{{ doc("edw_custom_attribute_3") }}'
+        data_type: varchar
+
+      - name: custom_attribute_4
+        description: '{{ doc("edw_custom_attribute_4") }}'
+        data_type: varchar
+
+      - name: marketing_strategy
+        description: '{{ doc("edw_marketing_strategy") }}'
+        data_type: varchar
+
+      - name: lifestyle_assortment
+        description: '{{ doc("edw_lifestyle_assortment") }}'
+        data_type: varchar
+
+      - name: climate_assortment_change
+        description: '{{ doc("edw_climate_assortment_change") }}'
+        data_type: varchar
+
+      - name: big_idea
+        description: '{{ doc("edw_big_idea") }}'
+        data_type: varchar
+
+      - name: direct_rollout_code
+        description: '{{ doc("edw_direct_rollout_code") }}'
+        data_type: varchar
+
+      - name: retail_rollout_code
+        description: '{{ doc("edw_retail_rollout_code") }}'
+        data_type: varchar

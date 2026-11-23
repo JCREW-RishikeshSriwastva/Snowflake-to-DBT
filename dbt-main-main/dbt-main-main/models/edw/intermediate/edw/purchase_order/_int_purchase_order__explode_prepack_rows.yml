@@ -1,0 +1,290 @@
+version: 2
+
+models:
+  - name: int_purchase_order__explode_prepack_rows
+    description: |
+      **PURCHASE ORDER ROW EXPLOSION**: Creates the complete set of rows for PO analysis by exploding prepacks into components.
+      
+      This model generates three types of rows:
+      1. **GENERIC rows** (row_type='GENERIC'): Original non-prepack materials (ATTYP='02')
+      2. **PARENT rows** (row_type='PARENT'): Prepack parent placeholders for aggregation (ATTYP='11')
+      3. **CHILD rows** (row_type='CHILD'): Exploded components from prepacks (ATTYP becomes '02')
+      
+      **Why Three Row Types?**
+      - **GENERIC**: Most materials are simple SKUs that pass through unchanged
+      - **PARENT**: Needed for prepack-level metrics (FOB cost, landed cost aggregated by prepack)
+      - **CHILD**: Actual sellable SKUs inside prepacks (what inventory/sales care about)
+      
+      **Business Example:**
+      ```
+      Original PO line: 10 units of prepack PP001 (contains 2 red shirts + 3 blue shirts)
+      
+      Output rows:
+      1. PARENT row: material_id=PP001, calculated_remaining_quantity=10 (prepack count)
+      2. CHILD row: material_id=RED001, calculated_remaining_quantity=20 (10 prepacks × 2)
+      3. CHILD row: material_id=BLUE001, calculated_remaining_quantity=30 (10 prepacks × 3)
+      ```
+      
+      **Downstream Usage:**
+      - Consolidate model uses row_type to determine cost proration logic
+      - Final mart filters/aggregates based on row_type for different metrics
+      
+      **Grain:** One row per purchase_document_id + purchase_line_item_id + material_id + row_type + delivery_indicator
+      
+      Note: A PO line can appear with different delivery_indicator values (partially delivered scenarios).
+      
+      **Materialized as:** Table (multiple downstream dependencies)
+      
+    config:
+      tags: ['purchase_order', 'explosion', 'open_po']
+      
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - purchase_document_id
+            - purchase_line_item_id
+            - material_id
+            - row_type
+            - delivery_indicator
+          config:
+            severity: error
+            
+    columns:
+      - name: purchase_document_id
+        description: '{{doc("sap_purchase_document_id")}}'
+        data_tests:
+          - not_null
+          
+      - name: purchase_line_item_id
+        description: '{{doc("sap_purchase_line_item_id")}}'
+        data_tests:
+          - not_null
+          
+      - name: material_id
+        description: >
+          {{doc("purchase_order_material_id")}}
+          {{doc("sap_material_id")}}
+        data_tests:
+          - not_null
+          
+      - name: prepack_material_id
+        description: '{{doc("purchase_order_prepack_material_id")}}'
+          
+      - name: row_type
+        description: |
+          **KEY FIELD** - Determines how the row is processed in downstream models:
+          
+          - **'GENERIC'**: Original non-prepack material (ATTYP='02' in EKPO)
+            - Most common row type
+            - Quantity and costs calculated normally
+            - Appears in final output with full metrics
+          
+          - **'PARENT'**: Prepack parent placeholder (ATTYP='11' in EKPO)
+            - Used for prepack-level aggregated metrics
+            - Costs are 0 at line level (sum of children shown instead)
+            - calculated_remaining_quantity shows prepack count
+          
+          - **'CHILD'**: Exploded component from prepack BOM
+            - Actual sellable SKU inside prepack
+            - Quantity is prepack_count × component_quantity
+            - Costs prorated from parent based on component proportion
+            - Appears in final output with full metrics
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['GENERIC', 'PARENT', 'CHILD']
+              
+      - name: material_category
+        description: '{{doc("purchase_order_material_category")}}'
+        data_tests:
+          - accepted_values:
+              values: ['02', '11']
+              
+      - name: component_quantity
+        description: >
+          {{doc("sap_component_quantity")}}
+          - GENERIC rows: 0 (not applicable)
+          - PARENT rows: 0 (not applicable)
+          - CHILD rows: Component quantity from BOM (e.g., 2 red shirts per prepack)
+          
+      - name: prepack_total_quantity
+        description: >
+          Total components in one prepack (sum of all component_quantity values).
+          Used as denominator for cost proration in consolidate model.
+          - GENERIC rows: NULL (not applicable)
+          - PARENT rows: Total from BOM (e.g., 5 total items per prepack)
+          - CHILD rows: Total from BOM (same value for all children of same prepack)
+          
+      - name: calculated_remaining_quantity
+        description: >
+          **KEY QUANTITY FIELD** - Remaining open quantity after explosion:
+          
+          - GENERIC rows: remaining_quantity from EKET (simple passthrough)
+          - PARENT rows: remaining_quantity from EKET (prepack count)
+          - CHILD rows: remaining_quantity × component_quantity (exploded units)
+          
+          **Example:**
+          - 10 prepacks remaining in EKET
+          - Component quantity = 3
+          - calculated_remaining_quantity for CHILD = 30
+          
+          Note: May be 0 or negative for fully delivered/closed lines. Downstream models filter as needed.
+        data_tests:
+          - not_null
+                
+      - name: remaining_quantity
+        description: >
+          Original remaining quantity from EKET (before explosion).
+          Same for PARENT and all its CHILDren. Used to calculate parent costs before proration.
+          
+      # All inherited columns from int_purchase_order__expand_line_items
+      - name: company_code
+        description: '{{doc("sap_company_code")}}'
+        
+      - name: document_type
+        description: '{{doc("sap_document_type")}}'
+        
+      - name: vendor_id
+        description: '{{doc("sap_vendor_id")}}'
+        
+      - name: store_number
+        description: '{{doc("sap_store_number")}}'
+        
+      - name: expected_delivery_date
+        description: >
+          {{doc("purchase_order_expected_delivery_date")}}
+          {{doc("sap_expected_delivery_date")}}
+          Inherited from parent for CHILD rows.
+        
+      - name: net_price
+        description: >
+          {{doc("sap_net_price")}}
+          - GENERIC rows: Actual price
+          - PARENT rows: Prepack price
+          - CHILD rows: Parent price (will be recalculated via proration in consolidate)
+          
+      - name: distribution_channel
+        description: '{{doc("purchase_order_distribution_channel")}}'
+        
+      - name: location_key
+        description: >
+          Surrogate key for store dimension. Generated from store_number.
+          Inherited from expand_line_items for all row types.
+        
+      - name: sales_organization
+        description: '{{doc("purchase_order_sales_organization")}}'
+        
+      - name: document_date
+        description: '{{doc("sap_document_date")}}'
+        
+      - name: purchasing_org
+        description: '{{doc("sap_purchasing_org")}}'
+        
+      - name: purchasing_group
+        description: '{{doc("sap_purchasing_group")}}'
+        
+      - name: season_code
+        description: '{{doc("sap_season_code")}}'
+        
+      - name: season_year
+        description: '{{doc("sap_season_year")}}'
+        
+      - name: procurement_type
+        description: '{{doc("sap_procurement_type")}}'
+        
+      - name: incoterms
+        description: '{{doc("sap_incoterms")}}'
+        
+      - name: in_store_date
+        description: '{{doc("sap_in_store_date")}}'
+        
+      - name: document_condition_number
+        description: '{{doc("sap_document_condition_number")}}'
+        
+      - name: pricing_method_code
+        description: '{{doc("sap_pricing_method_code")}}'
+        
+      - name: foreign_trade_number
+        description: '{{doc("sap_foreign_trade_number")}}'
+        
+      - name: document_release_indicator
+        description: '{{doc("sap_document_release_indicator")}}'
+        
+      - name: document_currency
+        description: '{{doc("sap_document_currency")}}'
+        
+      - name: currency_type
+        description: '{{doc("purchase_order_currency_type")}}'
+        
+      - name: sourcing_type
+        description: '{{doc("purchase_order_sourcing_type")}}'
+        
+      - name: storage_location
+        description: '{{doc("sap_storage_location")}}'
+        
+      - name: base_uom
+        description: '{{doc("sap_base_uom")}}'
+        
+      - name: price_unit
+        description: '{{doc("sap_price_unit")}}'
+        
+      - name: original_ship_date
+        description: '{{doc("purchase_order_original_ship_date")}}'
+        
+      - name: revised_ship_date
+        description: '{{doc("purchase_order_revised_ship_date")}}'
+        
+      - name: estimated_goods_receipt_date
+        description: '{{doc("sap_estimated_goods_receipt_date")}}'
+        
+      - name: shipping_instructions
+        description: '{{doc("sap_shipping_instructions")}}'
+        
+      - name: item_shipping_method
+        description: '{{doc("sap_item_shipping_method")}}'
+        
+      - name: delivery_indicator
+        description: >
+          SAP delivery completion indicator from EKPO.ELIKZ.
+          - FALSE: Line is not yet delivered (open)
+          - TRUE: Line has been delivered
+          Inherited from expand_line_items for all row types.
+        
+      - name: customer_id
+        description: '{{doc("purchase_order_customer_id")}}'
+        
+      - name: secondary_vendor_id
+        description: '{{doc("purchase_order_secondary_vendor_id")}}'
+        
+      - name: local_currency
+        description: '{{doc("purchase_order_local_currency")}}'
+
+      - name: parent_line_item_id
+        description: >
+          Parent purchase order line item ID. NULL for original line items (generics and prepack parents).
+          Populated for child/sub-line items in prepack structures to reference the parent line.
+          {{doc("sap_purchase_line_item_id")}}
+          
+      - name: style_id
+        description: >
+          First 5 characters of material_id, representing the style-level grouping.
+          Used for joining to style-level pricing.
+          Inherited from expand_line_items for all row types.
+          
+      - name: total_quantity
+        description: >
+          Total ordered quantity from EKET schedule lines.
+          SUM(quantity) across all schedule lines for this PO line item.
+          Inherited from expand_line_items for all row types.
+          
+      - name: total_quantity_received
+        description: >
+          {{doc("sap_quantity_received")}}
+          SUM(quantity_received) across all schedule lines for this PO line item.
+          Inherited from expand_line_items for all row types.
+          
+      - name: total_quantity_issued
+        description: >
+          {{doc("sap_quantity_issued")}}
+          SUM(quantity_issued) across all schedule lines for this PO line item.
+          Inherited from expand_line_items for all row types.

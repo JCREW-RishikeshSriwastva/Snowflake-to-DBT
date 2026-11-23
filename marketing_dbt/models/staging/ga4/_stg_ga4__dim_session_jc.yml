@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_ga4__dim_session_jc
+    description: "GA4 session dimension. Staged from PROD_DATASTORE.GA4.DIM_SESSION_JC; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: session_key
+        data_type: varchar
+        description: "Source column SESSION_KEY."
+        data_tests:
+          - not_null
+          # uniqueness unconfirmed on 393M rows; warn until verified against the GA4 owner's grain
+          - unique:
+              config:
+                severity: warn
+      - name: session_date
+        data_type: date
+        description: "Source column SESSION_DATE."
+      - name: is_engaged_session
+        data_type: boolean
+        description: "Source column IS_ENGAGED_SESSION."
+      - name: is_app
+        data_type: boolean
+        description: "Source column IS_APP."
+      - name: geo_city
+        data_type: varchar
+        description: "Source column GEO_CITY."
+      - name: geo_metro
+        data_type: varchar
+        description: "Source column GEO_METRO."
+      - name: geo_region
+        data_type: varchar
+        description: "Source column GEO_REGION."
+      - name: geo_country
+        data_type: varchar
+        description: "Source column GEO_COUNTRY."
+      - name: geo_continent
+        data_type: varchar
+        description: "Source column GEO_CONTINENT."
+      - name: device
+        data_type: varchar
+        description: "Source column DEVICE."
+      - name: session_source
+        data_type: varchar
+        description: "Source column SESSION_SOURCE."
+      - name: session_medium
+        data_type: varchar
+        description: "Source column SESSION_MEDIUM."
+      - name: marketing_channel_source
+        data_type: varchar
+        description: "Source column MARKETING_CHANNEL_SOURCE."
+      - name: updated_at
+        data_type: timestamp
+        description: "Source column UPDATED_AT."

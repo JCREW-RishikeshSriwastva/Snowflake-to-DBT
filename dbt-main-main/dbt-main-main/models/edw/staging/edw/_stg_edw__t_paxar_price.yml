@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_edw__t_paxar_price
+    description: >
+      Staging for legacy EDW.ANALYTICS.T_PAXAR_PRICE.
+      Renames BW columns to the fact_paxar_price mart schema for control-report comparison.
+
+      Legacy columns (all nullable): DOCTYPE VARCHAR(50), DOCTYPE___T VARCHAR(50),
+      DOC_NUM VARCHAR(50), PLANT VARCHAR(50), VENDOR VARCHAR(150), VENDOR___T VARCHAR(150),
+      ZGENERIC VARCHAR(50), ZSEND_CNT VARCHAR(50), ZUPD_DTIM VARCHAR(50),
+      ZORIGRTL NUMBER(25,9), ZVRRETAIL NUMBER(25,9), UPDATE_TS TIMESTAMP_NTZ(9).
+    columns:
+      - name: purchase_document_id
+        description: "Legacy DOC_NUM VARCHAR(50)."
+        data_tests:
+          - not_null
+      - name: document_type
+        description: "Legacy DOCTYPE VARCHAR(50)."
+      - name: document_type_desc
+        description: "Legacy DOCTYPE___T VARCHAR(50)."
+      - name: store_number
+        description: "Legacy PLANT VARCHAR(50)."
+      - name: vendor_id
+        description: "Legacy VENDOR VARCHAR(150)."
+      - name: vendor_name
+        description: "Legacy VENDOR___T VARCHAR(150)."
+      - name: generic_id
+        description: "Legacy ZGENERIC VARCHAR(50)."
+      - name: document_revision
+        description: "Legacy ZSEND_CNT VARCHAR(50), cast to number."
+      - name: push_timestamp
+        description: "Legacy ZUPD_DTIM VARCHAR(50) (YYYYMMDDHH24MISS), cast to timestamp."
+      - name: push_price
+        description: "Legacy ZORIGRTL NUMBER(25,9), rounded to 2 decimals."
+      - name: sell_price
+        description: "Legacy ZVRRETAIL NUMBER(25,9), rounded to 2 decimals."
+      - name: updated_at
+        description: "Legacy UPDATE_TS TIMESTAMP_NTZ(9)."

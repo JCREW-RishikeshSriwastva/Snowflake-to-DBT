@@ -1,0 +1,76 @@
+version: 2
+
+models:
+  - name: stg_mao__ful_packages
+    description: >
+      Staging model for MAO FUL_PACKAGES. Renames and casts package header
+      attributes used by outbound carton / package detail models. All nullable
+      string attributes (ship locs, created_by, sap_user_id, ext_document_id,
+      tracking_number) are blank-to-NULL (NULLIF(TRIM(x), '')), matching the same
+      treatment in stg_edw__t_mao_ful_package_detail.
+      created_timestamp is UTC (per FUL_FULFILLMENT source convention); created_date
+      converts to America/New_York before truncating to a date, so late-day Eastern
+      Time events don't roll into the next UTC calendar day. _fivetran_synced and
+      _fivetran_deleted are renamed to last_synced_at and is_deleted (exposed, not
+      filtered, so downstream consumers can decide how to treat deleted records).
+    columns:
+      - name: packages_pk
+        data_type: number
+        description: '{{ doc("mao_packages_pk") }}'
+        tests:
+          - unique
+          - not_null
+
+      - name: fulfillment_id
+        data_type: varchar
+        description: '{{ doc("mao_fulfillment_id") }}'
+        tests:
+          - not_null
+
+      - name: ship_from_location_id
+        data_type: varchar
+        description: '{{ doc("mao_ship_from_store_number") }}'
+
+      - name: ship_to_location_id
+        data_type: varchar
+        description: '{{ doc("mao_ship_to_location_id") }}'
+
+      - name: package_id
+        data_type: varchar
+        description: '{{ doc("mao_package_id") }}'
+        tests:
+          - not_null
+
+      - name: created_by
+        data_type: varchar
+        description: '{{ doc("mao_package_created_by") }}'
+
+      - name: created_timestamp
+        data_type: timestamp_ntz
+        description: '{{ doc("mao_package_created_timestamp") }} UTC.'
+
+      - name: created_date
+        data_type: date
+        description: >
+          {{ doc("mao_package_created_date") }} Derived from created_timestamp
+          converted from UTC to America/New_York before truncation.
+
+      - name: sap_user_id
+        data_type: varchar
+        description: '{{ doc("mao_sap_user_id") }}'
+
+      - name: ext_document_id
+        data_type: varchar
+        description: '{{ doc("mao_ext_document_id") }}'
+
+      - name: tracking_number
+        data_type: varchar
+        description: '{{ doc("mao_tracking_number") }}'
+
+      - name: last_synced_at
+        data_type: timestamp_tz
+        description: '{{ doc("mao_last_synced_at") }}'
+
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("mao_is_deleted") }}'

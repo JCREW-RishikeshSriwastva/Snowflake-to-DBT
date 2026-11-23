@@ -1,0 +1,103 @@
+version: 2
+
+models:
+  - name: stg_edw__t_alliance
+    description: >
+      Model for staging (raw) credit cards data from Bread Financial - old credit card provider.
+      The data is static.
+    tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list:
+            [
+              "calendar_day",
+              "associate_number",
+              "associate_number",
+              "store_number",
+              "distribution_channel"
+            ]
+    columns:
+      - name: calendar_day
+        description: "Calendar day"
+        tests: 
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+          - not_null 
+      - name: company_code
+        description: "Column code"
+      - name: distribution_channel
+        description: "Distribution channel"
+        tests:
+          - accepted_values:
+              values:
+                [
+                  "W4",
+                  "I4",
+                  "F4",
+                  "I6",
+                  "F6",
+                  "R6",
+                  "W6",
+                  "I0",
+                  "R5",
+                  "I5",
+                  "R3",
+                  "W3"
+                ]
+      - name: store_number
+        description: "Store number"
+      - name: store_category
+        description: "Store category"
+      - name: postal_code
+        description: "Postal code"
+      - name: rt_cctype
+        description: "Column description for rt_cctype"
+      - name: rt_paymeth
+        description: "Column description for rt_paymeth"
+      - name: rt_posproc
+        description: "Column description for rt_posproc"
+      - name: rt_salegro
+        description: "Column description for rt_salegro"
+      - name: associate_number
+        description: "Sales representative number."
+      - name: rt_salesno__0plant
+        description: "Column description for rt_salesno__0plant"
+      - name: rt_salesno__zstatus
+        description: "Column description for rt_salesno__zstatus"
+      - name: rt_salhour
+        description: "Column description for rt_salhour"
+      - name: rt_saltyp
+        description: "Column description for rt_saltyp"
+      - name: salesorg
+        description: "Column description for salesorg"
+      - name: time
+        description: "Column description for time"
+      - name: weekday1
+        description: "Column description for weekday1"
+      - name: zapp_type
+        description: "Column description for zapp_type"
+      - name: zcity
+        description: "Column description for zcity"
+      - name: zc_dischn
+        description: "Column description for zc_dischn"
+      - name: zmdinjc
+        description: "Column description for zmdinjc"
+      - name: zplant
+        description: "Column description for zplant"
+      - name: rt_nosalre
+        description: "Column description for rt_nosalre"
+      - name: number_of_applications
+        description: "Number of applications for J.Crew credit cards"
+      - name: zcdr_tqc
+        description: "Column description for zcdr_tqc"
+      - name: zcnt_app
+        description: "Column description for zcnt_app"
+      - name: zcount
+        description: "Column description for zcount"
+      - name: zcount_cd
+        description: "Column description for zcount_cd"
+      - name: updated_at
+        description: "Record update timestamp"
+        tests: 
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: timestamp_tz
+          - not_null

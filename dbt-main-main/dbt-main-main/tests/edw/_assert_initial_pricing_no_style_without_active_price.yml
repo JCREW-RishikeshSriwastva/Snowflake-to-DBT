@@ -1,0 +1,17 @@
+version: 2
+
+tests:
+  - name: assert_initial_pricing_no_style_without_active_price
+    description: >
+      Detects style-level materials (is_sku = FALSE) in dim_initial_pricing
+      that have no currently active ZOPR price record - i.e. no row where
+      is_latest_current_price = TRUE exists for that material_id + sales_organization.
+
+      Output rows serve as a data quality alert to raise with the SAP team.
+      One known active case as of 2026-05-15: P3411 / S200 (SAP date gap confirmed).
+
+      If this test warns, inspect the returned material_id + sales_organization pairs
+      and confirm with the SAP team whether a price record is missing or the gap
+      is intentional.
+    config:
+      severity: warn

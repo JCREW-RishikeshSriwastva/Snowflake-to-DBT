@@ -1,0 +1,257 @@
+version: 2
+
+models:
+  - name: stg_edw__t_po_open_order
+    description: >
+      Staging model for legacy EDW purchase order open order data (T_PO_OPEN_ORDER).
+      This table contains historical purchase order data and is used for comparison 
+      and validation against the new SAP-based purchase order models.
+      
+      **Note:** This is a legacy source that will eventually be deprecated once the new 
+      purchase order models are fully validated and in production.
+      
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - purchase_document_id
+            - purchase_line_item_id
+            - material_id
+            
+    columns:
+      # Primary Key Components
+      - name: purchase_document_id
+        description: Purchase order document number (primary key component)
+        data_tests:
+          - not_null
+          
+      - name: purchase_line_item_id
+        description: Purchase order line item number (primary key component)
+        
+      - name: material_id
+        description: Material number (primary key component)
+      
+      # Identifiers
+      - name: prepack_material_id
+        description: Prepack parent material number
+        
+      - name: material_sales_id
+        description: Material number for sales purposes
+      
+      # Organizational Dimensions
+      - name: company_code
+        description: Company code
+        
+      - name: document_type
+        description: Purchase order document type
+        
+      - name: store_number
+        description: Store/plant number
+        
+      - name: purchasing_org
+        description: Purchasing organization
+        
+      - name: purchasing_group
+        description: Purchasing group
+        
+      - name: vendor_id
+        description: Vendor account number
+        
+      - name: secondary_vendor_id
+        description: Secondary vendor/agent ID
+        
+      - name: movement_type
+        description: Movement type
+        
+      - name: storage_location
+        description: Storage location
+      
+      # Store/Channel Attributes
+      - name: distribution_channel
+        description: Distribution channel
+        
+      - name: sales_organization
+        description: Sales organization
+      
+      # Material Attributes
+      - name: color_code
+        description: Material color code
+        
+      - name: size_key
+        description: Material size key
+        
+      - name: base_uom
+        description: Base unit of measure
+      
+      # Date Dimensions
+      - name: document_date
+        description: Purchase order document date
+        
+      - name: expected_delivery_date
+        description: Scheduled delivery date
+        
+      - name: original_ship_date
+        description: Original ship date
+        
+      - name: revised_ship_date
+        description: Revised ship date
+        
+      - name: estimated_goods_receipt_date
+        description: Estimated goods receipt date
+        
+      - name: in_store_date
+        description: In-store arrival date
+      
+      # Calendar/Fiscal Attributes
+      - name: calendar_day
+        description: Calendar day
+        
+      - name: fiscal_period
+        description: Fiscal period
+        
+      - name: fiscal_period_number
+        description: Fiscal period number
+        
+      - name: fiscal_year
+        description: Fiscal year
+        
+      - name: fiscal_quarter
+        description: Fiscal quarter
+        
+      - name: fiscal_season
+        description: Fiscal season
+        
+      - name: fiscal_week
+        description: Fiscal week
+        
+      - name: day_number_shifted
+        description: Day number (shifted)
+        
+      - name: day_number_nonshift
+        description: Day number (non-shifted)
+        
+      - name: week_number_shifted
+        description: Week number (shifted)
+        
+      - name: week_number_nonshift
+        description: Week number (non-shifted)
+      
+      # Currency
+      - name: document_currency
+        description: Document currency
+        
+      - name: local_currency
+        description: Local currency
+        
+      - name: currency_type
+        description: Currency type indicator
+      
+      # Quantities
+      - name: remaining_quantity
+        description: Remaining open quantity
+        
+      - name: remaining_quantity_prepack
+        description: Remaining open quantity for prepacks
+      
+      # Condition Rates (%)
+      - name: misc_charge_percent
+        description: Miscellaneous charges percent
+        
+      - name: duty_percent
+        description: Duty percent
+        
+      - name: commission_percent
+        description: Commission percent
+        
+      - name: broker_fee_percent
+        description: Broker fee percent
+      
+      # Condition Amounts ($)
+      - name: misc_charge_amount
+        description: Miscellaneous charges amount
+        
+      - name: duty_amount
+        description: Duty amount
+        
+      - name: commission_amount
+        description: Commission amount
+        
+      - name: broker_fee_amount
+        description: Broker fee amount
+        
+      - name: freight_amount
+        description: Freight amount
+      
+      # FOB Cost Values
+      - name: remaining_amount
+        description: Remaining FOB cost amount
+        
+      - name: remaining_amount_prepack
+        description: Remaining FOB cost amount for prepacks
+      
+      # Landed Cost Values
+      - name: remaining_landed_cost
+        description: Remaining landed cost
+        
+      - name: remaining_landed_cost_prepack
+        description: Remaining landed cost for prepacks
+      
+      # Retail Value
+      - name: remaining_retail_value
+        description: Remaining retail value
+      
+      # Initial Price
+      - name: initial_price
+        description: Initial price
+      
+      # Shipping & Logistics
+      - name: shipping_instructions
+        description: Shipping instructions
+        
+      - name: item_shipping_method
+        description: Item shipping method
+        
+      - name: goods_receipt_indicator
+        description: Goods receipt indicator
+      
+      # Foreign Trade
+      - name: commodity_code
+        description: Commodity code for foreign trade
+        
+      - name: material_origin_country
+        description: Material country of origin
+        
+      - name: incoterms
+        description: Incoterms
+      
+      # Indicators & Flags
+      - name: sourcing_type
+        description: Sourcing type (DO/IM)
+        
+      - name: document_release_indicator
+        description: Document release indicator
+        
+      - name: season_code
+        description: Season code
+        
+      - name: season_year
+        description: Season year
+        
+      - name: procurement_type
+        description: Procurement type
+        
+      - name: next_po_indicator
+        description: Next PO indicator
+      
+      # Placeholder Fields
+      - name: comp_store_code
+        description: Comp store code
+        
+      - name: factory_id
+        description: Factory ID
+        
+      - name: markdown_status
+        description: Markdown status
+      
+      # Timestamp
+      - name: updated_at
+        description: Record update timestamp

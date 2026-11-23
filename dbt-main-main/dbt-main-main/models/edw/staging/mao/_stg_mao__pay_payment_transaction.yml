@@ -1,0 +1,124 @@
+models:
+- name: stg_mao__pay_payment_transaction
+  description: >
+    MAO payment transactions (auth, capture, refund, reverse) against payment methods.
+  columns:
+  - name: payment_transaction_pk
+    description: "MAO payment transaction surrogate key."
+    data_tests:
+      - not_null
+      - unique
+  - name: process
+    description: "The process associated with the payment transaction."
+  - name: re_auth_on_settlement_failure
+    description: "Payment field (re auth on settlement failure) on this pay payment transaction record."
+  - name: order_id
+    description: "YAML-listed grain. Sibling SQL grains on order_line_pk from Intl* order line attributes (eShopWorld); confirm before relying on order_id uniqueness."
+  - name: notification_timestamp
+    description: "Timestamp when the notification was sent, in timezone-aware format."
+  - name: seq
+    description: "Sequence number for the transaction."
+  - name: org_id
+    description: "MAO organization id for the tenant/brand owning this record."
+  - name: scheduled_timestamp
+    description: "Scheduled timestamp for the transaction, in timezone-aware format."
+  - name: payment_transaction_id
+    description: "Payment field (payment transaction id) on this pay payment transaction record."
+  - name: payment_method_pk
+    description: "FK to the payment method this transaction posts against."
+  - name: processed_amount
+    description: "The amount processed in the transaction."
+  - name: processing_mode
+    description: "Mode of processing for the transaction."
+  - name: notification_status
+    description: "Status field (notification status) on this pay payment transaction record."
+  - name: on_hold
+    description: "On hold from MAO pay payment transaction."
+  - name: request_id
+    description: "Request id from MAO pay payment transaction."
+  - name: authorization_type
+    description: "Type of authorization used for the transaction."
+  - name: is_active
+    description: "True when this record is marked as active."
+  - name: created_by
+    description: "MAO user id that created the order header (join key to org_user)."
+  - name: is_chargeback
+    description: "True when this record is marked as chargeback."
+  - name: request_token
+    description: "Token associated with the transaction request."
+  - name: follow_on_processed_amount
+    description: "Amount processed in follow-on transactions."
+  - name: network_transaction_id
+    description: "Network transaction id from MAO pay payment transaction."
+  - name: requested_date
+    description: "Requested date on this pay payment transaction record."
+  - name: updated_by
+    description: "User or service that last updated the MAO record."
+  - name: transaction_expiry_date
+    description: "Expiry date for the transaction, in timezone-aware format."
+  - name: remaining_attempts
+    description: "Number of remaining attempts for the transaction."
+  - name: follow_on_id
+    description: "Follow on id from MAO pay payment transaction."
+  - name: is_copied
+    description: "True when this record is marked as copied."
+  - name: purge_date
+    description: "Scheduled purge / archive date for the MAO record."
+  - name: transaction_type
+    description: "Transaction type from MAO pay payment transaction."
+  - name: ext_reference_id
+    description: "External reference identifier for the transaction."
+  - name: payment_group_id
+    description: "Payment group id linking related payment methods/transactions."
+  - name: reconciliation_id
+    description: "Reconciliation id from MAO pay payment transaction."
+  - name: payment_response_status
+    description: "Payment field (payment response status) on this pay payment transaction record."
+  - name: remaining_balance
+    description: "Remaining balance after the transaction."
+  - name: context_id
+    description: "MAO context id on the billing address."
+  - name: requested_amount
+    description: "Amount requested for the transaction."
+  - name: store_and_forward_number
+    description: "Number associated with store and forward processing."
+  - name: transmission_status
+    description: "Status field (transmission status) on this pay payment transaction record."
+  - name: transaction_date
+    description: "Date of the transaction, in timezone-aware format."
+  - name: version
+    description: "Optimistic-lock version of the MAO row."
+  - name: is_valid_for_refund
+    description: "True when this record is marked as valid for refund."
+  - name: follow_on_token
+    description: "Token for follow-on transactions."
+  - name: unique_transaction_id
+    description: "Unique transaction id from MAO pay payment transaction."
+  - name: is_activation
+    description: "True when this record is marked as activation."
+  - name: interaction_mode
+    description: "Mode of interaction for the transaction."
+  - name: status
+    description: "Current status of the transaction."
+  - name: external_response_id
+    description: "External response id from MAO pay payment transaction."
+  - name: follow_on_count
+    description: "Count of follow-on transactions."
+  - name: reason_id
+    description: "Charge reason id from MAO. Null except Charge."
+  - name: _fivetran_deleted
+    description: "True when Fivetran soft-deleted the source row."
+  - name: json_store
+    description: "JSON data store for additional transaction information."
+  - name: created_at_utc
+    description: "UTC timestamp when the transaction was created."
+  - name: updated_at_utc
+    description: "UTC timestamp when the transaction was last updated."
+  - name: _fivetran_synced_utc
+    description: "UTC timestamp when the transaction was last synced by Fivetran."
+  - name: created_at
+    description: "Timestamp when the transaction was created, converted to Eastern Time."
+  - name: updated_at
+    description: "Timestamp when the transaction was last updated, converted to Eastern Time."
+  - name: _fivetran_synced
+    description: "Timestamp when the transaction was last synced by Fivetran, converted to Eastern Time."

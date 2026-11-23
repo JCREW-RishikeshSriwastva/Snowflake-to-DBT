@@ -1,0 +1,168 @@
+version: 2
+
+models:
+  - name: mkt_fa_bluecore_product_base_en_temp
+    description: "Factory Martech Mart model for BlueCore Product Base US Feed."    
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Unique available skus and primary key for the table."
+        tests:
+        - not_null
+        - unique
+      - name: name
+        data_type: varchar
+        description: "Name of product"
+      - name: description
+        data_type: varchar
+        description: "Description"
+      - name: color
+        data_type: varchar
+        description: "Color"
+      - name: size
+        data_type: varchar
+        description: "Size"
+      - name: original_price
+        data_type: varchar
+        description: "Original price"
+      - name: price
+        data_type: varchar
+        description: "Price"
+      - name: on_sale
+        data_type: varchar
+        description: "On Sale indicator"
+      - name: gender
+        data_type: varchar
+        description: "Gender indicator"
+      - name: category
+        data_type: varchar
+        description: "Category"
+      - name: category2
+        data_type: varchar
+        description: "Category 2"
+      - name: category3
+        data_type: varchar
+        description: "Category 3"
+      - name: bc_cat
+        data_type: varchar
+        description: "BC Category"
+      - name: bc_subcat
+        data_type: varchar
+        description: "BC Subcat"
+      - name: is_new_arrivals
+        data_type: varchar
+        description: "Is new arrival inidcator"
+      - name: inventory
+        data_type: varchar
+        description: "Number in inventory"
+      - name: style
+        data_type: varchar
+        description: "SKU Style"
+      - name: link
+        data_type: varchar
+        description: "Product Link"
+      - name: image_link
+        data_type: varchar
+        description: "Image link"
+      - name: image_link_onfig
+        data_type: varchar
+        description: "Image link onfig"
+      - name: brand
+        data_type: varchar
+        description: "Product brand"
+      - name: is_promo
+        data_type: varchar
+        description: "Is promo indicator"
+      - name: is_avilable
+        data_type: varchar
+        description: "Is available indicator"
+      - name: is_backordered
+        data_type: varchar
+        description: "Is backordered indicator"
+      - name: bv_rating
+        data_type: varchar
+        description: "BV ratings"
+      - name: bv_count
+        data_type: varchar
+        description: "BV count"
+      - name: debut_date
+        data_type: varchar
+        description: "Product debut date"
+      - name: is_marketplace
+        data_type: varchar
+        description: "Is marketplace indicator"
+      - name: styled_with
+        data_type: varchar
+        description: "Other styles this one can be styled with"
+      - name: styled_with_base
+        data_type: varchar
+        description: "Base style this can be styled with"
+      - name: is_final_sale
+        data_type: varchar
+        description: "Is final indicator"
+      - name: is_exclude_promo
+        data_type: varchar
+        description: "Is exclude promo indicator"
+      - name: is_sustainable
+        data_type: varchar
+        description: "Is sustainable indicator"
+      - name: is_fairtrade
+        data_type: varchar
+        description: "Is fairtrade indicator"
+      - name: is_organic
+        data_type: varchar
+        description: "Is organic indicator"
+      - name: is_recycled
+        data_type: varchar
+        description: "Is recycled indicator"
+      - name: promo_code
+        data_type: varchar
+        description: "promo code"
+      - name: base_style_title
+        data_type: varchar
+        description: "Base style title"
+      - name: customer_facing_category
+        data_type: varchar
+        description: "Customer facing category"
+      - name: cost
+        data_type: varchar
+        description: "Product cose"
+      - name: color_code
+        data_type: varchar
+        description: "Product color code"
+      - name: image_link_addl_1
+        data_type: varchar
+        description: "Image link additional value 1"
+      - name: image_link_addl_2
+        data_type: varchar
+        description: "Image link additional value 2"
+      - name: image_link_addl_3
+        data_type: varchar
+        description: "Image link additional value 3ß"
+      - name: is_curated_badge
+        data_type: varchar
+        description: "Is curated indicator"
+      - name: is_new_style_badge
+        data_type: varchar
+        description: "Is new style indicator"
+      - name: is_new_color_badge
+        data_type: varchar
+        description: "Is new color indicator"
+      - name: is_best_seller_badge
+        data_type: varchar
+        description: "Is best seller indicator"
+      - name: is_top_rated_badge
+        data_type: varchar
+        description: "Is top rated indicator"
+      - name: is_new_to_sale_badge
+        data_type: varchar
+        description: "Is new to sale indicator"
+      - name: is_further_reduced_badge
+        data_type: varchar
+        description: "Is further reduced inidcator"
+      - name: is_new_last_2_weeks_badge
+        data_type: varchar
+        description: "Is new last 2 weeks indicator"
+      - name: is_new_last_4_weeks_badge
+        data_type: varchar
+        description: "Is new last 4 weeks indicator"

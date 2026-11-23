@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: int_cpr__mif__jc_sku_inv
+    description: Intermediate model for Jcrew and factory products inventory.
+    columns:
+      - name: sku
+        description: Unique available skus and primary key for the table.
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      
+      - name: style
+        description: SKU style information.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: oh
+        description: SKU Sellable OH quantity.
+        data_type: float
+      
+      - name: oo
+        description: SKU Sellable OO quantity.
+        data_type: number
+      
+      - name: us_availability
+        description: SKU availability for US region.
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - out of stock
+                - preorder
+                - in stock
+      
+      - name: intl_availability
+        description: SKU availability for region other than US.
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - out of stock
+                - preorder
+                - in stock

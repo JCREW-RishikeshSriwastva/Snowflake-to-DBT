@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_mif__mw_sku_mastercolor
+    description: "Intermediate table product mastercolor information."
+    columns:
+      - name: SKU
+        data_type: varchar
+        description: "Product SKU"
+        tests:
+          - unique
+          - not_null
+
+      - name: MASTER_COLOR
+        data_type: varchar
+        description: "Product mastercolor"

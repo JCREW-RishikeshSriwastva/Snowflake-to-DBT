@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: int_map__mplms_staging
+    description: >
+      This model joins various tables to create a comprehensive view for t_product.
+      Surrogate keys are generated in the staging layers for the tables related to t_product.
+    columns:
+      - name: assigned_to_style_id
+        data_type: varchar
+        description: "{{ doc('map_assigned_to_style_id') }}"
+      - name: assigned_style_color_id
+        data_type: varchar
+        description: "{{ doc('map_assigned_style_color_id') }}"
+      - name: color_id
+        data_type: varchar
+        description: "{{ doc('map_color_id') }}"
+      - name: plm_product_number
+        data_type: number
+        description: "{{ doc('map_plm_product_number') }}"
+      - name: plm_color_way_number
+        data_type: number
+        description: "{{ doc('map_plm_color_way_number') }}"
+      - name: product_description
+        data_type: varchar
+        description: "{{ doc('map_product_description') }}"
+      - name: colorway_description
+        data_type: varchar
+        description: "{{ doc('map_colorway_description') }}"

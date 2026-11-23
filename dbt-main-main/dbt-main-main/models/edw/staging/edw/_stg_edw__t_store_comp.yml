@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_edw__t_store_comp
+    description: "This table contains the data from t_store_comp prior to 2023-01-29. The data after 2023-01-29 is coming from Hyperion."
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary Key generated as a part of incremental strategy."
+        tests:
+          - not_null
+          - unique
+
+      - name: date_day
+        data_type: date
+        description: "Date of comparision."
+
+      - name: store_number
+        data_type: varchar
+        description: "The Store Number."
+        tests:
+          - not_null
+
+      - name: is_comp_flag
+        data_type: boolean
+        description: "Is the store comp or not. True if Comp and False if non-comp."
+        tests:
+          - not_null
+
+      - name: update_ts
+        data_type: timestamp_ltz
+        description: "Timestamp when data was ingested."

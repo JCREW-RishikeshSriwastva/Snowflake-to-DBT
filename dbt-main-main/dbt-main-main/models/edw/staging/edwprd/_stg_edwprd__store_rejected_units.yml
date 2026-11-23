@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_edwprd__store_rejected_units
+    description: >
+      This model contains the historical data for store rejected units
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list: ['pk', 'shorted_date', 'short_location', 'fulfillment_bucket', 'reject_count']
+    columns:
+      - name: pk
+        description: "Primary key for store rejected units tables. Comprised of shorted_date, short_location, and fulfillment_bucket."
+
+      - name: shorted_date
+        description: "The date on which shorted units were recorded."
+
+      - name: short_location
+        description: "Location (store or DC) from which shorted units originated."
+
+      - name: fulfillment_bucket
+        description: "Indicates whether the item was shipped or picked up in-store (BOPIS)."
+
+      - name: last_updated
+        description: "Timestamp of when this record was last updated."
+
+      - name: reject_count
+        description: "Number of shorted or rejected units on the given date and location."
+        tests:
+          - not_null

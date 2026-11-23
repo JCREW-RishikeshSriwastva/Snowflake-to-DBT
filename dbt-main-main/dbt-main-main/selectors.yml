@@ -1,0 +1,15 @@
+selectors:
+  - name: exclude_project_evaluator
+    description: "Optional dbt project evaluator run"
+    default: true
+    definition:
+      union:
+        - method: fqn
+          value: "*"
+        - method: resource_type
+          value: "source"
+        - exclude:
+            - method: package
+              value: dbt_project_evaluator
+            - method: package
+              value: dbt_artifacts

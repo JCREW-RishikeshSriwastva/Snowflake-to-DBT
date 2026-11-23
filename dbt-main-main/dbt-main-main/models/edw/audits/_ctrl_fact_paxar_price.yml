@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: ctrl_fact_paxar_price
+    description: >
+      Control report comparing legacy T_PAXAR_PRICE (via stg_edw__t_paxar_price)
+      with new fact_paxar_price. Uses audit_helper.compare_queries on the legacy ADSO key:
+      purchase_document_id + document_type + vendor_id + generic_id + store_number
+      + document_revision.
+
+      Columns compared: vendor_name, push_timestamp, push_price, sell_price.
+      document_type_desc is excluded (known T161T vs BW text differences).
+      Surrogate keys (location_key, vendor_key), client_id, and updated_at are excluded.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_equal:
+          value: 1
+          config:
+            severity: warn
+    columns:
+      - name: in_a
+        description: "Boolean flag indicating whether the row exists in the legacy T_PAXAR_PRICE query"
+      - name: in_b
+        description: "Boolean flag indicating whether the row exists in the new fact_paxar_price query"
+      - name: count
+        description: "Count of records in this match state"
+      - name: percent_of_total
+        description: "Percentage of total records in the state determined by in_a and in_b flags"
+        data_tests:
+          - dbt_utils.expression_is_true:
+              expression: " > 99.0"
+              config:
+                severity: error
+                where: "in_a = True AND in_b = True"

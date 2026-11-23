@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_cdp__mw_customer_loyalty
+    description: "Distinct external customer ids from int_cdp__mw_customer_loyalty_delete and merge staging, prefixed with LOY_ for downstream exclusion keys."
+    columns:
+      - name: customer_id
+        data_type: varchar
+        description: "Synthetic id: literal prefix LOY_ concatenated with external_customer_id from staging."
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error

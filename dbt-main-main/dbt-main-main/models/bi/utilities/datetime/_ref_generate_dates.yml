@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: ref_generate_dates
+    description: generates dates for our fiscal years
+    columns: 
+      - name: date
+        data_type: date
+        description: calendar date in date format
+        tests:
+          - not_null
+
+      - name: fisc_year_num
+        data_type: number
+        description: fiscal year num in NNNN format
+        tests:
+          - not_null
+              
+      - name: fisc_day_num
+        data_type: number
+        description: fiscal day of year in N format
+    
+      - name: shift_year_offset
+        data_type: number
+        description: number of years the fiscal year since the last 53 week year

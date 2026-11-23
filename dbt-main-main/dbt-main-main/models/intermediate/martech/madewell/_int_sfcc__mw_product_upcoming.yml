@@ -1,0 +1,220 @@
+version: 2
+
+models:
+  - name: int_sfcc__mw_product_upcoming
+    description: "Intermediate table for MW SFCC Product Stage (future products) related data"
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Product SKU"
+        tests:
+          - unique
+          - not_null
+
+      - name: title
+        data_type: varchar
+        description: "Title of the product"
+
+      - name: description
+        data_type: varchar
+        description: "Description of the product"
+
+      - name: link
+        data_type: varchar
+        description: "URL of the product"
+
+      - name: mobile_link
+        data_type: varchar
+        description: "URL of the product for Mobile"
+
+      - name: price
+        data_type: float
+        description: "Price of the product"
+
+      - name: sale_price
+        data_type: varchar
+        description: "Sale price of the product"
+
+      - name: google_product_category
+        data_type: varchar
+        description: "Google Product Category"
+
+      - name: brand
+        data_type: varchar
+        description: "Brand"
+
+      - name: condition
+        data_type: varchar
+        description: "Condition of product"
+
+      - name: image_link
+        data_type: varchar
+        description: "Image link"
+
+      - name: additional_image_link
+        data_type: varchar
+        description: "Additional image link"
+
+      - name: swatch_image_link
+        data_type: varchar
+        description: "Swatch image link"
+
+      - name: product_type
+        data_type: varchar
+        description: "Type of product"
+
+      - name: size
+        data_type: varchar
+        description: "Size of product"
+
+      - name: availability
+        data_type: varchar
+        description: "Availability of product"
+
+      - name: availability_date
+        data_type: varchar
+        description: "Availability date of product"
+
+      - name: mpn
+        data_type: varchar
+        description: "Product MPN"
+
+      - name: gtin
+        data_type: varchar
+        description: "Product GTIN"
+
+      - name: gtin_sku
+        data_type: varchar
+        description: "SKU-level GTIN from int_mif__mw_sku_attributes (MIF), distinct from the SFCC feed gtin column on this model."
+
+      - name: prd_id
+        data_type: varchar
+        description: "Product ID"
+
+      - name: item_group_id
+        data_type: varchar
+        description: "Item Group ID"
+
+      - name: gender
+        data_type: varchar
+        description: "Gender"
+
+      - name: age_group
+        data_type: varchar
+        description: "Age Group"
+
+      - name: color
+        data_type: varchar
+        description: "Color of product"
+
+      - name: adwords_redirect
+        data_type: varchar
+        description: "Adwords redirect"
+
+      - name: image_link_ext
+        data_type: varchar
+        description: "Image link ext"
+
+      - name: size_type
+        data_type: varchar
+        description: "Size type"
+
+      - name: default_color_code
+        data_type: varchar
+        description: "Product default color code"
+
+      - name: is_final_sale
+        data_type: varchar
+        description: "Final sale flag"
+
+      - name: available_inventory
+        data_type: varchar
+        description: "Available inventory information"
+
+      - name: online_from
+        data_type: varchar
+        description: "Online availability date"
+
+      - name: family_id
+        data_type: varchar
+        description: "Family id"
+
+      - name: is_mirakl
+        data_type: varchar
+        description: "Marketplace place flag"
+
+      - name: wash
+        data_type: varchar
+        description: "Product wash type"
+
+      - name: style
+        data_type: varchar
+        description: "Product style"
+
+      - name: stretch
+        data_type: varchar
+        description: "Stretch"
+
+      - name: rise
+        data_type: varchar
+        description: "Rise"
+
+      - name: curvy
+        data_type: boolean
+        description: "Curvy"
+
+      - name: average_user_rating
+        data_type: varchar
+        description: "Product's Bazaarvoice reviews average."
+
+      - name: total_reviews
+        data_type: varchar
+        description: "Product's Bazaarvoice total review count."
+
+      - name: us_availability
+        data_type: varchar
+        description: "Product's availability in US."
+
+      - name: sellable_oh_us
+        data_type: varchar
+        description: "Product's US sellable quantity."
+      
+      - name: is_backordered
+        data_type: varchar
+        description: "Product's backordered flag."
+
+      - name: color_cd
+        data_type: varchar
+        description: "Product's color code."
+
+      - name: color_name
+        data_type: varchar
+        description: "Product's color name."
+
+      - name: color_family_desc
+        data_type: varchar
+        description: "Product's color family description."
+      
+      - name: cost
+        data_type: varchar
+        description: "Product's cost."
+
+      - name: list_price
+        data_type: varchar
+        description: "Product's list price."
+
+      - name: curr_price
+        data_type: varchar
+        description: "Product's current sale price."
+
+      - name: shot_name
+        data_type: varchar
+        description: "Akamai image used in image link."
+
+      - name: sellable_oo_qty
+        data_type: number
+        description: "SKU sellable OO quantity"
+
+      - name: init_inventory_rcv_date
+        data_type: timestamp_ntz
+        description: "SKU inventory receive date"

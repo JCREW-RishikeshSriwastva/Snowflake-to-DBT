@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_ga4__item_performance_jc
+    description: "GA4 daily item performance. Staged from PROD_DATASTORE.GA4.ITEM_PERFORMANCE_JC; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: material_id
+        data_type: varchar
+        description: "Source column MATERIAL_ID."
+        data_tests:
+          - not_null
+      - name: event_date
+        data_type: date
+        description: "Source column EVENT_DATE."
+        data_tests:
+          - not_null
+      - name: style_id
+        data_type: varchar
+        description: "Source column STYLE_ID."
+      - name: units_sold
+        data_type: number
+        description: "Source column UNITS_SOLD."
+      - name: revenue
+        data_type: float
+        description: "Source column REVENUE."
+      - name: unit_cost
+        data_type: float
+        description: "Source column UNIT_COST."
+      - name: cart_additions
+        data_type: number
+        description: "Source column CART_ADDITIONS."
+      - name: pdp_views
+        data_type: number
+        description: "Source column PDP_VIEWS."
+      - name: wishlist_adds
+        data_type: number
+        description: "Source column WISHLIST_ADDS."
+      - name: updated_at
+        data_type: timestamp
+        description: "Source column UPDATED_AT."

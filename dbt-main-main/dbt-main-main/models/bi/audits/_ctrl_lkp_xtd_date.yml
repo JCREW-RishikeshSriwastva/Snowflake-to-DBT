@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: ctrl_lkp_xtd_date
+    description: control model for the lkp_xtd_date table vs the legacy table
+    columns: 
+      - name: IN_A
+        data_type: boolean
+        description: '{{ doc("xtd_in_a")}}'
+        tests:
+          - not_null
+    
+      - name: IN_B
+        data_type: boolean
+        description: '{{ doc("xtd_in_b")}}'
+        tests:
+          - not_null
+    
+      - name: COUNT
+        data_type: number
+        description: '{{ doc("xtd_count")}}'
+    
+      - name: PERCENT_OF_TOTAL
+        data_type: number
+        description: '{{ doc("xtd_percent_of_total")}}'
+
+

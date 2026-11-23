@@ -1,0 +1,112 @@
+models:
+- name: mkt_mw_pmg_product_base_en
+  description: This model serves as the primary product base for marketing purposes,
+    consolidating product information from various sources. It ensures data integrity
+    by checking threshold conditions before loading data. The model is used to provide
+    a comprehensive view of product attributes for marketing and sales analysis.
+  columns:
+  - name: sku
+    description: The stock keeping unit, a unique identifier for each product.
+    tests:
+      - not_null
+      - unique
+  - name: title
+    description: The name or title of the product.
+  - name: desc
+    description: A brief description of the product.
+  - name: type
+    description: The primary category or classification of the product.
+  - name: type2
+    description: A secondary category or classification of the product.
+  - name: link
+    description: The URL link to the product page.
+  - name: image
+    description: The URL link to the product image.
+  - name: condition
+    description: The condition of the product, such as new or used.
+  - name: price
+    description: The regular price of the product.
+  - name: sale_price
+    description: The discounted price of the product during a sale.
+  - name: brand
+    description: The brand name of the product.
+  - name: mpn
+    description: The manufacturer's part number, a unique identifier assigned by the
+      manufacturer.
+  - name: style
+    description: The style or design of the product.
+  - name: gender
+    description: The intended gender for the product, if applicable.
+  - name: age_group
+    description: The intended age group for the product, if applicable.
+  - name: color
+    description: The color of the product.
+  - name: size
+    description: The size of the product.
+  - name: availability
+    description: The availability status of the product, such as in stock or out of
+      stock.
+  - name: cost
+    description: The cost price of the product.
+  - name: adwords_url
+    description: The URL used for Google AdWords campaigns.
+  - name: image_ext
+    description: The file extension of the product image.
+  - name: size_type
+    description: The type of size measurement used for the product.
+  - name: availability_date
+    description: The date when the product is expected to be available.
+  - name: gtin
+    description: The global trade item number, a unique identifier for trade items.
+  - name: custom
+    description: Custom attributes or notes related to the product.
+  - name: shots
+    description: The number of product images or shots available.
+  - name: is_marketplace
+    description: Indicates whether the product is available on a marketplace platform.
+  - name: consumer_notice
+    description: consumer notice for the product.
+  - name: lily_back_style
+    description: The back style attribute from Lily for the product.
+  - name: lily_color_family
+    description: The color family attribute from Lily for the product.
+  - name: lily_coverage
+    description: The coverage attribute from Lily for the product.
+  - name: lily_denim_color
+    description: The denim color attribute from Lily for the product.
+  - name: lily_denim_wash
+    description: The denim wash attribute from Lily for the product.
+  - name: lily_details
+    description: The details attribute from Lily for the product.
+  - name: lily_embellishments
+    description: The embellishments attribute from Lily for the product.
+  - name: lily_fabric_content
+    description: The fabric content attribute from Lily for the product.
+  - name: lily_fabric_quality
+    description: The fabric quality attribute from Lily for the product.
+  - name: lily_fit
+    description: The fit attribute from Lily for the product.
+  - name: lily_heel_height
+    description: The heel height attribute from Lily for the product.
+  - name: lily_length
+    description: The length attribute from Lily for the product.
+  - name: lily_material
+    description: The material attribute from Lily for the product.
+  - name: lily_neck_style
+    description: The neck style attribute from Lily for the product.
+  - name: lily_occasion
+    description: The occasion attribute from Lily for the product.
+  - name: lily_patterns_print
+    description: The patterns and prints attribute from Lily for the product.
+  - name: lily_rise
+    description: The rise attribute from Lily for the product.
+  - name: lily_sleeve_length
+    description: The sleeve length attribute from Lily for the product.
+  - name: lily_sleeve_style
+    description: The sleeve style attribute from Lily for the product.
+  - name: lily_strap_detail
+    description: The strap detail attribute from Lily for the product.
+  - name: lily_stretch
+    description: The stretch attribute from Lily for the product.
+  - name: lily_style
+    description: The style attribute from Lily for the product.

@@ -1,0 +1,25 @@
+version: 2
+
+snapshots:
+  - name: snapshot__dim_product
+    description: >
+      This is a Marts (Pattern 2) SCD II snapshot of the product dimension in the Enterprise Data Warehouse.
+      It runs daily after the dim_product model materializes and records a new version whenever a business
+      attribute of a product changes. The unique_key is the dimension's surrogate key `product_key` (a hash
+      of `material_id`), so all SCD versions of a given product share the same `product_key` and are
+      distinguished by the dbt_valid_from / dbt_valid_to bounds.
+
+      Audit fields last_synced_at and updated_at are excluded from the snapshot via dbt_utils.star `except`:
+      updated_at is CURRENT_TIMESTAMP() in dim_product (changes every run) and last_synced_at reflects
+      upstream sync time — neither represents a business change to product attributes, so neither should
+      mint a new SCD version.
+
+      hard_deletes is set to 'invalidate', so a product removed from the source master will be end-dated
+      (dbt_valid_to set) rather than silently disappearing from the current view.
+
+      To join to this table, you will need to use a product_key (or material_id) and then match the date
+      on your record to the columns:
+        - `dbt_valid_from`
+        - `dbt_valid_to`
+
+      Note: By default, the latest record in the table will have a dbt_valid_to of `NULL`

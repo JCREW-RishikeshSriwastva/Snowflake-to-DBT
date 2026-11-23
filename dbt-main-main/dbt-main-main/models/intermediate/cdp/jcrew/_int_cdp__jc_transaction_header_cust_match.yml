@@ -1,0 +1,136 @@
+version: 2
+
+models:
+  - name: int_cdp__jc_transaction_header_cust_match
+    description: >
+     This is the intermediate model for JCrew and Factory transaction header.
+     It uses the staging model of transaction header which derives raw data from the source.
+     The purpose of this model is to do hash matching and update transactions (without customer id) with customer id.
+     As a part of hash matching process, the transactions (not linked to a customer record) 
+     that share Credit card hash number with an identified transaction 
+     will be associated with the customer id of the identified transaction.
+     If a group of transactions that share the same hash number but have different customers linked
+     then we pick the customer attached to the mose recent transaction.
+    columns:
+      - name: transaction_id
+        data_type: varchar
+        description: '{{doc("cdp_transaction_id")}}'
+        tests:
+          - not_null
+          - unique
+
+      - name: transaction_id_alt
+        data_type: varchar
+        description: '{{doc("cdp_transaction_id_alt")}}'
+
+      - name: transaction_type
+        data_type: varchar
+        description: '{{doc("cdp_transaction_type")}}'
+
+      - name: transaction_date
+        data_type: date
+        description: '{{doc("cdp_transaction_date")}}'
+
+      - name: customer_id
+        data_type: varchar
+        description: '{{doc("cdp_customer_id")}}'
+
+      - name: is_hash_match
+        data_type: varchar
+        description: >
+          Flag indicating whether the customer_id was populated via credit card hash matching.
+          'Y' means the transaction originally had null customer_id but was matched to a customer
+          through shared credit card hash. 'N' means customer_id was present in source or remains null.
+
+      - name: store_id
+        data_type: varchar
+        description: '{{doc("cdp_store_id")}}'
+
+      - name: employee_id
+        data_type: varchar
+        description: '{{doc("cdp_employee_id")}}'
+
+      - name: private_label_card_label
+        data_type: number
+        description: '{{doc("cdp_private_label_card_label")}}'
+
+      - name: delivery_type
+        data_type: number
+        description: '{{doc("cdp_delivery_type")}}'
+
+      - name: brand
+        data_type: varchar
+        description: '{{doc("cdp_brand")}}'
+
+      - name: loyalty_points_earned
+        data_type: number
+        description: '{{doc("cdp_loyalty_points_earned")}}'
+
+      - name: loyalty_flag
+        data_type: varchar
+        description: '{{doc("cdp_loyalty_flag")}}'
+
+      - name: loyalty_tier
+        data_type: varchar
+        description: '{{doc("cdp_loyalty_tier")}}'
+
+      - name: loyalty_points_redeemed
+        data_type: number
+        description: '{{doc("cdp_loyalty_points_redeemed")}}'
+
+      - name: loyalty_points_redeemed_flag
+        data_type: varchar
+        description: '{{doc("cdp_loyalty_points_redeemed_flag")}}'
+
+      - name: rewards_redeemed
+        data_type: number
+        description: '{{doc("cdp_rewards_redeemed")}}'
+
+      - name: rewards_codes
+        data_type: varchar
+        description: '{{doc("cdp_rewards_codes")}}'
+
+      - name: offers_redeemed
+        data_type: varchar
+        description: '{{doc("cdp_offers_redeemed")}}'
+
+      - name: offers_pos_codes
+        data_type: varchar
+        description: '{{doc("cdp_offers_pos_codes")}}'
+
+      - name: shopped_event_flag
+        data_type: varchar
+        description: '{{doc("cdp_shopped_event_flag")}}'
+
+      - name: last_touch_channel
+        data_type: varchar
+        description: '{{doc("cdp_last_touch_channel")}}'
+
+      - name: last_touch_subschanel
+        data_type: varchar
+        description: '{{doc("cdp_last_touch_subschanel")}}'
+
+      - name: delete_flag
+        data_type: varchar
+        description: '{{doc("cdp_delete_flag")}}'
+
+      - name: tracking_code
+        data_type: varchar
+        description: '{{doc("cdp_tracking_code")}}'
+
+      - name: initiative
+        data_type: varchar
+        description: '{{doc("cdp_initiative")}}'
+
+      - name: campaign
+        data_type: varchar
+        description: '{{doc("cdp_campaign")}}'
+
+      - name: source
+        data_type: varchar
+        description: '{{doc("cdp_source")}}'
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: '{{doc("cdp_last_updated_datetime")}}'
+

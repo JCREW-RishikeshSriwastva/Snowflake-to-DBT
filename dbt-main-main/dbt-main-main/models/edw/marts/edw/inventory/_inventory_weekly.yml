@@ -1,0 +1,386 @@
+version: 2
+
+models:
+  - name: inventory_weekly
+    description: |
+      **Business Purpose:** Provides historical weekly inventory positions and valuations for trend analysis, financial reporting, and business performance tracking. Most complex inventory model with sophisticated incremental processing that handles both Sunday bulk loads and daily back-posting corrections. Supports multi-week historical analysis and inventory aging reports.
+
+      **Table Design:** Incremental | Fact | **Grain:** One row per unique combination of week_ending_date, material_id, store_number, and pricing/contextual attributes (including prepack_material_id, markdown_status, season_code, season_year, distribution_channel, original_retail_price, net_price)
+
+      **Data Categories:** Weekly inventory snapshots, historical valuations (cost and retail), stock status breakdowns by week, material attributes with temporal context, store attributes, pricing information with time dimension
+
+      **Key Business Rules:**
+      - Uses 34-day rolling window for incremental processing - changes detected up to 5 weeks ago propagate to all subsequent weeks
+      - Different processing logic: Sundays process new weekly data, weekdays handle back-posting corrections
+      - Complex grain includes pricing attributes creating multiple rows per material/store/week when prices change
+      - Merges three data sources: new movement calculations, prior week carryforward, and current week corrections
+      - Filters out zero-value rows during Sunday processing but includes them for back-posting corrections
+      - Applies current pricing retroactively rather than point-in-time pricing for consistency with legacy system
+      - Full backfill mode pulls from legacy weekly table, incremental mode uses sophisticated change detection
+
+      **Recommended Usage:** Join with calendar dimensions via week_ending_date for time-series analysis. Filter by specific week ranges for performance. Use with inventory_daily for current vs historical comparisons. Ideal for trend analysis, forecasting, and multi-week inventory performance reporting.
+
+      **Success Indicators:** Weekly row counts should be consistent across time periods, all value calculations should balance, no gaps in week_ending_date sequences, incremental processing should complete within acceptable time windows
+
+      **Known Limitations:** Complex incremental logic requires deep understanding for maintenance. Performance degrades with wide date ranges due to complex grain. Pricing changes create row explosion. 34-day lookback window may miss very late corrections. Full historical accuracy depends on legacy table quality during backfill.
+
+    config:
+      meta:
+        data_domain: "inventory"
+        source_systems: ["sap", "edw"]
+        table_type: "fact"
+
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Surrogate key generated from grain components: week_ending_date, material_id, store_number, prepack_material_id, markdown_status, season_code, season_year, distribution_channel, original_retail_price, ticket_price, net_price"
+        config:
+          meta:
+            column_type: "primary_key"
+        tests:
+          - unique:
+              config:
+                where: "last_synced_at >= TO_TIMESTAMP(DATE(SYSDATE()) - 7)"
+          - not_null
+      - name: base_uom
+        data_type: varchar
+        description: "{{ doc('sap_base_uom') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: client_id
+        data_type: varchar
+        description: "{{ doc('sap_client_id')}}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: company_code
+        data_type: varchar
+        description: "{{doc('sap_company_code')}}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: created_at
+        data_type: timestamp_ntz
+        description: "{{ doc('sap_created_at') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: currency
+        data_type: varchar
+        description: "{{ doc('sap_currency') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: distribution_channel
+        data_type: varchar
+        description: "{{ doc('sap_distribution_channel') }}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: generic_material_id
+        data_type: varchar
+        description: "{{ doc('sap_generic_material_id') }}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: "{{ doc('sap_last_synced_at') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: markdown_status
+        data_type: varchar
+        description: "{{ doc('edw__markdown_status') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: material_id
+        data_type: varchar
+        description: "{{ doc('sap_material_id') }}"
+        config:
+          meta:
+            column_type: "foreign_key"
+        tests:
+          - not_null
+      - name: net_price
+        data_type: number(38,2)
+        description: "{{ doc('inventory_net_price') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: original_retail_price
+        data_type: number(38,2)
+        description: "{{doc('sap_original_retail_price')}}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_material_id
+        data_type: varchar
+        description: "{{ doc('sap_prepack_material_id') }}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: sales_organization
+        data_type: varchar
+        description: "{{doc('sap_sales_organization')}}"
+        config:
+          meta:
+            column_type: "foreign_key"
+      - name: season_code
+        data_type: varchar
+        description: "{{ doc('sap_season_code') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: season_year
+        data_type: number(38,0)
+        description: "{{ doc('sap_season_year') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: storage_location
+        data_type: varchar
+        description: "{{ doc('sap_storage_location') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: store_category
+        data_type: varchar
+        description: "{{ doc('sap_store_category') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: store_number
+        data_type: varchar
+        description: "{{ doc('sap_store_number') }}"
+        config:
+          meta:
+            column_type: "foreign_key"
+        tests:
+          - not_null
+      - name: inventory_cost
+        data_type: number(38,2)
+        description: "{{ doc('inventory_cost') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: inventory_retail_price
+        data_type: number(38,2)
+        description: "{{ doc('inventory_retail_price') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: ticket_price
+        data_type: number(38,2)
+        description: "{{ doc('inventory_ticket_price') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: total_cost_value
+        data_type: number(38,2)
+        description: "{{ doc('inventory_total_cost_value') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: end_of_period_original_amount
+        data_type: number(38,2)
+        description: "{{ doc('inventory_end_of_period_original_amount') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: end_of_period_retail_value
+        data_type: number(38,2)
+        description: "{{ doc('inventory_end_of_period_retail_value') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: cost_on_hand
+        data_type: number(38,2)
+        description: "{{ doc('inventory_cost_on_hand') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: retail_on_hand
+        data_type: number(38,2)
+        description: "{{ doc('inventory_retail_on_hand') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: units_on_hand
+        data_type: number(38,0)
+        description: "{{ doc('inventory_units_on_hand') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: shipped_not_received_cost
+        data_type: number(38,2)
+        description: "{{ doc('inventory_shipped_not_received_cost') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: shipped_not_received_retail
+        data_type: number(38,2)
+        description: "{{ doc('inventory_shipped_not_received_retail') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: shipped_not_received_units
+        data_type: number(38,0)
+        description: "{{ doc('inventory_shipped_not_received_units') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: cost_on_hand_unrestricted
+        data_type: number(38,2)
+        description: "{{ doc('inventory_cost_on_hand_unrestricted') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: retail_on_hand_unrestricted
+        data_type: number(38,2)
+        description: "{{ doc('inventory_retail_on_hand_unrestricted') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: units_on_hand_unrestricted
+        data_type: number(38,0)
+        description: "{{ doc('inventory_units_on_hand_unrestricted') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: cost_on_hand_pending
+        data_type: number(38,2)
+        description: "{{ doc('inventory_cost_on_hand_pending') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: retail_on_hand_pending
+        data_type: number(38,2)
+        description: "{{ doc('inventory_retail_on_hand_pending') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: units_on_hand_pending
+        data_type: number(38,0)
+        description: "{{ doc('inventory_units_on_hand_pending') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: cost_on_hand_blocked
+        data_type: number(38,2)
+        description: "{{ doc('inventory_cost_on_hand_blocked') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: retail_on_hand_blocked
+        data_type: number(38,2)
+        description: "{{ doc('inventory_retail_on_hand_blocked') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: units_on_hand_blocked
+        data_type: number(38,0)
+        description: "{{ doc('inventory_units_on_hand_blocked') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: cost_on_hand_rework
+        data_type: number(38,2)
+        description: "{{ doc('inventory_cost_on_hand_rework') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: retail_on_hand_rework
+        data_type: number(38,2)
+        description: "{{ doc('inventory_retail_on_hand_rework') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: units_on_hand_rework
+        data_type: number(38,0)
+        description: "{{ doc('inventory_units_on_hand_rework') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_cost_on_hand
+        data_type: number(38,2)
+        description: "{{ doc('inventory_prepack_cost_on_hand') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_units_on_hand
+        data_type: number(38,0)
+        description: "{{ doc('inventory_prepack_units_on_hand') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_cost_on_hand_unrestricted
+        data_type: number(38,2)
+        description: "{{ doc('inventory_prepack_cost_on_hand_unrestricted') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_cost_on_hand_pending
+        data_type: number(38,2)
+        description: "{{ doc('inventory_prepack_cost_on_hand_pending') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_cost_on_hand_blocked
+        data_type: number(38,2)
+        description: "{{ doc('inventory_prepack_cost_on_hand_blocked') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_cost_on_hand_rework
+        data_type: number(38,2)
+        description: "{{ doc('inventory_prepack_cost_on_hand_rework') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_units_on_hand_unrestricted
+        data_type: number(38,0)
+        description: "{{ doc('inventory_prepack_units_on_hand_unrestricted') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_units_on_hand_pending
+        data_type: number(38,0)
+        description: "{{ doc('inventory_prepack_units_on_hand_pending') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_units_on_hand_blocked
+        data_type: number(38,0)
+        description: "{{ doc('inventory_prepack_units_on_hand_blocked') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: prepack_units_on_hand_rework
+        data_type: number(38,0)
+        description: "{{ doc('inventory_prepack_units_on_hand_rework') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: total_physical_inventory
+        data_type: number(38,0)
+        description: "{{ doc('inventory_total_physical_inventory') }}"
+        config:
+          meta:
+            column_type: "measure"
+      - name: updated_at
+        data_type: timestamp_ltz
+        description: "{{ doc('inventory_updated_at') }}"
+        config:
+          meta:
+            column_type: "attribute"
+      - name: week_ending_date
+        data_type: date
+        description: "{{ doc('inventory_week_ending_date') }}"
+        config:
+          meta:
+            column_type: "foreign_key"
+        tests:
+          - not_null

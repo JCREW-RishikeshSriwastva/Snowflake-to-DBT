@@ -1,0 +1,56 @@
+models:
+- name: stg_cpr__jc_sku_displayon
+  description: This model filters and selects data from the 'displayon' source table,
+    excluding records marked as deleted. It provides a comprehensive view of SKU display
+    information across various regions, including sales and inventory metrics.
+  columns:
+  - name: ean_upc
+    description: The international article number or universal product code for the
+      SKU.
+    tests:
+      - not_null
+      - unique
+  - name: brand
+    description: The brand associated with the SKU.
+  - name: sale_us
+    description: Sales figures for the SKU in the United States.
+  - name: ssifus
+    description: Stock status indicator for the SKU in the United States.
+  - name: hsisus
+    description: Historical sales indicator for the SKU in the United States.
+  - name: sale_ca
+    description: Sales figures for the SKU in Canada.
+  - name: ssifca
+    description: Stock status indicator for the SKU in Canada.
+  - name: hsisca
+    description: Historical sales indicator for the SKU in Canada.
+  - name: sale_gb
+    description: Sales figures for the SKU in Great Britain.
+  - name: ssifgb
+    description: Stock status indicator for the SKU in Great Britain.
+  - name: hsisgb
+    description: Historical sales indicator for the SKU in Great Britain.
+  - name: sale_hk
+    description: Sales figures for the SKU in Hong Kong.
+  - name: ssifhk
+    description: Stock status indicator for the SKU in Hong Kong.
+  - name: hsishk
+    description: Historical sales indicator for the SKU in Hong Kong.
+  - name: sale_eu
+    description: Sales figures for the SKU in the European Union.
+  - name: ssifeu
+    description: Stock status indicator for the SKU in the European Union.
+  - name: hsiseu
+    description: Historical sales indicator for the SKU in the European Union.
+  - name: sale_it
+    description: Sales figures for the SKU in Italy.
+  - name: ssifit
+    description: Stock status indicator for the SKU in Italy.
+  - name: hsisit
+    description: Historical sales indicator for the SKU in Italy.
+  - name: load_date
+    description: The date when the data was loaded.
+  - name: is_fivetran_deleted
+    description: Indicates whether the record has been marked as deleted by Fivetran.
+  - name: fivetran_synced_at
+    description: The timestamp when the data was last synced by Fivetran.

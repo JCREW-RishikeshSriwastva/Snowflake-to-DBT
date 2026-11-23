@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: int_cdp__mw_contact_extract_unified
+    description: >
+      One row per SFMC contact from stg_cdp__mw_customer_sfmc_contacts_extract (materialized table with
+      contact_id and mw_source_customer_id aliases). Raw source is mw_contacts_extract via that staging model.
+      Does not include Factory (FA) extract or unsubs feeds.
+    columns:
+      - name: contact_id
+        data_type: varchar
+        description: SFMC contact identifier (same as customer_id after dedupe within mw_contacts_extract).
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error
+
+      - name: mw_source_customer_id
+        data_type: varchar
+        description: Surrogate key from MW contacts extract (customer_source + customer_id).
+
+      - name: customer_source
+        data_type: varchar
+        description: Constant MW SFMC Contact lane from staging projection.
+
+      - name: loyalty_id
+        data_type: varchar
+        description: Loyalty program identifier from MW SFMC contacts extract when present.
+
+      - name: golden_id
+        data_type: varchar
+        description: SFMC golden (audience) identity identifier from MW contacts extract when present.
+
+      - name: mw_optin
+        data_type: varchar
+        description: Email opt-in from mw_contacts_extract (MW_OPTIN).
+
+      - name: mw_both
+        data_type: varchar
+        description: MW_BOTH preference flag from mw_contacts_extract (replaces legacy jc_crewcuts-style column on older extracts).

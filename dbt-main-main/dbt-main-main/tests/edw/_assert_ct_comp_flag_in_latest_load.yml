@@ -1,0 +1,19 @@
+version: 2
+
+tests:
+  - name: assert_ct_comp_flag_in_latest_load
+    description: >
+      Asserts that at least one of the two known comp flag values ('CT_COMP_FLAG' or
+      'CT_COMP_FLAG_STORED') appears in POINT_OF_VIEW records loaded within the last
+      14 days from stg_hyperion__store_comp.
+
+      Both values are valid and intentional as of April 2026. This test catches a future
+      silent rename where neither known value appears in new loads.
+
+      Passes silently if no data has been loaded in the last 14 days.
+
+      If this test fails, inspect SPLIT_PART(point_of_view, ',', 6) on recent records
+      and confirm with the Hyperion team whether the schema change was intentional
+      before updating int_store__hyperion_store_comp_pivoted.
+    config:
+      severity: error

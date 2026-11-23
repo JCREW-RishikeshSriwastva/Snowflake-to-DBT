@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_loyalty_jc__trans_rewards
+    description: "Legacy (pre Aug-2023) transaction reward history. Static. Staged from LOYALTY.JC_PRD.T_LOY_TRANS_REWARDS; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: source
+        data_type: varchar
+        description: "Source column SOURCE."
+      - name: transactionid
+        data_type: varchar
+        description: "Source column TRANSACTIONID."
+        data_tests:
+          - not_null
+      - name: brand
+        data_type: varchar
+        description: "Source column BRAND."
+      - name: distr_chan
+        data_type: varchar
+        description: "Source column DISTR_CHAN."
+      - name: orderdate
+        data_type: varchar
+        description: "Source column ORDERDATE."
+      - name: tier
+        data_type: varchar
+        description: "Source column TIER."
+      - name: rewards
+        data_type: varchar
+        description: "Source column REWARDS."

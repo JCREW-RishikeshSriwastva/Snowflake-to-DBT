@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: mrt_demand_intraday
+    description: this model combines MAO order information for the current day only and aggregates it to the channel/total product/hour level
+    columns: 
+      - name: order_date
+        data_type: date
+        description: '{{ doc("MAO_ORDER_DATE") }}'
+        tests:
+          - not_null    
+
+      - name: order_hour
+        data_type: number
+        description: '{{ doc("MAO_ORDER_HOUR") }}'
+        tests:
+          - not_null
+
+      - name: distribution_channel_id
+        data_type: varchar
+        description: '{{ doc("MAO_DISTRIBUTION_CHANNEL_ID") }}'
+        
+      - name: demand_qty
+        data_type: number
+        description: '{{ doc("intraday_demand_qty") }}'
+    
+      - name: demand_amount
+        data_type: number
+        description: '{{ doc("intraday_demand_amount") }}'
+    
+      - name: demand_cost
+        data_type: number
+        description: '{{ doc("intraday_demand_cost") }}'
+
+      - name: num_orders
+        data_type: number
+        description: '{{ doc("intraday_num_orders") }}' 
+
+      - name: last_synced_at
+        data_type: timestamp
+        description: '{{ doc("intraday_latest_fivetran_synced") }}' 
+
+      - name: updated_at
+        data_type: timestamp
+        description: '{{ doc("intraday_updated_at") }}' 
+
+                
+    

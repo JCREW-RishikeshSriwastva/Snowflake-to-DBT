@@ -1,0 +1,3 @@
+SELECT
+    {{ dbt_utils.star(from=ref('stg_cdp_original_jc__productsummary')) }}
+FROM {{ ref('stg_cdp_original_jc__productsummary') }}

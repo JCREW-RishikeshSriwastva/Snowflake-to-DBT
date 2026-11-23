@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_edw_reference__date_exp
+    description: "EDW reporting date view (fiscal attributes, LY shifts). Staged from EDWPRD.RPT.\"Date Exp\"; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: date_key
+        data_type: number
+        description: "Source column Date Key."
+        data_tests:
+          - not_null
+          - unique
+      - name: date
+        data_type: date
+        description: "Source column Date."
+      - name: fy
+        data_type: varchar
+        description: "Source column FY."
+      - name: year
+        data_type: number
+        description: "Source column Year."
+      - name: season
+        data_type: varchar
+        description: "Source column Season."
+      - name: period
+        data_type: varchar
+        description: "Source column Period."
+      - name: month
+        data_type: varchar
+        description: "Source column Month."
+      - name: week
+        data_type: varchar
+        description: "Source column Week."
+      - name: day_of_week
+        data_type: number
+        description: "Source column Day Of Week."
+      - name: day
+        data_type: varchar
+        description: "Source column Day."
+      - name: day_of_year
+        data_type: number
+        description: "Source column Day Of Year."
+      - name: ly_date
+        data_type: date
+        description: "Source column LY Date."
+      - name: ly_date_key
+        data_type: number
+        description: "Source column LY Date Key."
+      - name: ly_shift_date_key
+        data_type: number
+        description: "Source column LY Shift Date Key."
+      - name: lly_shift_date_key
+        data_type: number
+        description: "Source column LLY Shift Date Key."

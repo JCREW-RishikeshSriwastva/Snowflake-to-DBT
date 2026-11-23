@@ -1,0 +1,160 @@
+version: 2
+
+models:
+  - name: stg_sfcc__mw_product_stage
+    description: "This is the table which stores the MW SFCC Product related data"
+    columns:
+      - name: id
+        data_type: varchar
+        description: "SKU"
+        tests:
+          - unique
+          - not_null
+
+      - name: title
+        data_type: varchar
+        description: "Product Title"
+
+      - name: description
+        data_type: varchar
+        description: "Description of the product"
+
+      - name: link
+        data_type: varchar
+        description: "URL of the product"
+
+      - name: mobile_link
+        data_type: varchar
+        description: "Mobile URL"
+
+      - name: price
+        data_type: float
+        description: "Price"
+
+      - name: sale_price
+        data_type: varchar
+        description: "Sale Price"
+
+      - name: google_product_category
+        data_type: varchar
+        description: "Google Product Category"
+
+      - name: brand
+        data_type: varchar
+        description: "Brand"
+
+      - name: condition
+        data_type: varchar
+        description: "Condition"
+
+      - name: image_link
+        data_type: varchar
+        description: "Image Link"
+
+      - name: additional_image_link
+        data_type: varchar
+        description: "Additional Image links"
+
+      - name: swatch_image_link
+        data_type: varchar
+        description: "Swatch Image Link"
+
+      - name: product_type
+        data_type: varchar
+        description: "Product Type"
+
+      - name: size
+        data_type: varchar
+        description: "Size"
+
+      - name: availability
+        data_type: varchar
+        description: "Availability"
+
+      - name: availability_date
+        data_type: varchar
+        description: "Availability Date"
+
+      - name: mpn
+        data_type: varchar
+        description: "MPN"
+
+      - name: gtin
+        data_type: varchar
+        description: "GTIN"
+
+      - name: prd_id
+        data_type: varchar
+        description: "Product ID"
+
+      - name: item_group_id
+        data_type: varchar
+        description: "Item Group ID"
+
+      - name: gender
+        data_type: varchar
+        description: "Gender"
+
+      - name: age_group
+        data_type: varchar
+        description: "Age Group"
+
+      - name: color
+        data_type: varchar
+        description: "Color"
+
+      - name: adwords_redirect
+        data_type: varchar
+        description: "Adwords Redirect"
+
+      - name: image_link_ext
+        data_type: varchar
+        description: "Image Link Ext"
+
+      - name: size_type
+        data_type: varchar
+        description: "Size Type"
+
+      - name: default_color_code
+        data_type: varchar
+        description: "Default Color Code"
+
+      - name: is_final_sale
+        data_type: varchar
+        description: "Final Sale"
+
+      - name: available_inventory
+        data_type: varchar
+        description: "Available Inventory"
+
+      - name: online_from
+        data_type: varchar
+        description: "Online availability date"
+
+      - name: family_id
+        data_type: varchar
+        description: "Family ID"
+
+      - name: is_mirakl
+        data_type: varchar
+        description: "Marketplace product"
+
+      - name: wash
+        data_type: varchar
+        description: "Product Wash"
+
+      - name: style
+        data_type: varchar
+        description: "Style"
+
+      - name: stretch
+        data_type: varchar
+        description: "Stretch"
+
+      - name: rise
+        data_type: varchar
+        description: "Rise"
+
+      - name: curvy
+        data_type: boolean
+        description: "Curvy"

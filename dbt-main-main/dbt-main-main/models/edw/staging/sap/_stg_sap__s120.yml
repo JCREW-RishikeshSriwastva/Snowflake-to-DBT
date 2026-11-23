@@ -1,0 +1,173 @@
+version: 2
+
+models:
+  - name: stg_sap__s120
+    description: |
+      S120 is the SAP POS Communication table storing point-of-sale transaction data.
+      Each row represents a condition line within a POS receipt at a store.
+      This is the primary source for the T_SALES_PAYMENT (POS/Retail) pipeline.
+
+      Grain: store_number + posting_date + receipt_number + pos_register_number + condition_type + condition_sequence_number + material_id + transaction_type_code
+    columns:
+      - name: pk
+        description: Surrogate primary key generated from the grain columns (store_number, posting_date, receipt_number, pos_register_number, condition_type, condition_sequence_number, material_id, transaction_type_code).
+        data_tests:
+          - not_null
+          - unique
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: posting_date
+        description: "{{ doc('sap_posting_date') }}. The date the POS transaction was posted in SAP (S120.SPTAG). Used as the primary date filter for T_SALES_PAYMENT."
+        data_tests:
+          - not_null
+      - name: store_number
+        description: "{{ doc('sap_store_number') }}. In S120, identifies the retail store or plant where the POS transaction occurred (S120.WERKS)."
+        data_tests:
+          - not_null
+      - name: pos_register_number
+        description: "{{ doc('sap_pos_register_number') }}. POS terminal/register code (S120.KASNR). Combined with store_number and receipt_number to identify a unique transaction."
+        data_tests:
+          - not_null
+      - name: receipt_number
+        description: "{{ doc('sap_receipt_number') }}. POS receipt number (S120.BONNR). Uniquely identifies a receipt within a store+register+date combination."
+        data_tests:
+          - not_null
+      - name: material_id
+        description: "{{ doc('sap_material_id') }}. The SAP material/article number for the item on this condition line (S120.MATNR)."
+        data_tests:
+          - not_null
+      - name: eanupc
+        description: "{{ doc('sap_eanupc') }}. EAN/UPC barcode for the material scanned at POS (S120.EANNR)."
+      - name: condition_type
+        description: "{{ doc('sap_condition_type') }}. In S120, identifies the pricing condition for each line — e.g., ZPMT (promo), ZMR1 (markdown), ZFR1 (freight), ZTX1 (tax), ZTOL (tolerance)."
+        data_tests:
+          - not_null
+      - name: transaction_type_code
+        description: "{{ doc('sap_transaction_type_code') }}. Business transaction type (S120.KVORG). Key values: ZN11=Sale, ZN12=Return, ZN26=Exchange-Out, ZN27=Exchange-In. Critical for distinguishing sales vs returns when aggregating."
+        data_tests:
+          - not_null
+      - name: condition_sequence_number
+        description: Sequential condition number within a receipt item (S120.CONDNR). Not globally unique within a receipt — unique only within a transaction type (KVORG). Part of the grain.
+        data_tests:
+          - not_null
+      - name: posting_period
+        description: Fiscal posting period in YYYYMM format derived from posting_date (S120.SPMON). Used for period-based aggregations.
+      - name: posting_week
+        description: Fiscal posting week in YYYYWW format derived from posting_date (S120.SPWOC). Used for weekly reporting.
+      - name: posting_fiscal_period
+        description: SAP fiscal period (S120.SPBUP). Represents the fiscal period number within the fiscal year variant.
+      - name: sales_uom
+        description: "{{ doc('sap_sales_uom') }}. Unit of measure used for the sales quantity at POS (S120.VRKME). Typically 'EA' for retail."
+      - name: base_uom
+        description: Base unit of measure for the material (S120.BASME). May differ from sales_uom for bulk/prepack items.
+      - name: document_currency
+        description: "{{ doc('sap_document_currency') }}. Currency code for all monetary amounts on this line (S120.WAERK). Typically 'USD' for J.Crew domestic stores."
+        data_tests:
+          - not_null
+      - name: sales_quantity
+        description: Sales quantity in sales unit of measure (S120.VKMNG). Positive for sales (ZN11), negative for returns (ZN12). Cast to INTEGER.
+        data_tests:
+          - not_null:
+              severity: warn
+              config:
+                where: "posting_date >= dateadd('day', -7, current_date())"
+      - name: sales_base_quantity
+        description: Sales quantity converted to base unit of measure (S120.UMSMNG). Used when sales_uom differs from base_uom. Cast to INTEGER.
+      - name: net_sales_excluding_tax
+        description: Net sales amount excluding tax (S120.UMSGVP). Primary revenue measure for POS transactions. Cast to NUMBER(18,2).
+        data_tests:
+          - not_null:
+              severity: warn
+              config:
+                where: "posting_date >= dateadd('day', -7, current_date())"
+      - name: net_sales_including_tax
+        description: Net sales amount including tax (S120.UMSGVO). Gross revenue at POS including all applicable taxes. Cast to NUMBER(18,2).
+        data_tests:
+          - not_null:
+              severity: warn
+              config:
+                where: "posting_date >= dateadd('day', -7, current_date())"
+      - name: sales_cost_amount
+        description: Cost of goods sold value for the transaction line (S120.UMSGEO_01). Used for margin calculations. Cast to NUMBER(18,2).
+        data_tests:
+          - not_null:
+              severity: warn
+              config:
+                where: "posting_date >= dateadd('day', -7, current_date())"
+      - name: price_reduction_amount
+        description: Price reduction / markdown amount applied at POS (S120.PRSNLS). Captures the discount value from markdowns, promotions, or employee discounts. Cast to NUMBER(18,2).
+      - name: price_difference_amount
+        description: Price difference between POS retail price and SAP R/3 price (S120.PDIFF). Non-zero when POS overrides the system price. Cast to NUMBER(18,2).
+      - name: transaction_count
+        description: |
+          POS receipt / transaction count (S120.AZBON). Cast to NUMBER(18,3).
+          Values are 0 or 1 (rarely 2-5); never negative.
+          Only populated on payment/tender condition lines (e.g. VISA, MC, AMEX) — not on item-level conditions.
+          Typically one condition line per receipt carries azbon=1, making it safe to SUM for receipt counting without double-counting across condition lines.
+          Returns (ZN12) also carry positive values — use transaction_type_code to distinguish sales vs returns when aggregating.
+      - name: receipt_item_count
+        description: Number of line items on the POS receipt (S120.BONPOS). Same value repeated across all condition lines of the same receipt. Cast to NUMBER(18,3).
+      - name: promotion
+        description: Promotion condition number (S120.AKTNR). Internal SAP promotion identifier — not the actual promo code used at POS. Use store_promo_code for the customer-facing code.
+      - name: material_group
+        description: "{{ doc('sap_material_group_code') }}. Material group classification for the item (S120.MATKL)."
+      - name: sales_hour
+        description: Hour of the sales transaction (S120.VKSTD). Derived from transaction_time. Used for hourly traffic and sales analysis.
+      - name: payment_method_code
+        description: Payment method code identifying the tender type (S120.ZMTTL). Examples include codes for VISA, MC, AMEX, cash, gift card.
+      - name: customer_id
+        description: "{{ doc('sap_customer_id') }}. Customer number associated with the POS transaction (S120.KUNNR)."
+      - name: card_type
+        description: Payment card type code (S120.CCINS). Identifies the card brand used for payment (e.g., VISA, MC, AMEX, DISC).
+      - name: card_number
+        description: Payment card number (S120.CCNUM). Must be masked upstream before use in analytics. Only populated on payment/tender condition lines.
+      - name: receipt_condition_type
+        description: Receipt-level condition type indicator (S120.KKENN). Maps to RT_CONDTYP in T_SALES_PAYMENT. Values A/B classify the condition line type within the POS receipt.
+      - name: transaction_time
+        description: Time of the POS transaction in HHMMSS format (S120.EZEIT). Used with posting_date for exact transaction timestamp.
+      - name: tender_amount
+        description: Tender / means of payment amount (S120.ZMUMS). The amount tendered for this payment method on the receipt. Cast to NUMBER(18,2).
+        data_tests:
+          - not_null:
+              severity: warn
+              config:
+                where: "posting_date >= dateadd('day', -7, current_date())"
+      - name: serial_number
+        description: Serial number associated with the transaction line (S120.SERNR). Sparsely populated — only relevant for serialized merchandise.
+      - name: customer_classification_code
+        description: >
+          Customer classification code (S120.KUNDK). Maps to RT_CUSTIDF in T_SALES_PAYMENT.
+          Values: B = loyalty/bonus card customer, C = regular customer.
+          NULL when no customer classification applies (~91% of rows).
+      - name: condition_count
+        description: Number of pricing conditions on the receipt (S120.ANZCOND). Same value repeated across all lines of the same receipt. Cast to NUMBER(18,3).
+      - name: sales_associate_number
+        description: Salesperson / sales associate number (S120.VKFNR). Identifies the associate who handled the transaction for commission tracking.
+      - name: commission_amount
+        description: Commission amount for the sales associate (S120.PRVBT). Cast to NUMBER(18,2).
+      - name: transaction_category
+        description: Transaction category indicator (S120.UMART). Values A/B indicate J.Crew-specific transaction classification.
+      - name: sales_organization
+        description: "{{ doc('sap_sales_organization') }}. Sales organization associated with the POS transaction (S120.VKORG)."
+      - name: distribution_channel
+        description: "{{ doc('sap_distribution_channel') }}. In S120, identifies the POS retail channel: F4=Factory, R3=Retail, R6=Outlet."
+        data_tests:
+          - not_null
+      - name: cashier_number
+        description: Cashier / operator number (S120.KBDNR). Identifies the cashier who processed the transaction at the register.
+      - name: condition_id
+        description: Condition ID linking to condition master data (S120.CONDID).
+      - name: payment_direction
+        description: >
+          Payment direction (S120.PAYDIR). Maps to RT_PAYDIR in T_SALES_PAYMENT.
+          Values: A = payment out (refunds/credits to customer, ~16% of payment rows),
+          B = payment in (tenders/charges from customer, ~84% of payment rows).
+          Only populated on payment/tender condition lines (~28% of all S120 rows).
+      - name: sales_amount_local
+        description: Sales amount in local currency (S120.UMSGVC). Used when document_currency differs from the store's local currency. Cast to NUMBER(18,2).
+      - name: store_promo_code
+        description: Store promotion code (S120.BBYNR). The customer-facing promo code applied at POS. Maps to store_promo_code in T_SALES_PAYMENT.
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

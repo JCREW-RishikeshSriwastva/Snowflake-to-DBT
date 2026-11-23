@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_sfcc__jc_allowed_countries
+    description: "Stage model of Jcrew category extract, derived from SFCC file \"AllowedCountriesList_Jcrew_US.csv\"."
+    columns:
+      - name: style
+        data_type: varchar
+        description: "Unique list of JC styles"
+        tests:
+          - unique
+          - not_null
+
+      - name: country_list
+        data_type: varchar
+        description: "Pipe separated country list."
+
+      - name: update_datetime
+        data_type: timestamp_ltz
+        description: "Data upload timestamp."

@@ -1,0 +1,123 @@
+version: 2
+
+sources:
+  - name: edw
+    database: edw
+    description: "EDW - Enterprise Data Warehouse is the source database to BW tables used for enterprise reporting."
+    schema: analytics
+    config:
+      freshness: null
+    loaded_at_field: update_ts::timestamp_tz
+    tables:
+      - name: t_dayforce
+        description: "{{ doc('edw_dayforce')}}"
+      - name: T_SALES_PAYMENT
+        description: "Sales Payment Table"
+      - name: t_str_map
+        description: "Table for location related details of stores to be created as a mart in near future via DA-1486"
+      - name: t_store_comp
+        description: "Store Comp Table"
+      - name: t_store
+        description: "Store Information Table"
+      - name: store_director_roster_info
+        description: >
+          Legacy Workday store director roster in EDW.ANALYTICS
+          (previous store_associates pipeline). Retained as the cutover
+          baseline for ctrl_store_associates. Not freshness-monitored.
+        config:
+          freshness: null
+      - name: t_rpa_c01
+        description: "Contains item retail cost information by date, store, and sale hour"
+      - name: t_forecast_budget
+        description: "Adding as a source for inserting the historical data into forecast_budget"
+        config:
+          freshness:
+            warn_after: { count: 1, period: day }
+            error_after: { count: 3, period: day }
+      - name: t_store_budget
+        description: "Table for store budget information from legacy"
+      - name: t_forecast_rev_day
+        description: "Table for forecast revised day break from legacy"
+      - name: t_traffic
+        description: "Legacy table to store the consolidated traffic data for stores and JCG websites"
+      - name: t_demand
+        description: "legacy demand table at the order line level"
+      - name: t_pos_intraday
+        description: "legacy pos hourly table"
+      - name: t_sales
+        description: "legacy sales table at the transaction line level"
+        config:
+          freshness:
+            warn_after: { count: 1, period: day }
+            error_after: { count: 3, period: day }
+      - name: t_zrt_c01pl
+        description: "Table for store plan information from legacy"
+      - name: t_alliance
+        description: >
+          Raw credit cards data from Bread Financial - old credit card provider.
+      - name: t_pricing
+        description: "legacy pricing table."
+      - name: t_paxar_price
+        description: >
+          Legacy Paxar price ticket table (EDW.ANALYTICS.T_PAXAR_PRICE).
+      - name: t_inventory_daily
+        description: "Legacy model for inventory daily"
+      - name: t_inventory_weekly
+        description: "Legacy model for inventory weekly"
+      - name: t_inventory_movement
+        description: "Legacy model for inventory movements"
+        freshness: null
+      - name: t_map_attributes_sf
+        description: "Map attribute sf"
+      - name: t_map_attributes_period
+        description: >
+          MAP quarterly planning attributes at style-color-period grain.
+          
+      - name: t_product
+        description: >
+          Legacy product table containing SAP-sourced and BW-transformed product information
+          including product attributes, characteristics and fashion-specific details for
+          merch/non-merch items.
+      - name: t_product_prepack
+        description: >
+          Legacy prepack BOM explosion lookup (EDW.ANALYTICS.T_PRODUCT_PREPACK).
+          Replaced by mart bridge_prepack_component sourced from SAP MAST + STPO via
+          int_product__explode_prepack_components.
+      - name: t_po_open_order
+        description: >
+         Legacy open purchase orders table that 
+         sources its information from SAP's purchase order based tables
+         like EKKO and EKPO tables.
+      
+      - name: t_po_goods_receipt
+        description: >
+         Legacy goods receipt purchase orders table that 
+         sources its information from SAP's purchase order based tables
+         like EKKO and EKPO and only displays PO lines that have been received.
+
+      - name: t_exchange_rate
+        description: "Legacy model for exchange rate"
+
+      - name: t_text_code_desc
+        description: >
+          Legacy BW unified code/decode lookup (EDW.ANALYTICS.T_TEXT_CODE_DESC).
+          Stacks unrelated SAP lists (TABLENAME + TEXT_CODE + TEXT_DESCRIPTION).
+          Replaced by nine dim_* tables in the text_code domain.
+
+      - name: t_wh_map_price
+        description: >
+          Legacy wholesale MAP / material unit cost table (EDW.ANALYTICS.T_WH_MAP_PRICE).
+          Initial legacy seed for dim_wholesale_material_cost (hybrid cutover; all plants)
+          and control-report comparison. Incremental dim loads use SAP MBEW only.
+
+      - name: t_mao_ful_package_detail
+        description: >
+          Legacy MAO package detail table used to backfill history not available
+          in the live MAO ful_packages / ful_package_detail sources.
+
+      - name: t_payment_all
+        description: >
+          Legacy MAO / OMS payment fact (EDW.ANALYTICS.T_PAYMENT_ALL), Snowflake
+          replica of BW ADSO /BIC/ZADSO_19A2. Used to backfill history into
+          fact_direct_sales_receipts.
+

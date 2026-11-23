@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_sap__t16fe
+    description: >
+      Staging for SAP T16FE release-indicator texts (SAP_ECC.PRD.T16FE_V).
+      Grain is client_id + language_key + release_indicator (MANDT + SPRAS + FRGKE).
+      T16FE is the purchasing-document indicator text table; T16FH is release-group texts.
+      Source for dim_release_indicator.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - language_key
+            - release_indicator
+    columns:
+      - name: pk
+        description: Surrogate key from client_id, language_key, and release_indicator.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: language_key
+        description: "{{ doc('sap_language_key') }}"
+      - name: release_indicator
+        description: "{{ doc('sap_release_indicator_code') }}"
+      - name: release_indicator_description
+        description: "{{ doc('sap_release_indicator_description') }}"
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

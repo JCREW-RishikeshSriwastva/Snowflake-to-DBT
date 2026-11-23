@@ -1,0 +1,18 @@
+version: 2
+
+tests:
+  - name: assert_workday_roster_latest_file_not_short
+    description: >
+      Fails when the latest Workday roster file (stg_workday__store_director_roster_info)
+      has fewer than 98% of the rows in the previous ingested_date file.
+
+      snapshot_workday__store_director_roster_info uses hard_deletes=invalidate.
+      A short extract would close missing employees as leavers; the next full
+      file would insert them as new SCD2 rows instead of reopening history.
+
+      This test is downstream of staging. dbt snapshot does not run tests, so
+      the job must build/test staging before the snapshot.
+
+      Passes when there is no previous dated file.
+    config:
+      severity: error

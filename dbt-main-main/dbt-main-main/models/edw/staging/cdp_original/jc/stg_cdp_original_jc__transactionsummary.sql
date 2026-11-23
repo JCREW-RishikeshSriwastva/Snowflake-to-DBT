@@ -1,0 +1,95 @@
+WITH source AS (
+    SELECT
+        {{ dbt_utils.star(from=source('cdp_original_jc', 'transactionsummary'), quote_identifiers=false) }}
+    FROM {{ source('cdp_original_jc', 'transactionsummary') }}
+),
+
+renamed AS (
+    SELECT
+        mastercustomerid AS master_customer_id,
+        id AS record_id,
+        householdid AS household_id,
+        transactionid AS transaction_id,
+        organizationid AS store_number, -- renamed to store_number to match with general MDH renamings
+        productid AS product_id,
+        type AS transaction_type,
+        subtype AS transaction_subtype,
+        quantity AS quantity_purchased,
+        listprice AS list_price,
+        salerevenue AS sale_revenue,
+        discount AS discount,
+        costbasis AS cost_basis,
+        tax AS tax_amount,
+        shippingrevenue AS shipping_revenue,
+        shippingcost AS shipping_cost,
+        shippingdiscount AS shipping_discount,
+        otherrevenue AS other_revenue,
+        othercost AS other_cost,
+        gift AS is_gift,
+        sourceemployeenumber AS source_employee_number,
+        transactionlastmarketingtouchid AS transaction_last_marketing_touch_id,
+        c_loyaltypointsearned AS loyalty_points_earned,
+        c_loyaltytier AS loyalty_tier,
+        c_loyaltyflag AS loyalty_member_id,
+        -- c_brand as brand_id, -- not reliable, map
+        c_plccflag AS plcc_flag,
+        c_deliverytype AS delivery_type,
+        c_loyaltypointsredeemed AS loyalty_points_redeemed,
+        c_loyaltypointsredeemedflag AS loyalty_points_redeemed_flag,
+        c_shoppedeventflag AS shopped_event_flag,
+        c_pickupstoreno AS pickup_store_id,
+        c_initialticketprice AS initial_ticket_price,
+        c_devicetype AS device_type,
+        c_singleswipestoreno AS single_swipe_store_id,
+        c_esfulfilledlocation AS es_fulfilled_location,
+        c_ordercountrycd AS order_country_code,
+        c_fpmditem AS full_price_promo_markdown_flag,
+        c_shippingmethod AS shipping_method,
+        c_localcurrency AS local_currency_type,
+        c_localcurrencyamt AS local_currency_amount,
+        c_seasoncd AS product_season_code,
+        c_season AS product_season_name,
+        c_seasonyear AS product_season_year,
+        c_directreturnstore AS direct_return_to_store,
+        c_upsellflag AS upsell_flag,
+        c_lasttouchchannel AS last_touch_channel,
+        c_lasttouchsubchannel AS last_touch_subchannel,
+        c_statustype AS customer_status_type,
+        c_statustypebrand AS customer_status_type_brand_level,
+        c_isccmatch AS is_cc_match,
+        c_statustypefm AS customer_status_type_fiscal_month,
+        c_statustypefq AS customer_status_type_fiscal_quarter,
+        c_statustypefy AS customer_status_type_fiscal_year,
+        c_statustypebrandfm AS customer_status_type_brand_level_fiscal_month,
+        c_statustypebrandfq AS customer_status_type_brand_level_fiscal_quarter,
+        c_statustypebrandfy AS customer_status_type_brand_level_fiscal_year,
+        c_sourcetransactionnumberalt AS source_transaction_number_alternative,
+        c_trackingcode AS tracking_code,
+        c_campaign AS campaign,
+        c_initiative AS initiative,
+        c_source AS source,
+        c_rewardsredeemed AS rewards_redeemed,
+        c_rewardsredeemedflag AS rewards_redeemed_flag,
+        c_offersredeemed AS offers_redeemed,
+        c_offersredeemedflag AS offers_redeemed_flag,
+        c_rewardscodes AS rewards_codes,
+        c_offersposcodes AS offers_pos_codes,
+        c_cobrandflag AS cobrand_flag,
+        c_plccpartnerid AS plcc_partner_id,
+        c_cobrandpartnerid AS cobrand_partner_id,
+        TO_DATE(shipdate) AS shipped_on_date,
+        TO_DATE(invoicedate) AS invoiced_on_date,
+        TO_DATE(transactiondate) AS transaction_date,
+        TO_DATE(c_pickedupdate) AS pickup_on_date,
+        CASE WHEN mastercustomerid = '-1' THEN 'unidentified customer'
+            ELSE 'identified customer'
+        END AS buyer_identification,
+        c_shippingaddress as shipping_address,
+        c_billingaddress as billing_address,
+        c_boindicator as backorder_indicator 
+
+    FROM source
+)
+
+SELECT *
+FROM renamed

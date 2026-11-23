@@ -1,0 +1,48 @@
+version: 2 
+
+models: 
+  - name: stg_jccc__prd_jccc_store_ops
+    description: >
+      Model for representing staging (raw) data regarding credit cards applications from Syncrony - credit card provider.
+    columns: 
+      - name: record_created_date 
+        description: '{{doc("jccc_record_created_date")}}' 
+        tests: 
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: timestamp_tz
+          - not_null 
+      - name: record_updated_date
+        description: '{{doc("jccc_record_updated_date")}}'
+        tests: 
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: timestamp_tz
+      - name: application_date
+        description: "Date of the application." 
+        tests: 
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: date
+          - not_null 
+      - name: store_number 
+        description: "Store number associated with the record." 
+        tests: 
+          - not_null 
+      - name: associate_number
+        description: "Identifier for the associate related to the record." 
+      - name: application_type 
+        description: "Type of application (e.g., Instore/POS, PreQual, D2D)." 
+        tests: 
+          - not_null 
+          - accepted_values: 
+              values:  
+                - Instore/POS 
+                - PreQual 
+                - D2D
+                - Internet
+                - Mobile
+      - name: application_entered 
+        description: "Number of applications entered." 
+        tests: 
+          - not_null 
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 999

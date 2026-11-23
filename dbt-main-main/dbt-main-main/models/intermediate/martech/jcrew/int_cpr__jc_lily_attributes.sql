@@ -1,0 +1,45 @@
+{{
+    config(
+        materialized='table',
+        unique_key='EAN_UPC'
+    )
+}}
+
+WITH stg_jc_lily_attributes AS (
+    SELECT *
+    FROM {{ ref('stg_cpr__jc_lily_attributes') }}
+    WHERE ACTIVE_IND='Y'
+),
+
+int_cpr_jc_lily_attributes AS (
+    SELECT
+        EAN_UPC,
+        STYLE_COLOR,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'back style' THEN VALUE END, ',') AS BACK_STYLE,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'color family' THEN VALUE END, ',') AS COLOR_FAMILY,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'coverage' THEN VALUE END, ',') AS COVERAGE,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'denim color' THEN VALUE END, ',') AS DENIM_COLOR,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'denim wash' THEN VALUE END, ',') AS DENIM_WASH,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'details' THEN VALUE END, ',') AS DETAILS,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'embellishments' THEN VALUE END, ',') AS EMBELLISHMENTS,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'fabric content' THEN VALUE END, ',') AS FABRIC_CONTENT,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'fabric quality' THEN VALUE END, ',') AS FABRIC_QUALITY,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'fit' THEN VALUE END, ',') AS FIT,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'heel height' THEN VALUE END, ',') AS HEEL_HEIGHT,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'length' THEN VALUE END, ',') AS LENGTH,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) like 'material%' THEN VALUE END, ',') AS MATERIAL,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) like 'pattern%' THEN VALUE END, ',') AS PATTERN,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'neck style' THEN VALUE END, ',') AS NECK_STYLE,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'occasion' THEN VALUE END, ',') AS OCCASION,
+        --LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'pattern/prints' THEN VALUE END, ',') AS PATTERN_PRINTS,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'rise' THEN VALUE END, ',') AS RISE,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'sleeve length' THEN VALUE END, ',') AS SLEEVE_LENGTH,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'sleeve style' THEN VALUE END, ',') AS SLEEVE_STYLE,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'strap detail' THEN VALUE END, ',') AS STRAP_DETAIL,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'stretch' THEN VALUE END, ',') AS STRETCH,
+        LISTAGG(CASE WHEN LOWER(ATTRIBUTE) = 'style' THEN VALUE END, ',') AS STYLE
+    FROM stg_jc_lily_attributes
+    GROUP BY EAN_UPC,STYLE_COLOR
+)
+
+SELECT * FROM int_cpr_jc_lily_attributes

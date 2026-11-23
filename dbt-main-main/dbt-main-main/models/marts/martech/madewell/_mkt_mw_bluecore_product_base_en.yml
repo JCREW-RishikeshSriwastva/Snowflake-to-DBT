@@ -1,0 +1,64 @@
+models:
+- name: mkt_mw_bluecore_product_base_en
+  description: This model consolidates product information for Madewell, filtering
+    out test environments and ensuring image links are available. It integrates data
+    from various sources to provide a comprehensive view of product details, including
+    inventory status, promotional information, and customer ratings. This model is
+    essential for marketing and sales analysis, enabling stakeholders to assess product
+    availability, pricing strategies, and customer feedback.
+  columns:
+  - name: sku
+    description: The unique identifier for each product.
+    tests:
+      - not_null
+      - unique
+  - name: title
+    description: The descriptive title of the product, adjusted for consistent formatting.
+  - name: sale
+    description: The current sale price of the product.
+  - name: gender
+    description: The target gender for the product.
+  - name: cat
+    description: The category of the product.
+  - name: inventory
+    description: The available inventory count for the product in the US.
+  - name: style
+    description: The style identifier for the product.
+  - name: link
+    description: The URL link to the product page.
+  - name: desc
+    description: The product description from SFCC.
+  - name: imglink
+    description: The URL link to the product image, adjusted for Akamai S7 integration.
+  - name: madewell
+    description: The brand name, set as 'Madewell' for all products.
+  - name: category
+    description: The category of the product, same as 'cat'.
+  - name: on_sale
+    description: Indicates if the product is on sale with a price ending in .99.
+  - name: is_promo
+    description: Indicates if the product is on promotion without a price ending in
+      .99.
+  - name: is_available
+    description: Indicates if the product is currently available.
+  - name: is_backorder
+    description: Indicates if the product is available for backorder.
+  - name: bv_rating
+    description: The average user rating from Bazaarvoice, rounded to two decimal
+      places.
+  - name: bv_count
+    description: The total number of reviews from Bazaarvoice.
+  - name: debut_date
+    description: The date when the product was first received in inventory.
+  - name: is_marketplace
+    description: Indicates if the product is available on the marketplace.
+  - name: is_new_arrivals
+    description: Indicates if the product is part of the new arrivals collection.
+  - name: color_code
+    description: The color code associated with the product link.
+  - name: base_title
+    description: The base title of the product, adjusted for consistent formatting.
+  - name: color
+    description: Product's color information.  
+  - name: size
+    description: Product's size information.

@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_loyalty__prd_st_device_realtime
+    description: >
+     Staging Model representing device realtime data from ShopperTrak. 
+     It represents store customer traffic counts captured in realtime on a daily basis, 
+     by the devices installed at the store.
+     We fetch this data through a shoppertrak API and store it in snowflake table in raw form.
+    
+    columns:
+      - name: store_number
+        data_type: varchar
+        description: '{{doc("loyalty_store_number")}}'
+        data_tests:
+          - not_null
+
+      - name: start_date
+        data_type: date
+        description: '{{doc("loyalty_start_date")}}'
+        data_tests:
+          - not_null
+
+      - name: start_time
+        data_type: time
+        description: '{{doc("loyalty_start_time")}}'
+        data_tests:
+          - not_null
+
+      - name: device_name
+        data_type: varchar
+        description: "Name of the device installed at the store which captured the traffic at a given date/time"
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_not_match_regex:
+              regex: "^EP\\s+0[12]$"
+              # Ensures uncleaned EP01/EP02 variants (e.g. 'EP 01', 'EP 02') never pass through the cleaning logic
+
+      - name: traffic_in
+        data_type: number
+        description: '{{doc("loyalty_traffic_in")}}'
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 10_000
+
+      - name: traffic_out
+        data_type: number
+        description: '{{doc("loyalty_traffic_out")}}'
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 10_000
+
+      - name: pk
+        data_type: varchar
+        description: >
+         ID Column to identify records in the model
+         against a combination store_number, start_date, start_time, device_name and sys_code.
+         There may be more than one pk for above combination due to how data flows from source.
+        data_tests:
+          - not_null
+
+      - name: system_code
+        data_type: number
+        description: "System code associated with device, used for internal purpose"
+
+      - name: updated_at
+        data_type: timestamp_ntz
+        description: Represents the timestamp when source data record in snowflake was last synced with shoppertrak.

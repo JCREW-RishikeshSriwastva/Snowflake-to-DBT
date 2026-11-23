@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_sap__dd07t
+    description: >
+      Staging model for SAP `DD07T` table, which stores descriptions for fixed values 
+      (domain values) associated with SAP data elements. This table is commonly used 
+      for decoding technical domain values into human-readable labels.
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list:
+            [
+              "domain_name",
+              "repository_object_status",
+              "language_key",
+              "domain_value_key",
+              "entry_version"
+            ]
+          transform: upper
+
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for STG_SAP__DD07T, a surrogate key based on DOMNAME,DDLANGUAGE,AS4LOCAL,VALPOS and AS4VERS."
+        tests:
+          - unique
+      - name: domain_name
+        data_type: varchar
+        description: "{{ doc('sap_domain_name')}}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+      - name: repository_object_status
+        data_type: varchar
+        description: "{{ doc('sap_domain_name')}}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_equal:
+              value: 1
+      - name: language_key
+        data_type: varchar
+        description: "{{ doc('sap_language_key')}}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_equal:
+              value: 1
+      - name: domain_value_key
+        data_type: number
+        description: "{{ doc('sap_domain_value_key')}}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 4
+      - name: entry_version
+        data_type: nymber
+        description: "{{ doc('sap_entry_version')}}"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 4
+      - name: value_description
+        data_type: varchar
+        description: "{{ doc('sap_value_description')}}"
+      - name: language_specific_value
+        data_type: varchar
+        description: "{{ doc('sap_language_specific_value')}}"
+      - name: last_synced_at
+        data_type: timestamp_ntz
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        data_type: boolean
+        description: '{{ doc("sap_is_deleted") }}'

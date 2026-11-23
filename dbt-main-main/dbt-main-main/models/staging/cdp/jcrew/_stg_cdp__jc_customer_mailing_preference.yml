@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: stg_cdp__jc_customer_mailing_preference
+    description: >
+      Customer mailing preferences from dnm_alm_dnr_jc. Raw attributes except sourcecustomernumber (mapped to
+      customer_id), ingested_datetime (mapped to last_updated_datetime), and file_name (excluded).
+    columns:
+      - name: customer_id
+        data_type: varchar
+        description: "Originally sourcecustomernumber"
+        tests:
+        - not_null:
+            config: 
+              severity: warn
+        - unique:
+            config: 
+              severity: warn
+
+      - name: first_name
+        data_type: varchar
+        description: "first name"
+
+      - name: last_name
+        data_type: varchar
+        description: "last name"
+
+      - name: address1
+        data_type: varchar
+        description: "address line 1"
+
+      - name: address2
+        data_type: varchar
+        description: "address line 2"
+
+      - name: city
+        data_type: varchar
+        description: "city"
+
+      - name: state
+        data_type: varchar
+        description: "state"
+
+      - name: zip
+        data_type: varchar
+        description: "zip"
+
+      - name: always_mail
+        data_type: varchar
+        description: "mailing preference"
+
+      - name: do_not_mail
+        data_type: varchar
+        description: "mailing preference"
+
+      - name: do_not_rent
+        data_type: varchar
+        description: "do_not_rent"
+
+      - name: last_updated_datetime
+        data_type: timestamp_tz
+        description: "Last time the row was ingested into Snowflake"

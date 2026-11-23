@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_akamai__mw_shots
+    description: "Stage model of Madewell Akamai Images."
+    columns:
+      - name: name
+        data_type: varchar
+        description: "Madewell style color shots"
+        tests:
+          - not_null
+          - unique

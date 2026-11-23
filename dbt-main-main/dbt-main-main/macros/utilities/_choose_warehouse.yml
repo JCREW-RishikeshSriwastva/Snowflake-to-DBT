@@ -1,0 +1,23 @@
+version: 2
+
+macros:
+  - name: choose_warehouse
+    description: >
+     This is a reusable macro that takes two warehouse names as input parameters and passes it further to be used as a part of use warehouse script.
+     Pass the warehouse name to be used for incremental runs, as first variable.
+     Pass the warehouse name to be used for full load run, as second variable.
+     Pass the needed timeout limit as third variable as int. This parameter is optional and defaults to 7200 if not passed.
+    arguments:
+      - name: incremental_wh
+        type: varchar
+        description: warehouse name which is intended for incremental load
+
+      - name: full_load_wh
+        type: varchar
+        description: warehouse name which is intended for full load
+
+
+      - name: timeout
+        type: integer
+        description: Optional snowflake script execution timeout limit. If input parameter is not provided then it defaults to 7200 seconds.
+        

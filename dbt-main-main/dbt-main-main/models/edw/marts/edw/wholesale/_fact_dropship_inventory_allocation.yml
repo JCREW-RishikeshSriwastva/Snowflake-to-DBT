@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: fact_dropship_inventory_allocation
+    description: >
+      Drop ship inventory allocation fact table.
+      One row per jc_dropship_id. Tracks allocation creation and unit consumption over time.
+      Materialized as table with full refresh.
+
+
+    columns:
+      - name: inventory_allocation_key
+        data_type: varchar
+        description: 'Surrogate primary key generated from jc_dropship_id.'
+        data_tests:
+          - unique
+          - not_null
+
+      - name: product_key
+        data_type: varchar
+        description: 'Foreign key to dim_product.product_key.'
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_key
+
+      - name: jc_dropship_id
+        data_type: varchar
+        description: 'Business key for the drop ship allocation record. Uniquely identifies each allocation.'
+
+      - name: material_id
+        data_type: varchar
+        description: '{{ doc("sap_material_id") }}'
+
+      - name: dropship_company
+        data_type: varchar
+        description: '{{ doc("mif_dropship_company") }}'
+
+      - name: brand
+        data_type: varchar
+        description: '{{ doc("mif_brand") }}'
+
+      - name: dropship_units_assigned
+        data_type: number
+        description: 'Units assigned and made available through the drop ship program.'
+
+      - name: dropship_units_consumed
+        data_type: number
+        description: 'Units consumed against the assigned allocation.'
+
+      - name: created_date
+        data_type: date
+        description: '{{ doc("mif_created_date") }}'
+
+      - name: created_source
+        data_type: varchar
+        description: '{{ doc("mif_created_source") }}'
+
+      - name: updated_date
+        data_type: date
+        description: '{{ doc("mif_updated_date") }}'
+
+      - name: updated_source
+        data_type: varchar
+        description: '{{ doc("mif_updated_source") }}'
+
+      - name: last_synced_at
+        data_type: timestamp_tz
+        description: '{{ doc("POSP_last_synced_at") }}'

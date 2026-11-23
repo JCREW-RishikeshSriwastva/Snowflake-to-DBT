@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: stg_loyalty_jc__events
+    description: "Loyalty events (points earned / redeemed, rewards, offers). Staged from LOYALTY.JC_PRD.PRD_JC_EVENTS; columns limited to those used by the marketing stored procedures."
+    config:
+      meta:
+        contains_pii: true
+    columns:
+      - name: record_created_date
+        data_type: timestamp
+        description: "Source column RECORD_CREATED_DATE."
+      - name: loyalty_customer_id
+        data_type: number
+        description: "Source column LOYALTY_CUSTOMER_ID."
+        data_tests:
+          - not_null
+      - name: email
+        data_type: varchar
+        description: "Source column EMAIL."
+      - name: external_customer_id
+        data_type: varchar
+        description: "Source column EXTERNAL_CUSTOMER_ID."
+      - name: type
+        data_type: varchar
+        description: "Source column TYPE."
+        data_tests:
+          - not_null
+      - name: transaction_date
+        data_type: timestamp
+        description: "Source column TRANSACTION_DATE."
+      - name: expires_at
+        data_type: timestamp
+        description: "Source column EXPIRES_AT."
+      - name: value
+        data_type: number
+        description: "Source column VALUE."
+      - name: points
+        data_type: number
+        description: "Source column POINTS."
+      - name: status
+        data_type: varchar
+        description: "Source column STATUS."
+      - name: channel
+        data_type: varchar
+        description: "Source column CHANNEL."
+      - name: tier_at_event
+        data_type: varchar
+        description: "Source column TIER_AT_EVENT."
+      - name: order_id
+        data_type: varchar
+        description: "Source column ORDER_ID."
+      - name: offers_redeemed
+        data_type: varchar
+        description: "Source column OFFERS_REDEEMED."
+      - name: reward_code
+        data_type: varchar
+        description: "Source column REWARD_CODE."
+      - name: offer_pos_code
+        data_type: varchar
+        description: "Source column OFFER_POS_CODE."

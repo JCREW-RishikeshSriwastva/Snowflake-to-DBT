@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_sap__t027a
+    description: >
+      Staging for SAP T027A shipping-instructions check table (SAP_ECC.PRD.T027A_V). Grain is client_id + shipping_instructions (MANDT + EVERS).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - shipping_instructions
+    columns:
+      - name: pk
+        description: Surrogate key from client_id and shipping_instructions.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: shipping_instructions
+        description: "{{ doc('sap_shipping_instructions') }}"
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

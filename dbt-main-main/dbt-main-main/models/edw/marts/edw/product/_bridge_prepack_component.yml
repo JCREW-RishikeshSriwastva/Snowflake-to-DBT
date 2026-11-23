@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: bridge_prepack_component
+    description: |
+
+      Analytics-facing exposure of prepack bill-of-material components.
+      This view is a replacement for consumers that previously read `EDW.ANALYTICS.T_PRODUCT_PREPACK`.
+
+      **Purpose:**
+      - List component materials and quantities inside each prepack
+      - Provide prepack_total_quantity for cost/quantity proration
+
+      **Grain:** One row per prepack_material_id + component_material_id
+
+      **IMPORTANT:** This model reflects the BOM as it exists *right now* — nothing more.
+      SAP is not configured to record history. Prepack BOM edits are
+      direct overwrites, so there is no history to recover — not "hard to query," not "buried in some
+      table we haven't staged" — it simply does not exist upstream. If you need to reconcile a historical
+      transaction against the BOM composition that was true on that transaction's date, this model
+      cannot do that for you, and neither can anything else pointed at MAST/STPO. Plan accordingly.
+
+    config:
+      tags: ['product', 'bom', 'prepack']
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - prepack_material_id
+            - component_material_id
+          config:
+            severity: error
+
+    columns:
+      - name: prepack_material_id
+        description: >
+          {{ doc("sap_material_id") }}
+          Parent prepack material ID (ATTYP='11' in MARA).
+        data_tests:
+          - not_null
+
+      - name: bill_of_material_id
+        description: '{{ doc("sap_bill_of_material_id") }}'
+        data_tests:
+          - not_null
+
+      - name: component_material_id
+        description: >
+          {{ doc("sap_component_material_id") }}
+          {{ doc("sap_material_id") }}
+          Child component material ID from the BOM.
+        data_tests:
+          - not_null
+
+      - name: component_quantity
+        description: >
+          {{ doc("sap_component_quantity") }}
+          Number of units of this component in one prepack.
+          Glossary source field: MENGE (`quantity`).
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "> 0"
+
+      - name: component_base_uom
+        description: >
+          {{ doc("sap_component_unit_of_measure") }}
+          {{ doc("sap_base_uom") }}
+          Unit of measure for the component quantity.
+          Glossary source field: MEINS (`base_uom`).
+
+      - name: prepack_total_quantity
+        description: >
+          Total component quantity across all components in this prepack
+          (SUM of component_quantity for the prepack_material_id).
+          Used as the denominator for proration in downstream models.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "> 0"

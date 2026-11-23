@@ -1,0 +1,126 @@
+version: 2
+
+models:
+  - name: mkt_mw_bluecore_product_base_en_temp
+    description: "Madewell Martech Mart table for Bluecore Product Base US Feed"
+    columns:
+      - name: sku
+        data_type: varchar
+        description: "Product SKU ID."
+        tests:
+          - unique
+          - not_null
+
+      - name: title
+        data_type: varchar
+        description: "Style short description from MIF database."
+
+      - name: sale
+        data_type: number
+        description: "Sale price of the product."
+
+      - name: gender
+        data_type: varchar
+        description: "Product's gender classification."
+
+      - name: cat
+        data_type: varchar
+        description: "Product's category."
+
+      - name: inventory
+        data_type: float
+        description: "Product's availbale inventory count."
+
+      - name: style
+        data_type: varchar
+        description: "Product's style code."
+
+      - name: link
+        data_type: varchar
+        description: "URL of the product."
+
+      - name: desc
+        data_type: varchar
+        description: "Long description of the Product."
+
+      - name: imglink
+        data_type: varchar
+        description: "Image link of the product."
+        tests:
+          - not_null
+
+      - name: madewell
+        data_type: varchar
+        description: "Product brand."
+
+      - name: category
+        data_type: varchar
+        description: "Product's category."
+
+      - name: on_sale
+        data_type: varchar
+        description: "Product's on sale flag."
+        tests:
+          - accepted_values:
+              values: ['Y','N']
+
+      - name: is_promo
+        data_type: varchar
+        description: "Product's is promo flag."
+        tests:
+          - accepted_values:
+              values: ['Y','N']
+
+      - name: is_available
+        data_type: varchar
+        description: "Product's availibility flag."
+        tests:
+          - accepted_values:
+              values: ['Y','N']
+
+      - name: is_backorder
+        data_type: varchar
+        description: "Product's backorder flag."
+        tests:
+          - accepted_values:
+              values: ['Y','N']
+
+      - name: bv_rating
+        data_type: varchar
+        description: "Product Bazaarvoice rating."
+
+      - name: bv_count
+        data_type: varchar
+        description: "Product Bazaarvoice total reviews count."
+
+      - name: debut_date
+        data_type: varchar
+        description: "Product inventory receive date."
+
+      - name: is_marketplace
+        data_type: varchar
+        description: "Product's marketplace flag."
+        tests:
+          - accepted_values:
+              values: ['Y','N']
+
+      - name: is_new_arrivals
+        data_type: varchar
+        description: "Product's new arrival flag."
+        tests:
+          - accepted_values:
+              values: ['Y','N']
+
+      - name: color_code
+        data_type: varchar
+        description: "Color code used in product url."
+
+      - name: base_title
+        data_type: varchar
+        description: "Product's base style short description."
+      
+      - name: color
+        description: Product's color information.
+        
+      - name: size
+        description: Product's size information.

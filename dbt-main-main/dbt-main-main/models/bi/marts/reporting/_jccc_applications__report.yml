@@ -1,0 +1,26 @@
+models:
+  - name: jccc_applications__report
+    description: "Report contains credit card applications by date, store, and associate"
+    config:
+      materialized: view
+      tests:
+        - dbt_expectations.expect_table_columns_to_contain_set:
+            column_list: ["CALDAY", "Trans Store", "Home Store", "RT_SALESNO", "JCC # OF Apps"] 
+    columns:
+      - name: CALDAY
+        description: '{{doc("jccc_calendar_day")}}'
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= DATE('20230101', 'YYYYMMDD')"
+      - name: Trans Store
+        description: '{{doc("jccc_trans_store")}}'
+        quote: true
+      - name: Home Store
+        description: '{{doc("jccc_home_store")}}'
+        quote: true
+      - name: RT_SALESNO
+        description: '{{doc("jccc_associate_number")}}'
+      - name: "JCC # OF Apps"
+        description: '{{doc("jccc_number_of_applications")}}'   
+

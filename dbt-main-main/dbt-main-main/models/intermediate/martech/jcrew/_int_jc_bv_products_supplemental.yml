@@ -1,0 +1,21 @@
+models:
+- name: int_jc_bv_products_supplemental
+  description: This model enriches product data by combining style information with
+    image links and supplemental XML data, creating a comprehensive XML representation
+    of each product.
+  columns:
+  - name: style
+    description: The style identifier for the product.
+    tests:
+      - not_null
+  - name: style_supplemental_external_xml
+    description: Supplemental XML data related to the product style.
+  - name: image_link
+    description: A link to the product's image.
+  - name: image_url_xml
+    description: The URL of the product's image in XML format.
+  - name: product_xml
+    description: A complete XML representation of the product, combining style and
+      image data.
+    tests:
+      - not_null

@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_map__cmapcolorfamily
+    description: "stg_map__cmapcolorfamily"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for cmapcolorfamily, a surrogate key based on cmapcolorfamilyid."
+        tests:
+          - unique
+      - name: cmap_color_family_id
+        data_type: varchar
+        description: "cmap_color_family_id in join condition"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: color_family
+        data_type: varchar
+        description: "{{ doc('map_color_family') }}"

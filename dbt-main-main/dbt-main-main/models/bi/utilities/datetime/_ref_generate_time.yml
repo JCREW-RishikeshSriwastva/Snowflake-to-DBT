@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: ref_generate_time
+    description: int_generate_time description
+    columns: 
+      - name: time_key
+        data_type: number
+        description: time_key desc
+        tests:
+          - not_null
+
+      - name: time_of_day
+        data_type: time
+        description: time_of_day desc
+        tests:
+          - not_null
+              
+      - name: hour
+        data_type: number
+        description: hour desc
+    
+      - name: minute
+        data_type: number
+        description: minute desc
+    
+      - name: second
+        data_type: number
+        description: second desc
+    
+      - name: ampm
+        data_type: varchar
+        description: ampm desc
+    
+      - name: hour_ampm
+        data_type: number
+        description: hour_ampm desc
+    
+      - name: hour_pad
+        data_type: varchar
+        description: hour_pad desc
+    
+      - name: hour_pad_ampm
+        data_type: varchar
+        description: hour_pad_ampm desc
+    
+      - name: minute_pad
+        data_type: varchar
+        description: minute_pad desc
+    
+      - name: second_pad
+        data_type: varchar
+        description: second_pad desc

@@ -1,0 +1,22 @@
+version: 2
+
+snapshots:
+  - name: snapshot_workday__store_director_roster_info
+    description: >
+      Source SCD2 of the Workday store director roster. The S3 extract is a
+      nightly full-file reload (even when nothing changed), so this snapshot
+      uses strategy=check on all columns from stg_workday__store_director_roster_info
+      — ingested_date and file_name are not in staging, so identical reloads do
+      not create new versions. unique_key is employee_id, the natural grain of a
+      roster file. hard_deletes=invalidate closes dbt_valid_to when an employee
+      drops off the latest file.
+
+      RAW retains prior nightly files plus ~21M historical rows with null
+      ingested_date. Those null-metadata rows cannot be ordered into file
+      generations, so this snapshot does not reconstruct history from RAW;
+      SCD2 starts at the first snapshot run. Not exposed to end consumers.
+
+      dbt snapshot does not run tests. Build and test
+      stg_workday__store_director_roster_info (unique employee_id, terminate_date
+      parse, latest-file completeness) before this snapshot so a short or
+      duplicate file cannot silently invalidate rows.

@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: int_cpr__jc_style_attributes
+    description: "Stage model of JCrew And Factory Products attributes, derived from CPR table \"jc_product_ext_attrib\"."
+    columns:
+      - name: style
+        description: Unique available skus/styles and primary key for the table.
+        data_type: varchar
+        tests:
+        - not_null
+        - unique
+      - name: short_description
+        description: Short description of style.
+      - name: long_description_base
+        description: Base long description derived from available long descriptions or short description.
+      - name: long_description
+        description: Detailed description of the style.
+      - name: long_description_tech
+        description: Technical long description of the style.
+      - name: long_description_fit
+        description: Fit-related long description of the style.
+      - name: online_flag
+        description: Indicates if the style is available online.
+      - name: delete_flag
+        description: Indicates if the style is marked for deletion.
+      - name: debut_date
+        description: The date when the style was first introduced.
+      - name: ship_restricted
+        description: Indicates if there are shipping restrictions for the style.
+      - name: style_inseam
+        description: Inseam measurement of the style.
+      - name: extended_size
+        description: Indicates if the style is available in extended sizes.
+      - name: parentproduct_extended_size
+        description: Indicates if the parent product is available in extended sizes.
+      - name: merchattrchoices_brand
+        description: Brand choices for merchandise attributes.
+      - name: brand
+        description: Filtered brand name, excluding certain keywords.
+      - name: style_eco1
+        description: First ecological attribute of the style.
+      - name: style_eco2
+        description: Second ecological attribute of the style.
+      - name: style_eco3
+        description: Third ecological attribute of the style.
+      - name: styled_with_skus
+        description: SKUs that are styled with this style.
+      - name: is_final_sale
+        description: Indicates if the style is a final sale item.
+      - name: exclude_promo
+        description: Indicates if the style is excluded from promotions.
+      - name: len_style
+        description: Length of the style identifier.
+      - name: is_sku
+        description: Indicates if the identifier is a SKU.
+      - name: is_style
+        description: Indicates if the identifier is a style.
+      - name: is_fairtrade
+        description: Indicates if the style is Fair Trade certified.
+      - name: is_sustainable
+        description: Indicates if the style is sustainable.
+      - name: is_organic
+        description: Indicates if the style is organic.
+      - name: is_recycled
+        description: Indicates if the style is made from recycled materials.
+      - name: just_styles
+        description: Extracted style identifiers from styled_with_skus.
+      - name: found_idx
+        description: Index position of the first comma in just_styles.
+      - name: styled_with_base
+        description: Base style identifier styled with this style.
+      - name: styled_with
+        description: Additional styles styled with this style.
+      - name: product_gender
+        description: Gender category of the product.
+      - name: ship_method_excl
+        description: Excluded shipping methods for the style.      
+      - name: style_occasion
+        description: Occasion attribute 1 of the style.
+      - name: style_occasion_2
+        description: Occasion attribute 2 of the style.

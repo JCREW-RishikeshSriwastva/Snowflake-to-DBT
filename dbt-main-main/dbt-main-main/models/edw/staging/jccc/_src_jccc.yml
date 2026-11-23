@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: jccc
+    database: loyalty
+    schema: jccc_prd
+    description: >
+      This database has credit card information coming from current credit card provider - Syncrony.
+    config:
+      freshness:
+        warn_after: { count: 1, period: day }
+        error_after: { count: 3, period: day }
+    loaded_at_field: record_created_date::timestamp_tz
+    tables:
+      - name: prd_jccc_store_ops
+        description: >
+          Raw credit cards applications from Syncrony - credit card provider.

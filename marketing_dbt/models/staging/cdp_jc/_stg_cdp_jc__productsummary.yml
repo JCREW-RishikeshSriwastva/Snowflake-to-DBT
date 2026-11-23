@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: stg_cdp_jc__productsummary
+    description: "Product (SKU / colour) attributes. Staged from CDP_JC.PUBLIC.PRODUCTSUMMARY; columns limited to those used by the marketing stored procedures."
+    columns:
+      - name: id
+        data_type: varchar
+        description: "Source column ID."
+        data_tests:
+          - not_null
+          - unique
+      - name: firsttransactiondate
+        data_type: timestamp
+        description: "Source column FIRSTTRANSACTIONDATE."
+      - name: lasttransactiondate
+        data_type: timestamp
+        description: "Source column LASTTRANSACTIONDATE."
+      - name: name
+        data_type: varchar
+        description: "Source column NAME."
+      - name: description
+        data_type: varchar
+        description: "Source column DESCRIPTION."
+      - name: imageurl
+        data_type: varchar
+        description: "Source column IMAGEURL."
+      - name: parentproductid
+        data_type: varchar
+        description: "Source column PARENTPRODUCTID."
+      - name: status
+        data_type: varchar
+        description: "Source column STATUS."
+      - name: brandname
+        data_type: varchar
+        description: "Source column BRANDNAME."
+      - name: color
+        data_type: varchar
+        description: "Source column COLOR."
+      - name: c_colordescription
+        data_type: varchar
+        description: "Source column C_COLORDESCRIPTION."
+      - name: c_silhouette
+        data_type: varchar
+        description: "Source column C_SILHOUETTE."
+      - name: c_pattern
+        data_type: varchar
+        description: "Source column C_PATTERN."
+      - name: c_customer
+        data_type: varchar
+        description: "Source column C_CUSTOMER."
+      - name: c_label
+        data_type: varchar
+        description: "Source column C_LABEL."
+      - name: c_construction
+        data_type: varchar
+        description: "Source column C_CONSTRUCTION."
+      - name: c_seasoncd
+        data_type: varchar
+        description: "Source column C_SEASONCD."
+      - name: c_season
+        data_type: varchar
+        description: "Source column C_SEASON."
+      - name: c_seasonyear
+        data_type: varchar
+        description: "Source column C_SEASONYEAR."
+      - name: c_occasion
+        data_type: varchar
+        description: "Source column C_OCCASION."
+      - name: c_sustainability
+        data_type: varchar
+        description: "Source column C_SUSTAINABILITY."
+      - name: c_priceposition
+        data_type: varchar
+        description: "Source column C_PRICEPOSITION."
+      - name: c_merchfit
+        data_type: varchar
+        description: "Source column C_MERCHFIT."
+      - name: c_marketplaceflag
+        data_type: varchar
+        description: "Source column C_MARKETPLACEFLAG."

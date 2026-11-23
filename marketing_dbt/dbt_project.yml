@@ -1,0 +1,117 @@
+name: 'marketing'
+version: '1.0.0'
+config-version: 2
+profile: 'marketing'
+require-dbt-version: ">=1.10.0"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Unquoted identifiers keep model columns case-insensitive downstream.
+quoting:
+  database: false
+  schema: false
+  identifier: false
+
+# Replace the literals hardcoded in the stored procedures (fiscal years, cutovers, thresholds).
+# Rolling windows (FY-2 start, last completed fiscal week) are derived from the calendar, not vars.
+vars:
+  marketing_fact_start_fiscal_year: 2024        # Adhoc_Transaction* / promo allocation window
+  loyalty_snapshot_start_fiscal_year: 2024      # weekly loyalty history + online enrollment window
+  junk_dimension_start_fiscal_year: 2021        # Transaction - * junk dimensions
+  coupon_demand_start_fiscal_year: 2022         # PASSPORT COUPON demand transactions
+  coupon_demand_start_date_id_mw: 20210904      # MADEWELL COUPON demand transactions
+  payment_method_start_date: '2024-01-01'
+  channel_rule_cutover_date_id: 20230528
+  legacy_loyalty_reward_cutoff: '20230803'      # T_LOY_TRANS_REWARDS.ORDERDATE (YYYYMMDD text)
+  customer_no_txn_signup_cutoff_jc: '20240202'  # JCFA customer-only rows (sign-up date id, text)
+  bot_enrollment_threshold_jc: 0.8
+  bot_enrollment_threshold_mw: 0.9
+  excluded_location_store_numbers: ['LBDI', 'LBDF', 'LBDM']
+  ga4_reload_days: 5
+
+models:
+  marketing:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +materialized: view
+      +tags: ['staging', 'marketing']
+      cdp_jc:
+        +tags: ['cdp_jc']
+        +schema: stg_cdp_jc
+      cdp_mw:
+        +tags: ['cdp_mw']
+        +schema: stg_cdp_mw
+      cdp_raw:
+        +tags: ['cdp_raw']
+        +schema: stg_cdp_raw
+      loyalty_jc:
+        +tags: ['loyalty_jc']
+        +schema: stg_loyalty_jc
+      loyalty_mw:
+        +tags: ['loyalty_mw']
+        +schema: stg_loyalty_mw
+      jccc:
+        +tags: ['jccc']
+        +schema: stg_jccc
+      salesforce:
+        +tags: ['salesforce']
+        +schema: stg_salesforce
+      data_science:
+        +tags: ['data_science']
+        +schema: stg_data_science
+      ga4:
+        +tags: ['ga4']
+        +schema: stg_ga4
+      edw_reference:
+        +tags: ['edw_reference']
+        +schema: stg_edw_reference
+
+    # Intermediate: views (testable, reused by several marts). Models that must persist state
+    # (weekly loyalty history) override this in their own config() block with the reason.
+    intermediate:
+      +materialized: view
+      +schema: int_marketing
+      +tags: ['intermediate', 'marketing']
+      shared:
+        +tags: ['shared']
+      customer:
+        +tags: ['customer']
+      loyalty:
+        +tags: ['loyalty']
+      sales:
+        +tags: ['sales']
+      product:
+        +tags: ['product']
+      web_analytics:
+        +tags: ['web_analytics']
+
+    # Marts: tables. Persisted-key dimensions and GA4 facts are incremental (set per model).
+    marts:
+      +materialized: table
+      +tags: ['marts', 'marketing']
+      shared:
+        +tags: ['shared']
+        +schema: marketing
+      customer:
+        +tags: ['customer']
+        +schema: marketing
+      loyalty:
+        +tags: ['loyalty']
+        +schema: marketing
+      sales:
+        +tags: ['sales']
+        +schema: marketing
+      web_analytics:
+        +tags: ['web_analytics']
+        +schema: marketing

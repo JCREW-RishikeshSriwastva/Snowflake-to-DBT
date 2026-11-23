@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_sap__t024
+    description: >
+      Staging for SAP T024 purchasing groups (SAP_ECC.PRD.T024_V). Grain is client_id + purchasing_group (MANDT + EKGRP). Description (EKNAM) lives on the check table.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - purchasing_group
+    columns:
+      - name: pk
+        description: Surrogate key from client_id and purchasing_group.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: purchasing_group
+        description: "{{ doc('sap_purchasing_group') }}"
+      - name: purchasing_group_description
+        description: "{{ doc('sap_purchasing_group_description') }}"
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

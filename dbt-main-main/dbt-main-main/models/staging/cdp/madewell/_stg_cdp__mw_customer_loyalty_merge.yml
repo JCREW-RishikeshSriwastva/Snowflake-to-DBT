@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: stg_cdp__mw_customer_loyalty_merge
+    description: "Distinct victim_external_customer_id from raw loyalty merge feed."
+    columns:
+      - name: customer_id
+        data_type: varchar
+        description: "Raw external customer id (same as external_customer_id) from merge raw."
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: error
+      - name: external_customer_id
+        data_type: varchar
+        description: "Same value as customer_id; retained for debugging."

@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: stg_sap__mbew_v
+    description: >
+      **Purpose**:
+      MBEW provides the unit cost used to value inventory for each material at each site. 
+      It tells you which material (MATNR → material_id) at which valuation area/site (BWKEY → store_number), 
+      and the current unit cost used for valuation (VERPR → unit_cost). 
+      It also carries the fiscal period the price applies to (LFGJA → fiscal_year, LFMON → fiscal_period). 
+      In our environment, this table is used to price on‑hand balances and movements using the most recent available cost per material and site.
+
+      **Grain**:
+      One row represents the latest valuation record for a material at a valuation area/site. 
+      We only retain the most recent record per material–site (MATNR–BWKEY) in this model, 
+      so it is a current snapshot rather than a full history.
+
+      **Common Joins**:
+      - MARA (Material master) and MAKT (Material descriptions): to enrich costs with product attributes and names. Join on MBEW.MATNR = MARA.MATNR (material_id) and MAKT.MATNR.
+      - MARD (Storage-location stock) or other stock quantity tables: to multiply unit cost by on‑hand quantities. Join on MATNR and plant; where valuation area = plant, use MARD.(MATNR, WERKS) = (material_id, store_number).
+      - MSEG (Material document items): to value goods movements using current unit cost. Join on MSEG.MATNR = MBEW.MATNR (material_id) and, where applicable, MSEG.WERKS = MBEW.BWKEY (store_number), plus MSEG.BWTAR = MBEW.BWTAR (valuation_type) for split valuation.
+      - T001W (Plant/Store): to describe the site. Where valuation area = plant, join on MBEW.BWKEY = T001W.WERKS (store_number).
+      - T001K (Valuation area to company code): to map valuation areas to company codes. Join on MBEW.BWKEY = T001K.BWKEY.
+
+      **SAP Module**:
+      Materials Management (Inventory Valuation/Accounting). 
+      Commonly used alongside Inventory Management for stock valuation and with Finance/Controlling for inventory value and COGS calculations.
+
+    data_tests:
+      - dbt_expectations.expect_table_columns_to_contain_set:
+          column_list: ["client_id", "valuation_type", "fiscal_year", "fiscal_period", "unit_cost", "material_id", "store_number", "is_deleted", "last_synced_at"]
+          transform: upper
+    columns:
+      - name: pk
+        data_type: varchar
+        description: '{{ doc("sap_mbew_pk") }}'
+
+      - name: client_id
+        data_type: varchar
+        description: '{{ doc("sap_client_id") }}'
+
+      - name: material_id
+        data_type: varchar
+        description: '{{doc("sap_material_id")}}'
+
+      - name: store_number
+        data_type: varchar
+        description: >
+          {{doc("sap_plant_bwkey")}}
+
+      - name: valuation_type
+        data_type: varchar
+        description: '{{ doc("sap_valuation_type") }}'
+
+      - name: fiscal_year
+        data_type: integer
+        description: '{{ doc("sap_fiscal_year") }}'
+
+      - name: fiscal_period
+        data_type: integer
+        description: '{{ doc("sap_fiscal_period") }}'
+
+      - name: unit_cost
+        data_type: number
+        description: '{{doc("sap_unit_cost")}}'
+
+      - name: last_synced_at
+        description: '{{doc("sap_last_synced_at")}}'
+
+      - name: is_deleted
+        data_type: varchar
+        description: '{{doc("sap_is_deleted")}}'
+
+

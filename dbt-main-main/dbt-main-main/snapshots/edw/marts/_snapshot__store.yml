@@ -1,0 +1,13 @@
+version: 2
+
+snapshots:
+  - name: snapshot__store
+    description: >
+      This is a snapshot of the store dimension in the Enterprise Data Warehouse.
+      This snapshot runs daily after the store model materializes and checks for differences in every single column.  
+
+      To join to this table, you will need to use a store_number and then match the date on your record to the columns:
+        - `dbt_valid_from`
+        - `dbt_valid_to`
+
+      Note: By default, the latest record in the table will have a dbt_valid_to of `NULL`

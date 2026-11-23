@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: ctrl_bridge_prepack_component
+    description: >
+      Control report comparing legacy T_PRODUCT_PREPACK (via stg_edw__t_product_prepack)
+      with new bridge_prepack_component. Uses audit_helper.compare_queries on
+      prepack_material_id + component_material_id.
+
+      Columns compared: component_quantity, component_base_uom.
+      bill_of_material_id is excluded (legacy has ZSTLKN item node, not STLNR).
+      prepack_total_quantity is excluded (derived in the new model).
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_equal:
+          value: 1
+          config:
+            severity: warn
+    columns:
+      - name: in_a
+        description: "Boolean flag indicating whether the row exists in the legacy T_PRODUCT_PREPACK query"
+      - name: in_b
+        description: "Boolean flag indicating whether the row exists in the new product_prepack query"
+      - name: count
+        description: "Count of records in this match state"
+      - name: percent_of_total
+        description: "Percentage of total records in the state determined by in_a and in_b flags"
+        data_tests:
+          - dbt_utils.expression_is_true:
+              expression: " > 99.0"
+              config:
+                severity: warn
+                where: "in_a = True AND in_b = True"

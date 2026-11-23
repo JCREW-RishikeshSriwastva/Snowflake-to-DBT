@@ -1,0 +1,797 @@
+models:
+- name: stg_ga4__analytics_jc
+  description: >
+    ## Overview  
+
+    This staging model serves as the primary data transformation layer for Google Analytics 4 (GA4) data from J.Crew's analytics platform. The model performs comprehensive data cleaning, standardization, and enrichment of raw GA4 event data.
+
+    Key transformations include:
+      * Flattening and parsing of nested GA4 event parameters and user properties
+      * Generation of surrogate keys for client, session, and event identification
+      * Extraction and standardization of device, geographic, and traffic attribution data
+      * Creation of boolean flags for key e-commerce events (purchases, cart actions, page views)
+      * Deduplication logic using event-level aggregation to handle potential duplicate records
+      * Data type casting and null value handling for consistent data quality
+
+    The latest data available in this model will be the `current day - 2 days`. (i.e. today is October 14th, latest data in model will be from Oct 12th). 
+    This is due to the volume of data sent and its transfer through 3 different systems. 
+    GA4 sends updates to events for up to 72 hours after the event occurs - thus we will receive and update data for an event until `current day - 5 days`.
+
+    ## Granularity
+
+    The table is at **event-level granularity**, with each row representing a unique GA4 event occurrence. The unique key is `event_key`, which is a surrogate key generated from:
+      * `event_date`
+      * `event_name` 
+      * `event_timestamp`
+      * `batch_event_index`
+      * `event_params__flattened`
+
+    ## Filters
+
+    The model applies several filters to optimize data quality and performance:
+
+    1. **Only Users Who Consent to Tracking**: `user_pseudo_id IS NOT NULL` - Excludes events where user denied tracking  
+
+    2. **Date Range**: Only events from October 1st, 2024 and on are included because of unclean data  
+
+    3. **Event Exclusions**: Filters out high-volume, low-value events:
+       - 'monetate'
+       - 'scroll' 
+       - 'experiment_impression'
+       - 'ERROR', 'TRACE', 'INFO', 'DEBUG'
+       - 'SFMCSdk'
+         
+    4. **Platform Filter**: Temporarily excludes mobile app data
+  
+  tests:
+      - dbt_utils.expression_is_true:
+          expression: "event_date <= current_date()"
+          config:
+            severity: warn
+
+      - volume_stability:
+         config:
+          severity: warn
+
+  columns:
+      - name: event_key
+        description: '{{ doc("stg_ga4_event_key") }}'
+        data_type: varchar
+        data_tests:
+          - unique:
+             config:
+              where: "event_date >= current_date - 6"             
+          - not_null:
+             config:
+              where: "event_date >= current_date - 6"
+      
+      - name: client_key
+        description: '{{ doc("stg_ga4_client_key") }}'
+        data_type: number
+        data_tests:
+          - not_null:
+             config:
+              where: "event_date >= current_date - 6"
+      
+      - name: session_key
+        description: '{{ doc("stg_ga4_session_key") }}'
+        data_type: varchar
+        data_tests:
+          - not_null:
+             config:
+              where: "event_date >= current_date - 6"
+      
+      - name: event_name
+        description: '{{ doc("stg_ga4_event_name") }}'
+        data_type: varchar
+        data_tests:
+          - not_null:
+             config:
+              where: "event_date >= current_date - 6"
+      
+      - name: event_date
+        description: '{{ doc("stg_ga4_event_date") }}'
+        data_type: date
+        data_tests:
+          - not_null:
+             config:
+              where: "event_date >= current_date - 6"
+      
+      - name: event_timestamp
+        description: '{{ doc("stg_ga4_event_timestamp") }}'
+        data_type: timestamp
+        data_tests:
+          - not_null:
+             config:
+              where: "event_date >= current_date - 6"
+      
+      - name: batch_event_index
+        description: '{{ doc("stg_ga4_batch_event_index") }}'
+        data_type: number
+      
+      - name: user_pseudo_id
+        description: '{{ doc("stg_ga4_user_pseudo_id") }}'
+        data_type: varchar
+      
+      - name: user_id
+        description: '{{ doc("stg_ga4_user_id") }}'
+        data_type: varchar
+      
+      - name: sfcc_id
+        description: "SFCC customer ID extracted from user properties"
+        data_type: varchar
+      
+      - name: platform
+        description: '{{ doc("stg_ga4_platform") }}'
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              values: ['WEB', 'IOS', 'ANDROID']
+              config:
+               where: "event_date >= current_date - 6"
+      
+      - name: stream_id
+        description: '{{ doc("stg_ga4_stream_id") }}'
+        data_type: NUMBER(38, 0) #bigint
+        data_tests:
+          - not_null:
+             config:
+              where: "event_date >= current_date - 6"
+      
+      - name: is_app
+        description: '{{doc("stg_ga4_is_app")}}'
+        data_type: boolean
+      
+      - name: session_number
+        description: '{{ doc("stg_ga4_session_number") }}'
+        data_type: number
+
+      - name: geo_city
+        description: '{{ doc("stg_ga4_geo_city") }}'
+        data_type: varchar
+      
+      - name: geo_metro
+        description: '{{ doc("stg_ga4_geo_metro") }}'
+        data_type: varchar
+      
+      - name: geo_region
+        description: '{{ doc("stg_ga4_geo_region") }}'
+        data_type: varchar
+      
+      - name: geo_country
+        description: '{{ doc("stg_ga4_geo_country") }}'
+        data_type: varchar
+      
+      - name: geo_continent
+        description: '{{ doc("stg_ga4_geo_continent") }}'
+        data_type: varchar
+      
+      - name: geo_sub_continent
+        description: '{{ doc("stg_ga4_geo_sub_continent") }}'
+        data_type: varchar
+
+      - name: privacy_info_analytics_storage
+        description: >
+         Flag to determine if the user gave consent for storing 
+         and accessing data for analytics.
+         Yes means user consented, No means user didn't consent and null means consent couldn't be obtained.
+        data_type: varchar
+      
+      - name: privacy_info_ads_storage
+        description: >
+         Flag to determine if the user gave consent for storing 
+         and accessing data for advertisements.
+         Yes means user consented, No means user didn't consent and null means consent couldn't be obtained.
+        data_type: varchar
+
+      - name: device_is_limited_ad_tracking
+        description: >
+         Flag to determine if the user has limited ad tracking on their device.
+         Yes means user has limited the tracking, No means user has not limited the tracking.
+        data_type: varchar
+      
+      - name: device_category
+        description: '{{ doc("stg_ga4_device_category") }}'
+        data_type: varchar
+      
+      - name: device_operating_system
+        description: '{{ doc("stg_ga4_device_operating_system") }}'
+        data_type: varchar
+      
+      - name: device_browser
+        description: '{{ doc("stg_ga4_device_browser") }}'
+        data_type: varchar
+      
+      - name: device_web_info_hostname
+        description: '{{ doc("stg_ga4_device_web_info_hostname") }}'
+        data_type: varchar
+      
+      - name: device_language
+        description: '{{ doc("stg_ga4_device_language") }}'
+        data_type: varchar
+      
+      - name: device_vendor_id
+        description: '{{ doc("stg_ga4_device_vendor_id") }}'
+        data_type: varchar
+      
+      - name: device_advertising_id
+        description: '{{ doc("stg_ga4_device_advertising_id") }}'
+        data_type: varchar
+      
+      - name: device_browser_version
+        description: '{{ doc("stg_ga4_device_browser_version") }}'
+        data_type: varchar
+      
+      - name: device_mobile_brand_name
+        description: '{{ doc("stg_ga4_device_mobile_brand_name") }}'
+        data_type: varchar
+      
+      - name: device_mobile_marketing_name
+        description: '{{ doc("stg_ga4_device_mobile_marketing_name") }}'
+        data_type: varchar
+      
+      - name: device_mobile_model_name
+        description: '{{ doc("stg_ga4_device_mobile_model_name") }}'
+        data_type: varchar
+      
+      - name: device_mobile_os_hardware_model
+        description: '{{ doc("stg_ga4_device_mobile_os_hardware_model") }}'
+        data_type: varchar
+      
+      - name: device_operating_system_version
+        description: '{{ doc("stg_ga4_device_operating_system_version") }}'
+        data_type: varchar
+      
+      - name: device_web_info_browser
+        description: '{{ doc("stg_ga4_device_web_info_browser") }}'
+        data_type: varchar
+      
+      - name: device_web_info_browser_version
+        description: '{{ doc("stg_ga4_device_web_info_browser_version") }}'
+        data_type: varchar
+      
+      - name: session_default_channel_group
+        description: '{{ doc("stg_ga4_session_default_channel_group") }}'
+        data_type: varchar
+      
+      - name: marketing_channel_source
+        description: '{{ doc("stg_ga4_marketing_channel_source") }}'
+        data_type: varchar
+      
+      - name: session_campaign_name
+        description: '{{ doc("stg_ga4_session_campaign_name") }}'
+        data_type: varchar
+      
+      - name: session_campaign_id
+        description: '{{ doc("stg_ga4_session_campaign_id") }}'
+        data_type: varchar
+      
+      - name: session_source
+        description: '{{ doc("stg_ga4_session_source") }}'
+        data_type: varchar
+      
+      - name: session_medium
+        description: '{{ doc("stg_ga4_session_medium") }}'
+        data_type: varchar
+      
+      - name: manual_ad_content
+        description: '{{ doc("stg_ga4_manual_ad_content") }}'
+        data_type: varchar
+      
+      - name: traffic_source_medium
+        description: '{{ doc("stg_ga4_traffic_source_medium") }}'
+        data_type: varchar
+      
+      - name: traffic_source_source
+        description: '{{ doc("stg_ga4_traffic_source_source") }}'
+        data_type: varchar
+      
+      - name: is_engaged_session
+        description: '{{ doc("stg_ga4_is_engaged_session") }}'
+        data_type: boolean
+      
+      - name: engagement_time_seconds
+        description: "Time user was engaged with the page/app (in seconds)"
+        data_type: number(38,2)
+      
+      - name: page_title
+        description: '{{ doc("stg_ga4_page_title") }}'
+        data_type: varchar
+      
+      - name: page_type
+        description: '{{ doc("stg_ga4_page_type") }}'
+        data_type: varchar
+      
+      - name: page_division
+        description: '{{ doc("stg_ga4_page_division") }}'
+        data_type: varchar
+      
+      - name: page_location
+        description: '{{ doc("stg_ga4_page_location") }}'
+        data_type: varchar
+      
+      - name: page_referrer
+        description: '{{ doc("stg_ga4_page_referrer") }}'
+        data_type: varchar
+      
+      - name: search_term
+        description: '{{ doc("stg_ga4_search_term") }}'
+        data_type: varchar
+      
+      - name: transaction_id
+        description: '{{ doc("stg_ga4_transaction_id") }}'
+        data_type: varchar
+      
+      - name: items
+        description: "Array of items associated with the event."
+        data_type: array
+      
+      - name: is_removed_from_saved_for_later
+        description: '{{ doc("stg_ga4_is_removed_from_saved_for_later") }}'
+        data_type: boolean
+      
+      - name: is_remove_from_cart
+        description: '{{ doc("stg_ga4_is_remove_from_cart") }}'
+        data_type: boolean
+      
+      - name: is_add_to_saved_for_later
+        description: '{{ doc("stg_ga4_is_add_to_saved_for_later") }}'
+        data_type: boolean
+      
+      - name: is_add_to_favorite
+        description: '{{ doc("stg_ga4_is_add_to_favorite") }}'
+        data_type: boolean
+      
+      - name: is_remove_from_favorite
+        description: '{{ doc("stg_ga4_is_remove_from_favorite") }}'
+        data_type: boolean
+      
+      - name: is_add_to_cart
+        description: '{{ doc("stg_ga4_is_add_to_cart") }}'
+        data_type: boolean
+      
+      - name: is_login
+        description: '{{ doc("stg_ga4_is_login") }}'
+        data_type: boolean
+      
+      - name: is_page_view
+        description: '{{ doc("stg_ga4_is_page_view") }}'
+        data_type: boolean
+      
+      - name: is_pdp_view
+        description: '{{ doc("stg_ga4_is_pdp_view") }}'
+        data_type: boolean
+      
+      - name: is_welcome
+        description: '{{ doc("stg_ga4_is_welcome") }}'
+        data_type: boolean
+      
+      - name: is_search_result
+        description: '{{ doc("stg_ga4_is_search_result") }}'
+        data_type: boolean
+      
+      - name: is_select_item
+        description: '{{ doc("stg_ga4_is_select_item") }}'
+        data_type: boolean
+      
+      - name: is_view_cart
+        description: '{{ doc("stg_ga4_is_view_cart") }}'
+        data_type: boolean
+
+      - name: is_view_item
+        description: '{{ doc("stg_ga4_is_view_item") }}'
+        data_type: boolean
+
+      - name: is_purchase
+        description: '{{ doc("stg_ga4_is_purchase") }}'
+        data_type: boolean
+      
+      - name: is_transaction
+        description: '{{ doc("stg_ga4_is_transaction") }}'
+        data_type: boolean
+
+      - name: EVENT_PARAMS__FLATTENED
+        description: "Flattened event parameters containing custom event data and dimensions"
+        data_type: variant
+
+      - name: event_previous_timestamp
+        description: "Timestamp of the previous event for this user"
+        data_type: timestamp
+
+      - name: event_value_in_usd
+        description: "Value of the event in USD currency"
+        data_type: number
+
+      - name: event_bundle_sequence_id
+        description: "Sequence ID for event bundles"
+        data_type: number
+
+      - name: event_server_timestamp_offset
+        description: "Server timestamp offset for the event"
+        data_type: number
+
+      - name: user_properties__flattened
+        description: "Flattened user properties containing custom user attributes"
+        data_type: variant
+
+      - name: user_first_touch_timestamp
+        description: "Timestamp when user first interacted with the site/app"
+        data_type: timestamp
+
+      - name: user_ltv_revenue
+        description: "Lifetime value revenue for the user"
+        data_type: number
+
+      - name: user_ltv_currency
+        description: "Currency code for user lifetime value"
+        data_type: varchar
+
+      - name: privacy_info_uses_transient_token
+        description: "Flag indicating if privacy info uses transient token"
+        data_type: varchar
+
+      - name: device_time_zone_offset_seconds
+        description: "Device timezone offset in seconds from UTC"
+        data_type: number
+
+      - name: app_info_id
+        description: "Application ID for mobile app events"
+        data_type: varchar
+
+      - name: app_info_version
+        description: "Version of the mobile application"
+        data_type: varchar
+
+      - name: app_info_install_store
+        description: "Store where the app was installed from (e.g., Google Play, App Store)"
+        data_type: varchar
+
+      - name: app_info_firebase_app_id
+        description: "Firebase application identifier"
+        data_type: varchar
+
+      - name: app_info_install_source
+        description: "Source of app installation"
+        data_type: varchar
+
+      - name: traffic_source_name
+        description: "Name of the traffic source"
+        data_type: varchar
+
+      - name: event_dimensions_hostname
+        description: "Hostname dimension for the event"
+        data_type: varchar
+
+      - name: batch_page_id
+        description: "Page ID for batch processing"
+        data_type: number
+
+      - name: batch_ordering_id
+        description: "Ordering ID for batch processing"
+        data_type: number
+
+      - name: is_active_user
+        description: "Flag indicating if user was active during the session"
+        data_type: boolean
+
+      - name: collected_traffic_source_manual_campaign_id
+        description: "Manually collected campaign ID from traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_manual_campaign_name
+        description: "Manually collected campaign name from traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_manual_source
+        description: "Manually collected source from traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_manual_medium
+        description: "Manually collected medium from traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_manual_term
+        description: "Manually collected search term from traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_manual_content
+        description: "Manually collected content from traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_gclid
+        description: "Google Click ID from collected traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_dclid
+        description: "DoubleClick Click ID from collected traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_srsltid
+        description: "Search result ID from collected traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_manual_source_platform
+        description: "Manually collected source platform from traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_manual_creative_format
+        description: "Manually collected creative format from traffic source"
+        data_type: varchar
+
+      - name: collected_traffic_source_manual_marketing_tactic
+        description: "Manually collected marketing tactic from traffic source"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_google_ads_campaign_customer_id
+        description: "Google Ads customer ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_google_ads_campaign_account_name
+        description: "Google Ads account name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_google_ads_campaign_campaign_id
+        description: "Google Ads campaign ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_google_ads_campaign_campaign_name
+        description: "Google Ads campaign name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_google_ads_campaign_ad_group_id
+        description: "Google Ads ad group ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_google_ads_campaign_ad_group_name
+        description: "Google Ads ad group name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_campaign_id
+        description: "SA360 campaign ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_campaign_name
+        description: "SA360 campaign name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_source
+        description: "SA360 campaign source from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_medium
+        description: "SA360 campaign medium from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_ad_group_id
+        description: "SA360 ad group ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_ad_group_name
+        description: "SA360 ad group name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_creative_format
+        description: "SA360 creative format from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_engine_account_name
+        description: "SA360 engine account name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_engine_account_type
+        description: "SA360 engine account type from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_sa360_campaign_manager_account_name
+        description: "SA360 manager account name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_campaign_id
+        description: "CM360 campaign ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_campaign_name
+        description: "CM360 campaign name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_source
+        description: "CM360 campaign source from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_medium
+        description: "CM360 campaign medium from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_account_id
+        description: "CM360 account ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_account_name
+        description: "CM360 account name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_advertiser_id
+        description: "CM360 advertiser ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_advertiser_name
+        description: "CM360 advertiser name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_creative_id
+        description: "CM360 creative ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_creative_format
+        description: "CM360 creative format from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_creative_name
+        description: "CM360 creative name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_creative_type
+        description: "CM360 creative type from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_creative_type_id
+        description: "CM360 creative type ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_creative_version
+        description: "CM360 creative version from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_placement_id
+        description: "CM360 placement ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_placement_cost_structure
+        description: "CM360 placement cost structure from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_placement_name
+        description: "CM360 placement name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_rendering_id
+        description: "CM360 rendering ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_site_id
+        description: "CM360 site ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_cm360_campaign_site_name
+        description: "CM360 site name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_campaign_id
+        description: "DV360 campaign ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_campaign_name
+        description: "DV360 campaign name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_source
+        description: "DV360 campaign source from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_medium
+        description: "DV360 campaign medium from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_advertiser_id
+        description: "DV360 advertiser ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_advertiser_name
+        description: "DV360 advertiser name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_creative_id
+        description: "DV360 creative ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_creative_format
+        description: "DV360 creative format from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_creative_name
+        description: "DV360 creative name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_exchange_id
+        description: "DV360 exchange ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_exchange_name
+        description: "DV360 exchange name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_insertion_order_id
+        description: "DV360 insertion order ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_insertion_order_name
+        description: "DV360 insertion order name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_line_item_id
+        description: "DV360 line item ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_line_item_name
+        description: "DV360 line item name from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_partner_id
+        description: "DV360 partner ID from last click attribution"
+        data_type: varchar
+
+      - name: session_traffic_source_last_click_dv360_campaign_partner_name
+        description: "DV360 partner name from last click attribution"
+        data_type: varchar
+
+      - name: publisher_ad_revenue_in_usd
+        description: "Publisher ad revenue in USD currency"
+        data_type: number
+
+      - name: publisher_ad_format
+        description: "Format of the publisher advertisement"
+        data_type: varchar
+
+      - name: publisher_ad_source_name
+        description: "Name of the publisher ad source"
+        data_type: varchar
+
+      - name: publisher_ad_unit_id
+        description: "Publisher ad unit identifier"
+        data_type: varchar
+
+      - name: ecommerce_total_item_quantity
+        description: "Total quantity of items in the ecommerce transaction"
+        data_type: number
+
+      - name: ecommerce_purchase_revenue_in_usd
+        description: "Purchase revenue in USD for ecommerce transactions"
+        data_type: number
+
+      - name: ecommerce_purchase_revenue
+        description: "Purchase revenue in local currency for ecommerce transactions"
+        data_type: number
+
+      - name: ecommerce_refund_value_in_usd
+        description: "Refund value in USD for ecommerce transactions"
+        data_type: number
+
+      - name: ecommerce_refund_value
+        description: "Refund value in local currency for ecommerce transactions"
+        data_type: number
+
+      - name: ecommerce_shipping_value_in_usd
+        description: "Shipping value in USD for ecommerce transactions"
+        data_type: number
+
+      - name: ecommerce_shipping_value
+        description: "Shipping value in local currency for ecommerce transactions"
+        data_type: number
+
+      - name: ecommerce_tax_value_in_usd
+        description: "Tax value in USD for ecommerce transactions"
+        data_type: number
+
+      - name: ecommerce_tax_value
+        description: "Tax value in local currency for ecommerce transactions"
+        data_type: number
+
+      - name: ecommerce_unique_items
+        description: "Number of unique items in the ecommerce transaction"
+        data_type: number
+
+      - name: updated_at
+        description: >
+          Datetime at which the row was materialized in dbt. 
+          This field could be helpful in future to investigate delays between event_date and ingested timestamp
+        data_type: timestamp

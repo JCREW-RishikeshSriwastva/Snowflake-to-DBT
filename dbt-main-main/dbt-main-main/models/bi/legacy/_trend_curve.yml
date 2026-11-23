@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: trend_curve
+    description: determines which dates will be used to create a hourly trend to generate an hourly forecast for the Intraday report
+    columns: 
+      - name: trend_name
+        data_type: varchar
+        description: name of the trend curve
+        tests:
+          - not_null
+    
+      - name: as_of_date
+        data_type: date
+        description: calendar date the trend curve is being applied
+        tests:
+          - not_null
+    
+      - name: trend_date_key
+        data_type: number
+        description: the as of date in date key format
+    
+      - name: date_key
+        data_type: number
+        description: calendar date in YYYYMMDD format cast as integer

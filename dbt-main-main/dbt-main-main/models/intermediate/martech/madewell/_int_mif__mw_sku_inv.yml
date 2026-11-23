@@ -1,0 +1,94 @@
+version: 2
+
+models:
+  - name: int_mif__mw_sku_inv
+    description: "Intermediate model for Madewell products inventory."
+    columns:
+      - name: sku
+        description: Unique available skus and primary key for the table.
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+
+      - name: us_availability
+        description: SKU availability for US region.
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - out of stock
+                - preorder
+                - in stock
+      
+      - name: intl_availability
+        description: SKU availability for region other than US.
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - out of stock
+                - preorder
+                - in stock
+
+      - name: style
+        data_type: varchar
+        description: "SKU style code"
+
+      - name: sellable_oh_us
+        data_type: float
+        description: "SKU US inventory count"
+
+      - name: sellable_oh_intl
+        data_type: number
+        description: "SKU international inventory count"
+
+      - name: sellable_oo_qty
+        data_type: number
+        description: "SKU sellable OO quantity"
+
+      - name: sellable_br_qty
+        data_type: number
+        description: "SKU sellable BR quantity"
+
+      - name: status_cd
+        data_type: varchar
+        description: "SKU status code"
+
+      - name: size_desc
+        data_type: varchar
+        description: "SKU size description"
+
+      - name: variant
+        data_type: varchar
+        description: "SKU variant code"
+
+      - name: po_date
+        data_type: varchar
+        description: "SKU PO date"
+
+      - name: br_flag
+        data_type: varchar
+        description: "SKU BR flag"
+
+      - name: is_available
+        data_type: varchar
+        description: "SKU availibility flag"
+
+      - name: is_backordered
+        data_type: varchar
+        description: "SKU backorder flag"
+
+      - name: init_inventory_rcv_date
+        data_type: timestamp_ntz
+        description: "SKU inventory receive date"
+
+      - name: color_cd
+        data_type: varchar
+        description: "SKU color code"
+
+      - name: size_count
+        data_type: varchar
+        description: "Style's distinct size count"

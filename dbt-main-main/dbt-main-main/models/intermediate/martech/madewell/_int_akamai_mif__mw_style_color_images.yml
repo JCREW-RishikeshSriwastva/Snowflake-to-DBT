@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: int_akamai_mif__mw_style_color_images
+    description: "Intermediate model for Madewell style color images."
+    columns:
+      - name: style_color
+        data_type: varchar
+        description: "Unique style color combination."
+        tests:
+          - unique
+          - not_null
+
+      - name: is_ext
+        data_type: varchar
+        description: "Identifier for base style (Y = Base Style)."
+
+      - name: is_default
+        data_type: varchar
+        description: "Identifier for default color code (Y = Style color matches with Style default color)"
+
+      - name: base_color
+        data_type: varchar
+        description: "base style's style color combination."
+
+      - name: eiec
+        data_type: varchar
+        description: "Style_color eiec image."
+
+      - name: swatch
+        data_type: varchar
+        description: "Style_color swatch image."
+
+      - name: onfig
+        data_type: varchar
+        description: "Style_color onfigm image."
+
+      - name: shots
+        data_type: varchar
+        description: "Style_color comma seprated images."

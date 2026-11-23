@@ -1,0 +1,16 @@
+models:
+- name: int_cpr__jc_sku_displayOn
+  description: This model processes SKU display information for various regions and
+    formats it into a consolidated display string. It determines the display status
+    of SKUs in different currencies and sales conditions, providing a comprehensive
+    view of SKU availability across regions.
+  columns:
+  - name: sku
+    description: The unique identifier for the stock keeping unit (SKU).
+    tests:
+      - not_null
+      - unique
+  - name: displayon
+    description: A concatenated string indicating the display status of the SKU across
+      various regions and currencies, such as standard or sale status in USD, CAD,
+      GBP, HKD, EUR, and international markets.

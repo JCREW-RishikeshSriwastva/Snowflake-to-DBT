@@ -1,0 +1,20 @@
+version: 2
+
+seeds:
+  - name: direct_exclusive_style
+    description: >
+     This seed represents a static legacy BW table named - ZDIR_EXCL owned by MOHAMMED KHATEEB.
+     It has a list of style_id for articles and their corresponding Direct Exclusive Flag value.
+     If this flag is TRUE for a style it means that articles belonging to that style 
+     are available only through 'direct' channels.
+     Important: This flag was populated only for old styles and is not in use for newer styles.
+    columns:
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+        data_type: varchar
+      - name: style_id
+        description: Unique Identifier for a specific product style without color or size specificity.
+        data_type: varchar
+      - name: is_direct_exclusive_style
+        description: "Determines if the style is 'direct' exclusive"
+        data_type: boolean

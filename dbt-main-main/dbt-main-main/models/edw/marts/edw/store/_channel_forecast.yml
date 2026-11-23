@@ -1,0 +1,231 @@
+version: 2
+
+models:
+  - name: channel_forecast
+    description: >
+      The channel forecast table contains forecast and budget information prepared by the business 
+      to support reporting.
+      Each record holds a number of percents and dollar figures held for each day & channel.  
+        
+      **Granularity**
+      Unique records are held at the level of the day (date_day), channel (distribution_channel)
+      , and forecast version (version).
+
+      **Note on internal-system metrics**
+      The `net_r_*`, `gm_*`, `net_u_*`, `dmd_r_*`, `dmd_gm_*`, and `dmd_u_*` columns (FP / POS / MD variants)
+      are metrics calculated in an internal system and delivered to BI. They are not the official metrics
+      calculated and used by the BI team. These columns are populated on an ongoing basis and are not
+      backfilled; historical rows carry NULL for these columns.
+    columns:
+      - name: pk
+        data_type: varchar
+        description: '{{ doc("sharepoint_channel_forecast_pk") }}'
+        tests:
+          - not_null
+          - unique
+
+      - name: date_day
+        data_type: date
+        description: '{{ doc("sharepoint_forecast_date") }}'
+
+      - name: distribution_channel
+        data_type: varchar
+        description: '{{ doc("sharepoint_distribution_channel") }}'
+
+      - name: distribution_channel_text
+        data_type: varchar
+        description: '{{ doc("sharepoint_distribution_channel_text") }}'
+
+      - name: version
+        data_type: varchar
+        description: '{{ doc("sharepoint_version") }}'
+
+      - name: net_sales_forecast_budget
+        data_type: number(38,2)
+        description: "Net sales forecast/budget."
+        
+      - name: net_sls_comp_forecast_budget
+        data_type: number(38,0)
+        description: "Net sales comp - forecast/budget."
+
+      - name: gm_forecast_budget
+        data_type: number(38,2)
+        description: "GM$ - forecast/budget."
+
+      - name: gm_percentage_forecast_budget
+        data_type: number(38,4)
+        description: "GM% - forecast/budget."
+
+      - name: gm_comp_forecast_budget
+        data_type: number(38,4)
+        description: "To be determined"
+
+      - name: net_sales_units_forecast_budget
+        data_type: number(38,0)
+        description: "Net sales units - forecast/budget."
+
+      - name: dmd_forecast_budget
+        data_type: number(38,2)
+        description: "To be determined"
+
+      - name: dmd_gm_forecast_budget
+        data_type: number(38,2)
+        description: "DMD GM$ - forecast/budget."
+
+      - name: dmd_gm_percentage_forecast_budget
+        data_type: number(38,4)
+        description: "DMD GM% - forecast/budget."
+
+      - name: net_sales_comp_ty
+        data_type: number(38,2)
+        description: "Net sales comp - this year."
+        
+      - name: net_sales_comp_ly
+        data_type: number(38,2)
+        description: "Net sales comp - last year."
+
+      - name: gm_comp_ty
+        data_type: number(38,2)
+        description: "GM comp - this year."
+
+      - name: gm_comp_ly
+        data_type: number(38,2)
+        description: "GM comp - last year."
+
+      - name: locked_fcst_sales_f1
+        data_type: number(38,2)
+        description: "Locked forecast sales F1."
+
+      - name: locked_fcst_sales_f2
+        data_type: number(38,2)
+        description: "Locked forecast sales F2."
+
+      - name: locked_fcst_gm_f1
+        data_type: number(38,0)
+        description: "Locked forecast GM F1."
+
+      - name: locked_fcst_gm_f2
+        data_type: number(38,0)
+        description: "Locked forecast GM F2."
+
+      - name: locked_fin_adj_fcst_sales
+        data_type: number(38,0)
+        description: "Locked financial adjusted forecast sales."
+
+      - name: locked_fin_adj_fcst_sales_f1
+        data_type: number(38,0)
+        description: "Locked financial adjusted forecast sales F1."
+
+      - name: locked_fin_adj_fcst_sales_f2
+        data_type: number(38,2)
+        description: "Locked financial adjusted forecast sales F2."
+
+      - name: locked_fin_adj_fcst_gm
+        data_type: number(38,2)
+        description: "Locked financial adjusted forecast GM."
+
+      - name: locked_fin_adj_fcst_gm_f1
+        data_type: number(38,0)
+        description: "Locked financial adjusted forecast GM F1."
+
+      - name: locked_fin_adj_fcst_gm_f2
+        data_type: number(38,2)
+        description: "Locked financial adjusted forecast GM F2."
+
+      - name: traffic_forecast_ty
+        data_type: number(38,0)
+        description: "Traffic forecast this year."
+
+      - name: trans_forecast_ty
+        data_type: number(38,0)
+        description: "Transaction forecast this year."
+
+      - name: unit_net_sales_forecast_ty
+        data_type: number(38,0)
+        description: "Unit (net sales) forecast this year."
+
+      - name: unit_demand_forecast_ty
+        data_type: number(38,0)
+        description: "Unit (demand) forecast this year."
+
+      - name: net_r_fp
+        data_type: number(38,2)
+        description: "Net revenue full price (internal system)."
+
+      - name: net_r_pos
+        data_type: number(38,2)
+        description: "Net revenue promo sale (internal system)."
+
+      - name: net_r_md
+        data_type: number(38,2)
+        description: "Net revenue markdown (internal system)."
+
+      - name: gm_fp
+        data_type: number(38,2)
+        description: "Gross margin full price (internal system)."
+
+      - name: gm_pos
+        data_type: number(38,2)
+        description: "Gross margin promo sale (internal system)."
+
+      - name: gm_md
+        data_type: number(38,2)
+        description: "Gross margin markdown (internal system)."
+
+      - name: net_u_fp
+        data_type: number(38,0)
+        description: "Net units full price (internal system)."
+
+      - name: net_u_pos
+        data_type: number(38,0)
+        description: "Net units promo sale (internal system)."
+
+      - name: net_u_md
+        data_type: number(38,0)
+        description: "Net units markdown (internal system)."
+
+      - name: dmd_r_fp
+        data_type: number(38,2)
+        description: "Demand revenue full price (internal system)."
+
+      - name: dmd_r_pos
+        data_type: number(38,2)
+        description: "Demand revenue promo sale (internal system)."
+
+      - name: dmd_r_md
+        data_type: number(38,2)
+        description: "Demand revenue markdown (internal system)."
+
+      - name: dmd_gm_fp
+        data_type: number(38,2)
+        description: "Demand gross margin full price (internal system)."
+
+      - name: dmd_gm_pos
+        data_type: number(38,2)
+        description: "Demand gross margin promo sale (internal system)."
+
+      - name: dmd_gm_md
+        data_type: number(38,2)
+        description: "Demand gross margin markdown (internal system)."
+
+      - name: dmd_u_fp
+        data_type: number(38,0)
+        description: "Demand units full price (internal system)."
+
+      - name: dmd_u_pos
+        data_type: number(38,0)
+        description: "Demand units promo sale (internal system)."
+
+      - name: dmd_u_md
+        data_type: number(38,0)
+        description: "Demand units markdown (internal system)."
+
+      - name: spread
+        data_type: number(38,0)
+        description: "Always NULL for new data"
+
+      - name: updated_at
+        data_type: timestamp
+        description: "Update timestamp."
+        tests:
+          - not_null

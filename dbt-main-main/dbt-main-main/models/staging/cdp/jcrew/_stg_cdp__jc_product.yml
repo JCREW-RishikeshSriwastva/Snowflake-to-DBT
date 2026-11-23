@@ -1,0 +1,108 @@
+version: 2
+
+models:
+  - name: stg_cdp__jc_product
+    description: "Stage model of JCrew product information, referencing from SAP BW's product object & transaction item detail"
+    columns:
+      - name: product_id
+        data_type: varchar
+        description: "Identifier of a product, originally SOURCEPRODUCTNUMBER"
+        tests:
+          - not_null
+          - unique
+
+      - name: product_name
+        data_type: varchar
+        description: "Name of a product, originally NAME"
+
+      - name: product_description
+        data_type: varchar
+        description: "Description of a product originally DESCRIPTION"
+
+      - name: product_url
+        data_type: varchar
+        description: "Internal URL of a product originally PRODUCTURL"
+
+      - name: image_url
+        data_type: varchar
+        description: "Internal URL of product images, originally IMAGEURL"
+
+      - name: parent_product_id
+        data_type: varchar
+        description: "Idenfifier of a product's parent, originally PARENTPRODUCTNUMBER"
+
+      - name: product_category_id
+        data_type: varchar
+        description: "Identifier of product category a product belongs to"
+
+      - name: color_description
+        data_type: varchar
+        description: "Description of the color"
+
+      - name: silhouette
+        data_type: varchar
+        description: "Shape of garment"
+
+      - name: pattern
+        data_type: varchar
+        description: "Product pattern"
+
+      - name: customer
+        data_type: varchar
+        description: "Target customer"
+
+      - name: label
+        data_type: varchar
+        description: "Label"
+
+      - name: construction
+        data_type: varchar
+        description: "Construction"
+
+      - name: upc_code
+        data_type: varchar
+        description: "Universal product code"
+
+      - name: season_code
+        data_type: varchar
+        description: "Season code"
+
+      - name: season
+        data_type: varchar
+        description: "Season"
+
+      - name: season_year
+        data_type: number
+        description: "Season year"
+
+      - name: occasion
+        data_type: varchar
+        description: "Occasion"
+
+      - name: sustainability
+        data_type: varchar
+        description: "Sustainability"
+
+      - name: price_position
+        data_type: varchar
+        description: "Price position"
+
+      - name: marketplace_flag
+        data_type: varchar
+        description: "Marketplace flag"
+
+      - name: sleeve_length
+        data_type: varchar
+        description: "Sleeve length"
+
+      - name: extended_size
+        data_type: varchar
+        description: "Extended size"
+
+      - name: last_updated_datetime
+        data_type: timestamp
+        description: "Last timestamp of any update to a product"
+
+      - name: brand
+        data_type: varchar
+        description: "Brand name of the product"

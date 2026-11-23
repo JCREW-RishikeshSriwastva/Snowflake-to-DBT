@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: store_plan_ip
+    description: >
+        This model is used to aggregate stores' goals for in-person sales by store and day, as defined by Finance.
+        
+    columns: 
+      - name: date
+        data_type: date
+        description: '{{ doc("store_operations_date")}}'
+        tests:
+          - not_null
+    
+      - name: store_number
+        data_type: integer
+        description: '{{ doc("store_operations_store_number")}}'
+            
+      - name: plan_r_ip
+        data_type: double
+        description: '{{ doc("sharepoint_amount")}}'
+        tests:
+          - not_null

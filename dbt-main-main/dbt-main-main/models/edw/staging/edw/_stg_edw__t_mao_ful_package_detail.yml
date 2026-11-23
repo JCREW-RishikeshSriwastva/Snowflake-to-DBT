@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: stg_edw__t_mao_ful_package_detail
+    description: >
+      Legacy EDW.ANALYTICS.T_MAO_FUL_PACKAGE_DETAIL staged for one-time historical
+      backfill into fact_sit_package_details. Grain is one row per
+      (packages_pk, material_id): quantity is SUM'd in staging; other attributes
+      use MAX so filled-in values win over NULLs. Filtered to fulfillment_id
+      LIKE 'F%' (same scope as live MAO). package_detail_merge_pk hashes
+      packages_pk + material_id.
+    columns:
+      - name: package_detail_merge_pk
+        data_type: varchar
+        description: >
+          Synthetic merge key: generate_surrogate_key of varchar packages_pk and
+          material_id. Unique after the (packages_pk, material_id) aggregate.
+        tests:
+          - unique
+          - not_null
+
+      - name: packages_pk
+        data_type: number
+        description: '{{ doc("mao_packages_pk") }}'
+        tests:
+          - not_null
+
+      - name: material_id
+        data_type: varchar
+        description: '{{ doc("mao_material_id") }}'
+        tests:
+          - not_null
+
+      - name: fulfillment_id
+        data_type: varchar
+        description: '{{ doc("mao_fulfillment_id") }}'
+
+      - name: ship_from_location_id
+        data_type: varchar
+        description: '{{ doc("mao_ship_from_store_number") }}'
+
+      - name: ship_to_location_id
+        data_type: varchar
+        description: '{{ doc("mao_ship_to_location_id") }}'
+
+      - name: package_id
+        data_type: varchar
+        description: '{{ doc("mao_package_id") }}'
+        tests:
+          - not_null
+
+      - name: quantity
+        data_type: integer
+        description: >
+          {{ doc("mao_package_quantity") }} Summed across (packages_pk, material_id)
+          source rows.
+
+      - name: created_by
+        data_type: varchar
+        description: '{{ doc("mao_package_created_by") }}'
+
+      - name: created_timestamp
+        data_type: timestamp_ntz
+        description: '{{ doc("mao_package_created_timestamp") }}'
+
+      - name: created_date
+        data_type: date
+        description: '{{ doc("mao_package_created_date") }}'
+
+      - name: sap_user_id
+        data_type: varchar
+        description: '{{ doc("mao_sap_user_id") }}'
+
+      - name: ext_document_id
+        data_type: varchar
+        description: '{{ doc("mao_ext_document_id") }}'
+
+      - name: tracking_number
+        data_type: varchar
+        description: '{{ doc("mao_tracking_number") }}'

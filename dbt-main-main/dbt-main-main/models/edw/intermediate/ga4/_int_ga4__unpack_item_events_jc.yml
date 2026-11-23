@@ -1,0 +1,150 @@
+version: 2
+
+models:
+  - name: int_ga4__unpack_item_events_jc
+    description: >
+      ## Overview
+
+      This intermediate model focuses specifically on events that contain item information from GA4.  
+      It unpacks and flattens nested item arrays and their associated parameters, allowing for detailed analysis of user behavior and sales trends related to items. 
+      The latest data available in this model will be the `current day - 2 days` (i.e today is Oct. 14th, latest data in model will be from Oct. 12th). These events are updated until `current day - 5 days`.
+
+      Key transformations include:
+        * Lateral flattening of nested `items` arrays to create individual item records
+        * Secondary flattening of `item_params` to extract product attributes (variant_code, size, color)
+        * Data quality improvements through null value handling and invalid data filtering
+        * UPC Cleaning: When style_id from GA matches a UPC in CDP, enriches data from CDP:
+          - Replaces variant_code with CDP's product_id (true material identifier)
+          - Normalizes style_id using CDP's parent_product_id (or product_id if parent_product_id is NULL, since product_id IS the style_id in that case)
+          - Enriches color_id by prioritizing CDP's color field, with fallback to GA4 color_id
+          - If no UPC match, all fields fallback to original GA4 values
+        * Generation of unique item-level keys for downstream joins and analysis
+
+      ## Granularity
+
+      The table is at **item-level granularity**, with each row representing a unique item within a GA4 e-commerce event. The unique key is `item_key`, which is a surrogate key generated from:
+        * `event_key` (from the parent event)
+        * `variant_code` (specific product variant)
+        * `style_id` (product identifier)
+
+      Each item record maintains its relationship to the parent event through `event_key` and `session_key`, allowing for aggregation back to event or session level.
+
+      ## Filters
+
+      The model applies several filters to ensure data quality and relevance:
+
+      1. **Item Presence**: `items is not null` - Only processes events that contain item data. 
+
+      2. **Valid Style ID**: `style_id is not null` - Excludes items with missing product identifiers. 
+
+      3. **Style ID Length**: `length(style_id) < 24` - Filters out invalid long style IDs (e.g., UUIDs like "8B7B5751-A4BD-4DD6-9B73-185CD083BB61")
+
+    columns:
+      - name: item_key
+        description: '{{ doc("int_ga4_item_key") }}'
+        data_type: varchar
+        data_tests:
+          - unique:
+              config:
+               where: "event_date >= current_date - 6"  
+          - not_null
+                
+      - name: event_key
+        description: '{{ doc("stg_ga4_event_key") }}'
+        data_type: varchar
+                
+      - name: session_key
+        description: '{{ doc("stg_ga4_session_key") }}'
+        data_type: varchar
+                
+      - name: event_name
+        description: '{{ doc("stg_ga4_event_name") }}'
+        data_type: varchar
+                
+      - name: event_date
+        description: '{{ doc("stg_ga4_event_date") }}'
+        data_type: date
+                
+      - name: is_app
+        description: '{{ doc("stg_ga4_is_app") }}'
+        data_type: boolean
+                
+      - name: is_add_to_cart
+        description: '{{ doc("stg_ga4_is_add_to_cart") }}'
+        data_type: boolean
+                
+      - name: is_pdp_view
+        description: '{{ doc("stg_ga4_is_pdp_view") }}'
+        data_type: boolean
+                
+      - name: is_add_to_favorite
+        description: '{{ doc("stg_ga4_is_add_to_favorite") }}'
+        data_type: boolean
+
+      - name: is_purchase
+        description: '{{ doc("stg_ga4_is_purchase") }}'
+        data_type: boolean        
+                
+      # Item-level fields from GA4 items array
+      - name: affiliation
+        description: '{{ doc("int_ga4_affiliation") }}'
+        data_type: varchar
+
+      - name: coupon
+        description: '{{ doc("int_ga4_coupon") }}'
+        data_type: varchar
+                
+      - name: creative_name
+        description: '{{ doc("int_ga4_creative_name") }}'
+        data_type: varchar
+                
+      - name: creative_slot
+        description: '{{ doc("int_ga4_creative_slot") }}'
+        data_type: varchar
+                
+      - name: style_id
+        description: '{{ doc("int_ga4_style_id") }}'
+        data_type: varchar
+
+      - name: item_category
+        description: '{{ doc("int_ga4_item_category") }}'
+        data_type: varchar
+                
+      - name: item_category2
+        description: '{{ doc("int_ga4_item_category2") }}'
+        data_type: varchar
+                
+      - name: item_category3
+        description: '{{ doc("int_ga4_item_category3") }}'
+        data_type: varchar
+                
+      - name: item_category4
+        description: '{{ doc("int_ga4_item_category4") }}'
+        data_type: varchar
+                
+      - name: item_category5
+        description: '{{ doc("int_ga4_item_category5") }}'
+        data_type: varchar
+                
+      # Item parameters extracted from nested JSON
+      - name: variant_code
+        description: '{{ doc("int_ga4_variant_code") }}'
+        data_type: varchar
+                
+      - name: size_name
+        description: '{{ doc("int_ga4_size_name") }}'
+        data_type: varchar
+                
+      - name: color_id
+        description: '{{ doc("int_ga4_color_id") }}'
+        data_type: varchar
+                
+      - name: color_name
+        description: '{{ doc("int_ga4_color_name") }}'
+        data_type: varchar
+
+      - name: transaction_id
+        description: '{{ doc("stg_ga4_transaction_id") }}'
+        data_type: varchar
+        data_tests:
+          - purchase_has_transaction_id

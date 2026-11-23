@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: int_ga360__aggregate_ua_ecom_traffic_mw
+    description: >
+     This Intermediate model fetches Google's Universal Analytics (UA) based staging models for MW brand
+     and then aggregates the traffic count date wise.
+     Finally it consolidates Madewell's website and app(iOS/Android) data together for complete MW traffic data received
+     during FY2023 (2023-01-29 TO 2024-02-03)
+     
+    columns:
+      - name: brand
+        data_type: varchar
+        description: '{{doc("ga360_brand")}}'
+        data_tests:
+          - accepted_values:
+              values: ['MW']
+              severity: error
+
+      - name: traffic_date
+        data_type: date
+        description: '{{doc("ga360_traffic_date")}}'
+
+      - name: traffic_platform
+        data_type: varchar
+        description: '{{doc("ga360_traffic_platform")}}'
+        data_tests:
+          - accepted_values:
+              values: ['Web','iOS','Android']
+              severity: warn
+
+      - name: traffic_count
+        data_type: integer
+        description: '{{doc("ga360_traffic_count")}}'
+
+      - name: traffic_pk
+        data_type: varchar
+        description: '{{doc("ga360_traffic_pk")}}'
+        data_tests:
+          - unique
+
+      - name: updated_at
+        data_type: timestamp_ntz
+        description: '{{doc("ga360_updated_at")}}'

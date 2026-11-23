@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: jccc
+    database: loyalty
+    schema: jccc_prd
+    description: "J.Crew credit card (Synchrony) identities."
+    config:
+      loaded_at_field: record_created_date
+      freshness:
+        warn_after: {count: 1, period: day}
+        error_after: {count: 3, period: day}
+    tables:
+      - name: prd_jccc_identities
+        description: "Card-holder identities (PLCC / co-brand) mapped to the external customer id."
+        config:
+          meta:
+            contains_pii: true

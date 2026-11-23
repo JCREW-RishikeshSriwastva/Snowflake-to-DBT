@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg_mif__jc_sku_price
+    description: "Stage model of JCrew And Factory SKU cost, derived from MIF table \"jc_sku_price\"."
+    columns:
+      - name: EAN_UPC
+        data_type: varchar
+        description: "Unique available SKU and primary key for the table."
+        tests:
+        - not_null
+        - unique
+
+      - name: COST
+        data_type: NUMBER
+        description: "SKU's cost"

@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_map__cmapcostingchannel
+    description: "stg_map__cmapcostingchannel"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for cmapcostingchannel, a surrogate key based on CostingChannelid."
+        tests:
+          - unique
+      - name: costing_channel_id
+        data_type: number
+        description: "costing_channel_id in join condition"
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: costing_channel
+        data_type: varchar
+        description: "costing_channel"

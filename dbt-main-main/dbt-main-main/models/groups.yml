@@ -1,0 +1,15 @@
+groups:
+  - name: Business_Intelligence
+    owner:
+      name: "Tim Chodaczek"
+      email: "Tim.Chodaczek.CFT@Madewell.com"
+
+  - name: Personalization
+    owner:
+      name: "Phani Kumar Sureddi"
+      email: "phanikumar.sureddi@jcrew.com"
+
+  - name: Data_Engineering
+    owner:
+      name: "Chirag Vira"
+      email: "chirag.vira@jcrew.com"

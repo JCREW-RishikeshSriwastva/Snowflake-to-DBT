@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_sap__tinc
+    description: >
+      Staging for SAP TINC customer Incoterms check table (SAP_ECC.PRD.TINC_V). Grain is client_id + incoterms (MANDT + INCO1).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - client_id
+            - incoterms
+    columns:
+      - name: pk
+        description: Surrogate key from client_id and incoterms.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: "{{ doc('sap_client_id') }}"
+      - name: incoterms
+        description: "{{ doc('sap_incoterms') }}"
+      - name: last_synced_at
+        description: "{{ doc('sap_last_synced_at') }}"
+      - name: is_deleted
+        description: "{{ doc('sap_is_deleted') }}"

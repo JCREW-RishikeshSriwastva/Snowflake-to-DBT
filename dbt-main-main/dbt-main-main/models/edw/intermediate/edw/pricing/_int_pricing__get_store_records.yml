@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: int_pricing__get_store_records
+    description: >
+      **Overview**  
+      This model unions together the result sets of style sku derived records and non-style sku records for store level records.
+      We then apply a hierarchical filter to find the highest level record available for a given channel_pricing_key and set of valid to/valid from dates.
+        
+      The hierarchy logic is as follows:
+        1. STORE.STYLE_DERIVED
+        2. STORE.ATTACHED_SKU
+        3. STORE.DETATCHED_SKU
+        4. CHANNEL_STYLE__DERIVED
+        5. CHANNEL.ATTACHED_SKU
+        6. CHANNEL.DETATCHED_SKU
+      The logic will take the highest level record found.
+    columns:
+      - name: channel_pricing_key
+        data_type: varchar
+        description: '{{ doc("pricing__channel_pricing_key") }}'
+      - name: sales_organization
+        data_type: varchar
+        description: '{{ doc("sap_sales_organization") }}'
+      - name: distribution_channel
+        data_type: varchar
+        description: '{{ doc("sap_distribution_channel") }}'
+      - name: store_number
+        data_type: varchar
+        description: '{{ doc("sap_store_number") }}'
+      - name: material_id
+        data_type: varchar
+        description: '{{ doc("sap_material_id") }}'
+        data_tests:
+          - dbt_expectations.expect_column_to_exist
+      - name: pricing_reference_material_id
+        data_type: varchar
+        description: '{{ doc("sap_pricing_reference_material_id") }}'
+      - name: material_type
+        data_type: varchar
+        description: '{{ doc("pricing__material_type") }}'
+      - name: condition_type
+        data_type: varchar
+        description: '{{ doc("sap_condition_type") }}'
+      - name: valid_from
+        data_type: date
+        description: '{{ doc("sap_valid_from") }}'
+      - name: valid_to
+        data_type: date
+        description: '{{ doc("sap_valid_to") }}'
+      - name: amount #should be one amount for each pricing_reference_material_id
+        data_type: number(38,2)
+        description: '{{ doc("sap_rate") }}'
+      - name: currency
+        data_type: varchar
+        description: '{{ doc("sap_currency") }}'
+      - name: price_type
+        data_type: varchar
+        description: '{{ doc("pricing__price_type") }}'
+        data_tests:
+          - dbt_expectations.expect_column_to_exist
+      - name: hierarchy_id
+        data_type: number
+        description: '{{ doc("pricing__hierarchy_id") }}'

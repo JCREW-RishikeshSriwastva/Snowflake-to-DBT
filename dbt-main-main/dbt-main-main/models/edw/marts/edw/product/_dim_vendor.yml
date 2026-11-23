@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: dim_vendor
+    description: >
+      Vendor dimension table containing all vendor master data from SAP.
+      Provides a single source of truth for vendor attributes including identification,
+      contact information, address details, and status flags.
+
+      The address details are standard as per current state in SAP ADRC
+      and history is not tracked by this model (SCD Type 1) as per current business needs.
+
+      Rows that are Fivetran-deleted (is_deleted) on LFA1 are excluded. Rows where the vendor is
+      SAP-marked deleted (deletion_indicator) are retained and exposed — see ADR-0006. 
+      
+      Grain: One row per (client_id, vendor_id) combination
+
+    meta:
+      decision_records:
+        - ADR-0006
+
+    columns:
+      - name: vendor_key
+        description: '{{ doc("sap_vendor_key") }}'
+        data_tests:
+          - unique
+          - not_null
+
+      - name: vendor_id
+        description: '{{ doc("sap_vendor_id") }}'
+
+      - name: client_id
+        description: '{{ doc("sap_client_id") }}'
+
+      - name: vendor_name
+        description: '{{ doc("sap_vendor_name") }}'
+
+      - name: vendor_type_code
+        description: '{{ doc("sap_vendor_type_code") }}'
+
+      - name: address_number
+        description: '{{ doc("sap_address_number") }}'
+
+      - name: street
+        description: '{{ doc("sap_street") }}'
+
+      - name: city
+        description: '{{ doc("sap_city") }}'
+
+      - name: postal_code
+        description: '{{ doc("sap_postal_code") }}'
+
+      - name: country_code
+        description: '{{ doc("sap_country_code") }}'
+
+      - name: telephone_number
+        description: '{{ doc("sap_telephone_number") }}'
+
+      - name: is_vendor_blocked
+        description: '{{ doc("sap_is_vendor_blocked") }}'
+
+      - name: deletion_indicator
+        description: >
+          {{ doc("sap_deletion_indicator") }} Retained and exposed rather than filtered out of this
+          dimension; downstream consumers wanting active-vendors-only should filter on this column.
+        meta:
+          decision_records:
+            - ADR-0006
+
+      - name: created_at
+        description: '{{ doc("sap_created_at") }}'

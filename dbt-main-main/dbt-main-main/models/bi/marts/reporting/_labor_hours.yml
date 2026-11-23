@@ -1,0 +1,35 @@
+models:
+  - name: labor_hours
+    description: "TBD: This model built from the Labor Hours view"
+    columns:
+      - name: "Operating Hour"
+        data_type: varchar
+        description: "Operating Hour"
+      - name: calday
+        data_type: date
+        description: "Calendar Day"
+        data_tests:
+          - not_null
+      - name: "Location Key"
+        data_type: varchar
+        description: "Location Key"
+      - name: rt_salesno
+        data_type: number
+        description: "Sales Number"
+        data_tests:
+          - not_null
+      - name: "Time Key"
+        data_type: varchar
+        description: "Time Key"
+      - name: gross_shift_hours
+        data_type: number
+        description: "Gross Shift Hours"
+      - name: meal_hrs
+        data_type: number
+        description: "Meal Hours"
+      - name: transfer_hrs
+        data_type: number
+        description: "Transfer Hours"
+      - name: meal_hrs_to_add_back
+        data_type: number
+        description: TBD

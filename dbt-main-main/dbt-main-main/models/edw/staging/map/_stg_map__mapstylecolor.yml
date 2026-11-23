@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: stg_map__mapstylecolor
+    description: "stg_map__mapstylecolor"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for mapstylecolor, a surrogate key based on colorid and styleid."
+        tests:
+          - unique
+      - name: color_id
+        data_type: varchar
+        description: '{{doc("map_color_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: style_id
+        data_type: varchar
+        description: '{{doc("map_style_id")}}'
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: boy_girl_id
+        data_type: varchar
+        description: "{{ doc('map_boy_girl_id') }}"
+
+      - name: color_hue_id
+        data_type: varchar
+        description: "{{ doc('map_color_hue_id') }}"
+
+      - name: denim_wash_heel_mw_group_id
+        data_type: varchar
+        description: "{{ doc('map_denim_wash_heel_mw_group_id') }}"
+
+      - name: longevity_id
+        data_type: varchar
+        description: '{{doc("map_longevity_id")}}'
+
+      - name: store_directive_id
+        data_type: varchar
+        description: '{{doc("map_store_directive_id")}}'
+
+      - name: big_idea_id
+        data_type: varchar
+        description: "{{ doc('map_big_idea_id') }}"

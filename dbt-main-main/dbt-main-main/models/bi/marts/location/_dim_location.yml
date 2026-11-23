@@ -1,0 +1,611 @@
+version: 2
+
+models:
+  - name: dim_location
+    access: private
+    description: base location table used for BI-related models
+    columns: 
+      - name: LOCATION_ID
+        data_type: varchar
+        description: '{{ doc("location_location_id")}}'
+        tests:
+          - not_null
+    
+      - name: LOCATION_KEY
+        data_type: varchar
+        description: '{{ doc("location_location_key")}}'
+        tests:
+          - not_null
+          - unique
+
+      - name: REC_TYPE
+        data_type: varchar
+        description: '{{ doc("location_rec_type")}}'
+    
+      - name: BRAND_GRP
+        data_type: varchar
+        description: '{{ doc("location_brand_group")}}'
+    
+      - name: BRAND_ID
+        data_type: varchar
+        description: '{{ doc("location_brand_id")}}'
+    
+      - name: BRAND
+        data_type: varchar
+        description: '{{ doc("location_brand")}}'
+    
+      - name: BRAND_UPPER
+        data_type: varchar
+        description: '{{ doc("location_brand_upper")}}'
+    
+      - name: DISTR_CHNL_ID
+        data_type: varchar
+        description: '{{ doc("location_distribution_channel_id")}}'
+    
+      - name: STORE_COUNTRY
+        data_type: varchar
+        description: '{{ doc("location_store_country")}}'
+    
+      - name: STORE_CAT_ID
+        data_type: varchar
+        description: '{{ doc("location_store_cat_id")}}'
+    
+      - name: STORE_POSTAL_CODE
+        data_type: varchar
+        description: '{{ doc("location_store_postal_code")}}'
+    
+      - name: PURCHASING_ORG
+        data_type: varchar
+        description: '{{ doc("location_purchasing_org")}}'
+    
+      - name: STORE_STATE
+        data_type: varchar
+        description: '{{ doc("location_store_state")}}'
+    
+      - name: CUSTOMER_STORE_NUM
+        data_type: varchar
+        description: '{{ doc("location_customer_store_num")}}'
+    
+      - name: SALES_ORG_ID
+        data_type: varchar
+        description: '{{ doc("location_sales_org_id")}}'
+    
+      - name: REGION_ID
+        data_type: varchar
+        description: '{{ doc("location_region_id")}}'
+    
+      - name: DISTRICT_ID
+        data_type: varchar
+        description: '{{ doc("location_district_id")}}'
+    
+      - name: CLIMATE_Q1
+        data_type: varchar
+        description: '{{ doc("location_climate_q1")}}'
+    
+      - name: LOCATION_TYPE_ID
+        data_type: varchar
+        description: '{{ doc("location_location_type_id")}}'
+    
+      - name: STORE_TYPE_ID
+        data_type: varchar
+        description: '{{ doc("location_store_type_id")}}'
+    
+      - name: STORE_SIZE
+        data_type: number
+        description: '{{ doc("location_store_size")}}'
+    
+      - name: MERCH_TYPE_ID
+        data_type: varchar
+        description: '{{ doc("location_merch_type_id")}}'
+    
+      - name: STORE_OPENED_DATE
+        data_type: date
+        description: '{{ doc("location_store_opened_date")}}'
+    
+      - name: STORE_COMP_IND
+        data_type: varchar
+        description: '{{ doc("location_store_comp_ind")}}'
+    
+      - name: STORE_ADDRESS
+        data_type: varchar
+        description: '{{ doc("location_store_address")}}'
+    
+      - name: STORE_LOCATION
+        data_type: varchar
+        description: '{{ doc("location_store_location")}}'
+    
+      - name: STORE_CLOSED_DATE
+        data_type: date
+        description: '{{ doc("location_store_closed_date")}}'
+    
+      - name: STORE_OPENED_YEAR
+        data_type: number
+        description: '{{ doc("location_store_opened_year")}}'
+    
+      - name: SHOES
+        data_type: varchar
+        description: '{{ doc("location_shoes")}}'
+    
+      - name: IND_1
+        data_type: varchar
+        description: '{{ doc("location_ind_1")}}'
+    
+      - name: STORE_SHIP_ZONE
+        data_type: varchar
+        description: '{{ doc("location_store_ship_zone")}}'
+    
+      - name: LEAD_TIME
+        data_type: varchar
+        description: '{{ doc("location_lead_time")}}'
+    
+      - name: STORE_MON_OPEN_HRS
+        data_type: varchar
+        description: '{{ doc("location_store_mon_open_hrs")}}'
+    
+      - name: STORE_TUE_OPEN_HRS
+        data_type: varchar
+        description: '{{ doc("location_store_tue_open_hrs")}}'
+    
+      - name: STORE_WED_OPEN_HRS
+        data_type: varchar
+        description: '{{ doc("location_store_wed_open_hrs")}}'
+    
+      - name: STORE_THU_OPEN_HRS
+        data_type: varchar
+        description: '{{ doc("location_store_thu_open_hrs")}}'
+    
+      - name: STORE_FRI_OPEN_HRS
+        data_type: varchar
+        description: '{{ doc("location_store_fri_open_hrs")}}'
+    
+      - name: STORE_SAT_OPEN_HRS
+        data_type: varchar
+        description: '{{ doc("location_store_sat_open_hrs")}}'
+    
+      - name: STORE_SUN_OPEN_HRS
+        data_type: varchar
+        description: '{{ doc("location_store_sun_open_hrs")}}'
+    
+      - name: COMPANY_CODE
+        data_type: varchar
+        description: '{{ doc("location_company_code")}}'
+    
+      - name: STORE_PRE_OPEN_DATE
+        data_type: date
+        description: '{{ doc("location_store_pre_open_date")}}'
+    
+      - name: SUPPLYING_SITE
+        data_type: varchar
+        description: '{{ doc("location_supplying_site")}}'
+    
+      - name: STORE_STREET_NAME
+        data_type: varchar
+        description: '{{ doc("location_store_street_name")}}'
+    
+      - name: STORE_DIVISION_IND
+        data_type: varchar
+        description: '{{ doc("location_store_division_ind")}}'
+    
+      - name: STORE_NUM
+        data_type: varchar
+        description: '{{ doc("location_store_num")}}'
+    
+      - name: STORE_CAT
+        data_type: varchar
+        description: '{{ doc("location_store_cat")}}'
+    
+      - name: DISTR_CHNL
+        data_type: varchar
+        description: '{{ doc("location_distribution_channel")}}'
+    
+      - name: REGION
+        data_type: varchar
+        description: '{{ doc("location_region")}}'
+    
+      - name: GEO_HEIGHT
+        data_type: varchar
+        description: '{{ doc("location_geo_height")}}'
+    
+      - name: FACTORY_CAL_ID
+        data_type: varchar
+        description: '{{ doc("location_factory_cal_id")}}'
+    
+      - name: STORE_LATITUDE
+        data_type: varchar
+        description: '{{ doc("location_store_latitude")}}'
+    
+      - name: STORE_LONGITUTE
+        data_type: varchar
+        description: '{{ doc("location_store_longitute")}}'
+    
+      - name: OBJVERS
+        data_type: varchar
+        description: '{{ doc("location_objvers")}}'
+    
+      - name: W_SF
+        data_type: varchar
+        description: '{{ doc("location_w_sf")}}'
+    
+      - name: M_SF
+        data_type: varchar
+        description: '{{ doc("location_m_sf")}}'
+    
+      - name: CLIMATE_Q2_ID
+        data_type: varchar
+        description: '{{ doc("location_climate_q2_id")}}'
+    
+      - name: CLIMATE_Q3
+        data_type: varchar
+        description: '{{ doc("location_climate_q3")}}'
+    
+      - name: CLIMATE_Q4
+        data_type: varchar
+        description: '{{ doc("location_climate_q4")}}'
+    
+      - name: MALL_RANK
+        data_type: varchar
+        description: '{{ doc("location_mall_rank")}}'
+    
+      - name: CLIENT_TYPE_ID
+        data_type: varchar
+        description: '{{ doc("location_client_type_id")}}'
+    
+      - name: STORE_SIZE_PROFILE_ID
+        data_type: varchar
+        description: '{{ doc("location_store_size_profile_id")}}'
+    
+      - name: STORE_TELEPHONE_NUM
+        data_type: varchar
+        description: '{{ doc("location_store_telephone_num")}}'
+    
+      - name: STORE_FAX_NUM
+        data_type: varchar
+        description: '{{ doc("location_store_fax_num")}}'
+    
+      - name: STORE_LEVEL
+        data_type: varchar
+        description: '{{ doc("location_store_level")}}'
+    
+      - name: STORE_CONCEPT
+        data_type: varchar
+        description: '{{ doc("location_store_concept")}}'
+    
+      - name: ANNUAL_PLAN
+        data_type: varchar
+        description: '{{ doc("location_annual_plan")}}'
+    
+      - name: CURRENCY
+        data_type: varchar
+        description: '{{ doc("location_currency")}}'
+    
+      - name: LANGUAGE_KEY
+        data_type: varchar
+        description: '{{ doc("location_language_key")}}'
+    
+      - name: LOCAL_CURRENCY
+        data_type: varchar
+        description: '{{ doc("location_local_currency")}}'
+    
+      - name: SALES_ORG
+        data_type: varchar
+        description: '{{ doc("location_sales_org")}}'
+    
+      - name: DISTRICT
+        data_type: varchar
+        description: '{{ doc("location_district")}}'
+    
+      - name: CLIMATE_Q1_DESC
+        data_type: varchar
+        description: '{{ doc("location_climate_q1_desc")}}'
+    
+      - name: LOCATION_TYPE
+        data_type: varchar
+        description: '{{ doc("location_location_type")}}'
+    
+      - name: STORE_TYPE
+        data_type: varchar
+        description: '{{ doc("location_store_type")}}'
+    
+      - name: MERCH_TYPE
+        data_type: varchar
+        description: '{{ doc("location_merch_type")}}'
+    
+      - name: CLIMATE_Q2
+        data_type: varchar
+        description: '{{ doc("location_climate_q2")}}'
+    
+      - name: CLIENT_TYPE
+        data_type: varchar
+        description: '{{ doc("location_client_type")}}'
+    
+      - name: STORE_SIZE_PROFILE
+        data_type: varchar
+        description: '{{ doc("location_store_size_profile")}}'
+    
+      - name: STORE_LEVEL_DESC
+        data_type: varchar
+        description: '{{ doc("location_store_level_desc")}}'
+    
+      - name: STORE
+        data_type: varchar
+        description: '{{ doc("location_store")}}'
+    
+      - name: STORE_TIME_ZONE
+        data_type: varchar
+        description: '{{ doc("location_store_time_zone")}}'
+    
+      - name: SLSSQFT_NON_APP
+        data_type: number
+        description: '{{ doc("location_slssqft_non_app")}}'
+    
+      - name: SLSSQFT_SHOES
+        data_type: number
+        description: '{{ doc("location_slssqft_shoes")}}'
+    
+      - name: CC_SF
+        data_type: varchar
+        description: '{{ doc("location_cc_sf")}}'
+    
+      - name: SLSSQFT_GIRLS
+        data_type: number
+        description: '{{ doc("location_slssqft_girls")}}'
+    
+      - name: SLSSQFT_OPEN1
+        data_type: number
+        description: '{{ doc("location_slssqft_open1")}}'
+    
+      - name: SLSSQFT_OPEN2
+        data_type: number
+        description: '{{ doc("location_slssqft_open2")}}'
+    
+      - name: SLSSQFT_OPEN3
+        data_type: number
+        description: '{{ doc("location_slssqft_open3")}}'
+    
+      - name: SLSSQFT_OPEN4
+        data_type: number
+        description: '{{ doc("location_slssqft_open4")}}'
+    
+      - name: TOTAL_SF
+        data_type: varchar
+        description: '{{ doc("location_total_sf")}}'
+    
+      - name: EMAIL_ADDR
+        data_type: varchar
+        description: '{{ doc("location_email_addr")}}'
+    
+      - name: CONCESSION
+        data_type: varchar
+        description: '{{ doc("location_concession")}}'
+    
+      - name: CASH_TOP
+        data_type: varchar
+        description: '{{ doc("location_cash_top")}}'
+    
+      - name: COMP_NONCOMP
+        data_type: varchar
+        description: '{{ doc("location_comp_noncomp")}}'
+    
+      - name: COVID_CLOSE_DATE
+        data_type: date
+        description: '{{ doc("location_covid_close_date")}}'
+    
+      - name: COVID_REOPEN_DATE
+        data_type: date
+        description: '{{ doc("location_covid_reopen_date")}}'
+    
+      - name: MEN_SUIT
+        data_type: varchar
+        description: '{{ doc("location_men_suit")}}'
+    
+      - name: SEGM_FASH
+        data_type: varchar
+        description: '{{ doc("location_segm_fash")}}'
+    
+      - name: SEGM_TRAF
+        data_type: varchar
+        description: '{{ doc("location_segm_traf")}}'
+    
+      - name: STORE_KIDS_LVL
+        data_type: varchar
+        description: '{{ doc("location_store_kids_lvl")}}'
+    
+      - name: STORE_MALL_TYPE
+        data_type: varchar
+        description: '{{ doc("location_store_mall_type")}}'
+    
+      - name: STORE_MEN_LVL
+        data_type: varchar
+        description: '{{ doc("location_store_men_lvl")}}'
+    
+      - name: STORE_WMN_LVL
+        data_type: varchar
+        description: '{{ doc("location_store_wmn_lvl")}}'
+    
+      - name: WMN_SUIT
+        data_type: varchar
+        description: '{{ doc("location_wmn_suit")}}'
+    
+      - name: WMN_SWIM
+        data_type: varchar
+        description: '{{ doc("location_wmn_swim")}}'
+    
+      - name: DNM_MWS
+        data_type: varchar
+        description: '{{ doc("location_dnm_mws")}}'
+    
+      - name: GENDER_TYPE
+        data_type: varchar
+        description: '{{ doc("location_gender_type")}}'
+    
+      - name: M_CASH_TOP
+        data_type: varchar
+        description: '{{ doc("location_m_cash_top")}}'
+    
+      - name: MONOGRAM
+        data_type: varchar
+        description: '{{ doc("location_monogram")}}'
+    
+      - name: MW_CASHM_RELUX
+        data_type: varchar
+        description: '{{ doc("location_mw_cashm_relux")}}'
+    
+      - name: MWL_COZY_SHOP
+        data_type: varchar
+        description: '{{ doc("location_mwl_cozy_shop")}}'
+    
+      - name: MW_SNKR_SHOP
+        data_type: varchar
+        description: '{{ doc("location_mw_snkr_shop")}}'
+    
+      - name: PLUS
+        data_type: varchar
+        description: '{{ doc("location_plus")}}'
+    
+      - name: RESORT
+        data_type: varchar
+        description: '{{ doc("location_resort")}}'
+    
+      - name: TOT_LVL
+        data_type: varchar
+        description: '{{ doc("location_tot_lvl")}}'
+    
+      - name: CUST_TYPE
+        data_type: varchar
+        description: '{{ doc("location_cust_type")}}'
+    
+      - name: STORE_CITY
+        data_type: varchar
+        description: '{{ doc("location_store_city")}}'
+    
+      - name: STR_W_LVL_CHG_DATE
+        data_type: varchar
+        description: '{{ doc("location_str_w_lvl_chg_date")}}'
+    
+      - name: STR_M_LVL_CHG_DATE
+        data_type: varchar
+        description: '{{ doc("location_str_m_lvl_chg_date")}}'
+    
+      - name: STR_K_LVL_CHG_DATE
+        data_type: varchar
+        description: '{{ doc("location_str_k_lvl_chg_date")}}'
+    
+      - name: ASSRT_CHG_DATE
+        data_type: varchar
+        description: '{{ doc("location_assrt_chg_date")}}'
+    
+      - name: CONCEPT_CHG
+        data_type: varchar
+        description: '{{ doc("location_concept_chg")}}'
+    
+      - name: CONCEPT_CHG_DATE
+        data_type: varchar
+        description: '{{ doc("location_concept_chg_date")}}'
+    
+      - name: ASSRT_CHG
+        data_type: varchar
+        description: '{{ doc("location_assrt_chg")}}'
+    
+      - name: CC_UNIFORM
+        data_type: varchar
+        description: '{{ doc("location_cc_uniform")}}'
+    
+      - name: JC_SISTER_STR
+        data_type: varchar
+        description: '{{ doc("location_jc_sister_str")}}'
+    
+      - name: MW_SISTER_STR
+        data_type: varchar
+        description: '{{ doc("location_mw_sister_str")}}'
+    
+      - name: FTY_SISTER_STR
+        data_type: varchar
+        description: '{{ doc("location_fty_sister_str")}}'
+    
+      - name: EXP_FW_BAGS
+        data_type: varchar
+        description: '{{ doc("location_exp_fw_bags")}}'
+    
+      - name: WMNS_OUTERWEAR
+        data_type: varchar
+        description: '{{ doc("location_wmns_outerwear")}}'
+    
+      - name: CONTROL
+        data_type: varchar
+        description: '{{ doc("location_control")}}'
+    
+      - name: SUB_REGION_ID
+        data_type: varchar
+        description: '{{ doc("location_sub_region_id")}}'
+    
+      - name: SUB_REGION
+        data_type: varchar
+        description: '{{ doc("location_sub_region")}}'
+
+      - name: collab_stores
+        data_type: varchar
+        description: '{{doc("sharepoint_collab_stores")}}'
+
+      - name: dress_group
+        data_type: varchar
+        description: '{{doc("sharepoint_dress_group")}}'
+
+      - name: es_curbside_pick_up_open_date
+        data_type: date
+        description: '{{doc("sharepoint_es_curbside_pick_up_open_date")}}'
+
+      - name: market
+        data_type: varchar
+        description: '{{doc("sharepoint_market")}}'
+
+      - name: men_s_level_balance_of_depts
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_level_balance_of_depts")}}'
+
+      - name: men_s_denim_level
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_denim_level")}}'
+
+      - name: men_s_level_fw
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_level_fw")}}'
+
+      - name: men_s_specialty
+        data_type: varchar
+        description: '{{doc("sharepoint_mens_specialty")}}'
+
+      - name: promo_holdout_group
+        data_type: varchar
+        description: '{{doc("sharepoint_promo_holdout_group")}}'
+
+      - name: shorts_group
+        data_type: varchar
+        description: '{{doc("sharepoint_shorts_group")}}'
+
+      - name: temp_closure_date
+        data_type: date
+        description: '{{doc("sharepoint_temp_closure_date")}}'
+
+      - name: temp_re_open_date
+        data_type: date
+        description: '{{doc("sharepoint_temp_reopen_date")}}'
+
+      - name: test_group
+        data_type: varchar
+        description: '{{doc("sharepoint_test_group")}}'
+
+      - name: total_store_sf
+        data_type: number
+        description: total square footage of the store
+
+      - name: w_cash_top
+        data_type: varchar
+        description: '{{doc("sharepoint_w_cash_top")}}'
+
+      - name: w_denim_level
+        data_type: varchar
+        description: '{{doc("sharepoint_womens_denim_level")}}'
+
+      - name: mw_luxe
+        data_type: varchar
+        description: '{{doc("sharepoint_mw_luxe")}}'

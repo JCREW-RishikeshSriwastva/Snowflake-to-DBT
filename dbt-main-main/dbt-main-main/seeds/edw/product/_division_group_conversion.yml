@@ -1,0 +1,17 @@
+version: 2
+
+seeds:
+  - name: division_group_conversion
+    description: "Division group conversion mapping for products. Owner:- MOHAMMED KHATEEB"
+    columns:
+      - name: division
+        description: "Division code."
+        data_type: varchar
+
+      - name: division_group
+        description: "Division group code."
+        data_type: varchar
+        
+      - name: division_group_name
+        description: "Division group text description (Mens, Womens, Kids, Non-Apparel, Bath & Body)."
+        data_type: varchar

@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: src_hyperion
+    database: inbound
+    schema: hyperion
+    description: "This source contains data we from the hyperion source."
+    loaded_at_field: _fivetran_synced
+    config:
+      freshness: null
+    tables:
+      - name: store_comp
+        description: "Sharepoint file ingested that contains what days are considered comparable for same store sales"
+        loaded_at_field: update_ts
+        config:
+          freshness:
+            warn_after: { count: 3, period: day }
+            error_after: { count: 7, period: day }
+      - name: stores_ebitda_fa
+        description: "Controllable Expenses (in thousands of dollars) for all Factory stores by fiscal month."
+
+      - name: stores_ebitda_jc
+        description: "Controllable Expenses (in thousands of dollars) for all Jcrew stores by fiscal month."
+
+      - name: stores_ebitda_mw
+        description: "Controllable Expenses (in thousands of dollars) for all Madewell stores by fiscal month."

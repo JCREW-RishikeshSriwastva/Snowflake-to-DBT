@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_mif__mw_publish_price
+    description: "Stage model of Madewell Products price in different regions, derived from MIF's table \"jc_publish_price\"."
+    columns:
+      - name: list_price
+        data_type: number
+        description: "Product list price in US."
+        tests:
+        - not_null
+        - dbt_utils.expression_is_true:
+            expression: ">=0"
+
+      - name: sale_price
+        data_type: number
+        description: "Product sale price in US."
+        tests:
+        - not_null
+        - dbt_utils.expression_is_true:
+            expression: ">=0"
+
+      - name: style
+        data_type: varchar
+        description: "SKU style information."
+        tests:
+        - not_null
+
+      - name: ean_upc
+        data_type: varchar
+        description: "Unique available skus and primary key for the table."
+        tests:
+        - not_null
+        - unique

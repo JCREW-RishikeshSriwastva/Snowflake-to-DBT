@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: edwprd_data
+    database: edwprd
+    schema: data
+    description: "EDW production reference data."
+    config:
+      freshness: null
+    tables:
+      - name: rpt_dim_date_exp
+        description: "EDW expanded date dimension (columns used: DATE_KEY, DATE, SEASON)."
+  - name: edwprd_rpt
+    database: edwprd
+    schema: rpt
+    description: "EDW reporting views with quoted (space-separated) names."
+    config:
+      freshness: null
+    tables:
+      - name: date_exp
+        identifier: "Date Exp"
+        quoting:
+          identifier: true
+        description: "EDW reporting date view (fiscal attributes, LY shifts)."
+      - name: location
+        identifier: "Location"
+        quoting:
+          identifier: true
+        description: "EDW reporting location (store) view."
+  - name: edw_marketing_analytics
+    database: edw_marketing_prd
+    schema: analytics
+    description: "Legacy marketing calendar tables read by the procedures (no known producer)."
+    config:
+      freshness: null
+    tables:
+      - name: timesummary
+        description: "Marketing copy of the CDP fiscal calendar."
+      - name: dim_date
+        identifier: "Dim Date"
+        quoting:
+          identifier: true
+        description: "Legacy marketing fiscal date dimension."

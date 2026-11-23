@@ -1,0 +1,242 @@
+version: 2
+
+models:
+  - name: mkt_mw_product_base_en
+    description: "Madewell Martech Mart table for Product Base US Feed."
+    columns:
+      - name: id
+        description: Product SKU ID.
+        data_type: varchar
+        tests:
+          - unique
+          - not_null
+      - name: title
+        description: Title of the product.
+      - name: short_description
+        description: Style short description from MIF database.
+      - name: description
+        description: Description of the product.
+      - name: base_title
+        description: Base style short description from MIF database.
+      - name: base_style
+        description: Base style code of the product.
+      - name: label
+        description: Label associated with the product.
+      - name: sfcc_description
+        description: Salesforce Commerce Cloud description of the product.
+      - name: sfcc_description_2
+        description: Additional Salesforce Commerce Cloud description of the product.
+      - name: product_type
+        description: Product's category.
+      - name: link
+        description: URL of the product.
+      - name: image_link
+        description: Image link of the product.
+      - name: condition
+        description: Condition of the product.
+      - name: price
+        description: Price of the product.
+      - name: sale_price
+        description: Sale price of the product.
+      - name: brand
+        description: Brand of the product.
+      - name: mpn
+        description: Product MPN.
+      - name: item_group_id
+        description: Product's style code.
+      - name: gender
+        description: Product's gender classification.
+      - name: age_group
+        description: Product's age group.
+      - name: color
+        description: Product's color information.
+      - name: size
+        description: Product's size information.
+      - name: availability
+        description: Product's availability.
+      - name: sellable_oh_us
+        description: Sellable on-hand units in the US.
+      - name: is_backordered
+        description: Indicates if the product is backordered.
+      - name: color_cd
+        description: Color code of the product.
+      - name: color_name
+        description: Name of the product's color.
+      - name: color_family_desc
+        description: Description of the product's color family.
+      - name: cost
+        description: Cost of the product.
+      - name: adwords_redirect
+        description: Product's AdWords URL.
+      - name: image_link_ext
+        description: Extended image link of the product.
+      - name: size_type
+        description: Product's size type.
+      - name: availability_date
+        description: Product's availability date.
+      - name: gtin
+        description: Global Trade Item Number of the product.
+      - name: custom_label
+        description: Custom label for swimwear.
+      - name: link_color_code
+        description: Color code used in product URL.
+      - name: link_style
+        description: Style code used in product URL.
+      - name: bv_rating
+        description: Product's Bazaarvoice reviews average.
+      - name: bv_count
+        description: Product's Bazaarvoice total review count.
+      - name: is_image_shot_exist
+        description: Indicates if an image shot exists for the product.
+      - name: family_id
+        description: Family ID of the product.
+      - name: default_color_code
+        description: Default color code of the product.
+      - name: thirdpartybrand
+        description: Third-party brand associated with the product.
+      - name: country_ship_restrict
+        description: Countries where shipping is restricted for the product.
+      - name: styled_with_skus
+        description: SKUs styled with the product.
+      - name: ship_method_restrict
+        description: Shipping methods restricted for the product.
+      - name: displayon
+        description: Indicates where the product is displayed.
+      - name: price
+        data_type: number
+        description: "Price of the product."
+
+      - name: sale_price
+        data_type: number
+        description: "Sale price of the product."
+
+      - name: brand
+        data_type: varchar
+        description: "Brand of the product."
+
+      - name: mpn
+        data_type: varchar
+        description: "Product MPN."
+
+      - name: item_group_id
+        data_type: varchar
+        description: "Product's style code."
+
+      - name: gender
+        data_type: varchar
+        description: "Product's gender classification."
+
+      - name: age_group
+        data_type: varchar
+        description: "Product's age group."
+
+      - name: color
+        data_type: varchar
+        description: "Product's colour information."
+
+      - name: size
+        data_type: varchar
+        description: "Product's size information."
+
+      - name: availability
+        data_type: varchar
+        description: "Product's availibility."
+
+      - name: cost
+        data_type: number
+        description: "Cost of the product."
+
+      - name: adwords_redirect
+        data_type: varchar
+        description: "Product's adwords url."
+
+      - name: image_link_ext
+        data_type: varchar
+        description: "Product's image link ext."
+
+      - name: size_type
+        data_type: varchar
+        description: "Product's size type."
+
+      - name: availability_date
+        data_type: varchar
+        description: "Product's availability date."
+
+      - name: gtin
+        data_type: varchar
+        description: "Product's varient information."
+
+      - name: gtin_sku
+        data_type: varchar
+        description: "SKU-level GTIN from int_mif__mw_sku_attributes, carried on int_sfcc__mw_product as GTIN_SKU; distinct from SFCC gtin."
+
+      - name: custom_label
+        data_type: varchar
+        description: "Custom label for Swimwear."
+
+      - name: link_color_code
+        data_type: varchar
+        description: "Color code used in product url."
+
+      - name: link_style
+        data_type: varchar
+        description: "Style code used in product url."
+
+      - name: bv_rating
+        data_type: varchar
+        description: "Product's Bazaarvoice reviews average."
+
+      - name: bv_count
+        data_type: varchar
+        description: "Product's Bazaarvoice total review count."
+
+      - name: mpn_2
+        data_type: varchar
+        description: "Product MPN."
+      
+      - name: online_from
+        data_type: varchar
+        description: "Product's debut date."
+
+      - name: family_id
+        data_type: varchar
+        description: "product's family id."
+
+      - name: sfcc_mobile_link
+        data_type: varchar
+        description: "URL of the product for Mobile"
+
+      - name: sfcc_google_product_category
+        data_type: varchar
+        description: "Google Product Category"
+
+      - name: sellable_oo_qty
+        data_type: number
+        description: "SKU sellable OO quantity"
+
+      - name: init_inventory_rcv_date
+        data_type: timestamp_ntz
+        description: "SKU inventory receive date"
+
+      - name: consumer_notice
+        description: consumer notice for the product.
+
+      - name: long_description_tech
+        data_type: varchar
+        description: "Tech long description of style."
+      
+      - name: long_description_fit
+        data_type: varchar
+        description: "Fit Long description of style."
+
+      - name: mw_sustainability_details
+        data_type: varchar
+        description: "Sustainability details associated with the style."
+
+      - name: mw_fit_details
+        data_type: varchar
+        description: "Fit details associated with the style."
+
+      - name: mw_material_and_care_details
+        data_type: varchar
+        description: "Material and care details associated with the style."

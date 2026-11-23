@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_map__cmapshipmode
+    description: "stg_map__cmapshipmode"
+    columns:
+      - name: pk
+        data_type: varchar
+        description: "Primary key for shipmode, a surrogate key based on shipmodeid"
+        tests:
+          - unique
+
+      - name: ship_mode_id
+        data_type: number
+        description: '{{doc("map_ship_mode_id")}}'       
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+
+      - name: ship_mode_code
+        data_type: varchar
+        description: "ship mode code"
+
+      - name: ship_mode
+        data_type: varchar
+        description: " ship mode description in select statement"

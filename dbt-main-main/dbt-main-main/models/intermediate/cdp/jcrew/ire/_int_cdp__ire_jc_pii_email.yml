@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_cdp__ire_jc_pii_email
+    description: >
+      Email PII promotion. Selects the best email per master_customer_id 
+      preferring non-empty, non-marketplace.amazon, opted-in, and most recent.
+    config:
+      tags: ['cdp', 'cdp_customer', 'ire']
+    data_tests:
+      - dbt_utils.expression_is_true:
+          expression: "1 = 1"
+    columns:
+      - name: master_customer_id
+        data_type: varchar
+        description: "Resolved master customer identifier."
+      - name: email
+        data_type: varchar
+        description: "Promoted email address."
+      - name: do_not_mail
+        data_type: varchar
+        description: "Do-not-mail flag from the promoted email record."

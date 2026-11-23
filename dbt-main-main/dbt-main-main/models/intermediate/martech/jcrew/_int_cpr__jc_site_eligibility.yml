@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: int_cpr__jc_site_eligibility
+    description: Intermediate model of JCrew And Factory Products site eligibility.
+    columns:
+      - name: style
+        description: SKU style information.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: sku
+        description: Unique available skus and primary key for the table.
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      
+      - name: jc
+        description: Flag for identifying JC product.
+        data_type: varchar
+      
+      - name: fa
+        description: Flag for identifying FA product.
+        data_type: varchar
+      
+      - name: jcprv
+        description: Flag for identifying upcoming JC product.
+        data_type: varchar
+      
+      - name: faprv
+        description: Flag for identifying upcoming FA product.
+        data_type: varchar
+      
+      - name: sale
+        description: Flag for identifying if product is available for sale.
+        data_type: varchar
+      
+      - name: brand
+        description: SKU brand information.
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - MW
+                - JC
+                - FA
+      
+      - name: jc_upcoming_sku
+        description: Flag for identifying upcoming JC product.
+        data_type: varchar
+      
+      - name: fa_upcoming_sku
+        description: Flag for identifying upcoming FA product.
+        data_type: varchar
+      
+      - name: style_status
+        description: SKU's style status.
+        data_type: varchar
+        tests:
+          - not_null
+      
+      - name: sku_status
+        description: SKU status.
+        data_type: varchar
+        tests:
+          - not_null

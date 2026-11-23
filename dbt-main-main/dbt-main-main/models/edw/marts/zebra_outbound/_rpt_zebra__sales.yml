@@ -1,0 +1,83 @@
+version: 2
+
+models:
+  - name: rpt_zebra__sales
+    description: >
+      Zebra outbound Sales feed. Thin view over int_zebra_outbound__sales_aggregate exposing
+      only the columns required for the daily SFTP file delivered to Zebra.
+      max_source_updated_at is intentionally excluded as an internal tracking field.
+      The ship_sales_* and return_* measures break the net sales figures out by return flag.
+
+      Grain: one row per transaction_date, distribution_channel, store_number,
+      is_enterprise_selling, fulfillment_location, markdown_status,
+      base_style_id, generic_id, color_code.
+    columns:
+      - name: transaction_date
+        description: "{{ doc('edw__calendar_day') }}"
+        data_tests: # redundant to satisfy one test per model rule of cicd 
+          - not_null:
+              config:
+                where: "transaction_date >= dateadd(day, -1, current_date)"
+
+      - name: brand
+        description: "{{ doc('zebra_outbound__brand') }}"
+
+      - name: distribution_channel
+        description: "{{ doc('edw__distribution_channel') }}"
+
+      - name: channel
+        description: "{{ doc('zebra_outbound__channel') }}"
+
+      - name: store_number
+        description: "{{ doc('edw__store_number') }}"
+
+      - name: is_enterprise_selling
+        description: "{{ doc('edw__is_enterprise') }}"
+
+      - name: fulfillment_location
+        description: "{{ doc('edw__fulfillment_location') }}"
+
+      - name: markdown_status
+        description: "{{ doc('edw__markdown_status') }}"
+
+      - name: markdown_reg_sales
+        description: "{{ doc('zebra_outbound__markdown_reg_sales') }}"
+
+      - name: base_style_id
+        description: "{{ doc('zebra_outbound__base_style_id') }}"
+
+      - name: generic_id
+        description: "{{ doc('product_generic_id') }}"
+
+      - name: color_code
+        description: "{{ doc('sap_color_code') }}"
+
+      - name: ship_sales_units
+        description: "{{ doc('zebra_outbound__ship_sales_units') }}"
+
+      - name: ship_sales_amount
+        description: "{{ doc('zebra_outbound__ship_sales_amount') }}"
+
+      - name: return_units
+        description: "{{ doc('zebra_outbound__return_units') }}"
+
+      - name: return_amount
+        description: "{{ doc('zebra_outbound__return_amount') }}"
+
+      - name: net_sales_amount
+        description: "{{ doc('zebra_outbound__net_sales_amount') }}"
+
+      - name: net_sales_units
+        description: "{{ doc('zebra_outbound__net_sales_units') }}"
+
+      - name: net_sales_cost
+        description: "{{ doc('zebra_outbound__net_sales_cost') }}"
+
+      - name: net_auc
+        description: "{{ doc('zebra_outbound__net_auc') }}"
+
+      - name: current_price
+        description: "{{ doc('zebra_outbound__current_price') }}"
+
+      - name: updated_at
+        description: "{{ doc('zebra_outbound__updated_at') }}"

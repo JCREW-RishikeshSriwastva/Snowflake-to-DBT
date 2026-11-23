@@ -1,0 +1,249 @@
+version: 2
+
+models:
+  - name: stg_cdp_original_jc__customersummary
+    description: "J.Crew and Factory Customer summary table with renamed and cleaned fields"
+    columns:
+      - name: master_customer_id
+        description: "Unique identifier for the master customer"
+        data_type: string
+        data_tests:
+          - not_null
+          - unique
+      - name: primary_brand_name
+        description: "Primary brand associated with the customer"
+        data_type: string
+      - name: primary_organization
+        description: "Primary organization associated with the customer"
+        data_type: string
+      - name: customer_country
+        description: "Customer's country of residence"
+        data_type: string
+      - name: state
+        description: "Customer's state"
+        data_type: string
+      - name: city
+        description: "Customer's city"
+        data_type: string
+      - name: zip_code
+        description: "Customer's ZIP code"
+        data_type: string
+      - name: gender
+        description: "Customer's gender"
+        data_type: string
+      - name: aov_group
+        description: "Average order value group"
+        data_type: string
+      - name: age
+        description: "Customer's age"
+        data_type: integer
+      - name: birth_month
+        description: "Customer's birth month"
+        data_type: integer
+      - name: birth_year
+        description: "Customer's birth year"
+        data_type: integer
+      - name: customer_status
+        description: "Status of the customer"
+        data_type: string
+      - name: birth_date
+        description: "Customer's birth date"
+        data_type: date
+      - name: loyalty_id
+        description: "Customer's loyalty ID"
+        data_type: string
+      - name: loyalty_flag
+        description: "Indicates if the customer is in the loyalty program"
+        data_type: boolean
+      - name: loyalty_signup_date
+        description: "Date the customer signed up for the loyalty program"
+        data_type: date
+      - name: loyalty_tier
+        description: "Loyalty program tier"
+        data_type: string
+      - name: expired_points
+        description: "Expired loyalty points"
+        data_type: integer
+      - name: loyalty_signup_store
+        description: "Store where loyalty sign-up occurred"
+        data_type: string
+      - name: loyalty_signup_channel
+        description: "Channel through which loyalty sign-up occurred"
+        data_type: string
+      - name: plcc_signup_date
+        description: "Date of PLCC sign-up"
+        data_type: date
+      - name: plcc_signup_store
+        description: "Store of PLCC sign-up"
+        data_type: string
+      - name: plcc_signup_channel
+        description: "Channel of PLCC sign-up"
+        data_type: string
+      - name: plcc_status
+        description: "Status of the PLCC account"
+        data_type: string
+      - name: plcc_flag
+        description: "Indicates PLCC participation"
+        data_type: boolean
+      - name: employee_flag
+        description: "Indicates if the customer is an employee"
+        data_type: boolean
+      - name: cross_brand_flag
+        description: "Indicates cross-brand activity"
+        data_type: boolean
+      - name: frequency_group
+        description: "Shopping frequency group"
+        data_type: string
+      - name: cobrand_signup_date
+        description: "Cobrand credit card signup date"
+        data_type: date
+      - name: cobrand_close_date
+        description: "Cobrand credit card close date"
+        data_type: date
+      - name: cobrand_signup_store
+        description: "Cobrand credit card signup store"
+        data_type: string
+      - name: cobrand_signup_channel
+        description: "Cobrand credit card signup channel"
+        data_type: string
+      - name: cobrand_application_status
+        description: "Cobrand credit card application status"
+        data_type: string
+      - name: cobrand_status
+        description: "Cobrand credit card status"
+        data_type: string
+      - name: cobrand_flag
+        description: "Flag indicating cobrand participation"
+        data_type: boolean
+      - name: plcc_partner_id
+        description: "PLCC partner ID"
+        data_type: string
+      - name: cobrand_partner_id
+        description: "Cobrand partner ID"
+        data_type: string
+      - name: first_transaction_date_jc
+        description: "First transaction date at J.Crew"
+        data_type: date
+      - name: last_transaction_date_jc
+        description: "Last transaction date at J.Crew"
+        data_type: date
+
+      - name: first_transaction_date
+        description: "First transaction date"
+        data_type: date
+
+      - name: last_transaction_date
+        description: "Last transaction date"
+        data_type: date
+
+      - name: closest_store_id_jc
+        description: "Closest J.Crew store ID"
+        data_type: string
+      - name: distance_to_closest_store_jc
+        description: "Distance to closest J.Crew store"
+        data_type: NUMBER(38,0)
+      - name: primary_store_id_jc
+        description: "Primary physical J.Crew store ID"
+        data_type: string
+      - name: distance_to_primary_store_jc
+        description: "Distance to primary J.Crew store"
+        data_type: NUMBER(38,0)
+      - name: plcc_application_status
+        description: "PLCC application status"
+        data_type: string
+      - name: plcc_close_date
+        description: "PLCC close date"
+        data_type: date
+      - name: future_high_value_tier_jc
+        description: "Future high value tier for J.Crew"
+        data_type: string
+      - name: high_value_tier_jc
+        description: "Current high value tier for J.Crew"
+        data_type: string
+      - name: life_cycle_status_jc
+        description: "Customer life cycle status for J.Crew"
+        data_type: string
+      - name: most_common_channel_jc
+        description: "Most common channel used by customer at J.Crew"
+        data_type: string
+      - name: ds_discount_sensitivity_segment_jc
+        description: "Discount sensitivity segment for J.Crew"
+        data_type: string
+      - name: ds_department_affinity_1_jc
+        description: "Top department affinity 1 for J.Crew"
+        data_type: string
+      - name: ds_department_affinity_2_jc
+        description: "Top department affinity 2 for J.Crew"
+        data_type: string
+      - name: ds_department_affinity_3_jc
+        description: "Top department affinity 3 for J.Crew"
+        data_type: string
+      - name: closest_store_id_fa
+        description: "Closest FA store ID"
+        data_type: string
+      - name: distance_to_closest_store_fa
+        description: "Distance to closest FA store"
+        data_type: NUMBER(38,0)
+      - name: primary_store_id_fa
+        description: "Primary FA store ID"
+        data_type: string
+      - name: distance_to_primary_store_fa
+        description: "Distance to primary FA store"
+        data_type: NUMBER(38,0)
+      - name: future_high_value_tier_fa
+        description: "Future high value tier for FA"
+        data_type: string
+      - name: high_value_tier_fa
+        description: "Current high value tier for FA"
+        data_type: string
+      - name: life_cycle_status_fa
+        description: "Customer life cycle status for FA"
+        data_type: string
+      - name: most_common_channel_fa
+        description: "Most common channel used by customer at FA"
+        data_type: string
+      - name: ds_discount_sensitivity_segment_fa
+        description: "Discount sensitivity segment for FA"
+        data_type: string
+      - name: ds_department_affinity_1_fa
+        description: "Top department affinity 1 for FA"
+        data_type: string
+      - name: ds_department_affinity_2_fa
+        description: "Top department affinity 2 for FA"
+        data_type: string
+      - name: ds_department_affinity_3_fa
+        description: "Top department affinity 3 for FA"
+        data_type: string
+      - name: first_transaction_date_fa
+        description: "First transaction date at FA"
+        data_type: date
+      - name: last_transaction_date_fa
+        description: "Last transaction date at FA"
+        data_type: date
+      - name: email
+        description: "Customer email address"
+        data_type: string
+      - name: first_name
+        description: "Customer first name"
+        data_type: string
+      - name: middle_name
+        description: "Customer middle name"
+        data_type: string
+      - name: last_name
+        description: "Customer last name"
+        data_type: string
+      - name: primary_phone
+        description: "Customer primary phone number"
+        data_type: string
+      - name: secondary_phone
+        description: "Customer secondary phone number"
+        data_type: string
+      - name: mobile_phone
+        description: "Customer mobile phone number"
+        data_type: string
+      - name: address_1
+        description: "Primary address line 1"
+        data_type: string
+      - name: address_2
+        description: "Primary address line 2"
+        data_type: string
