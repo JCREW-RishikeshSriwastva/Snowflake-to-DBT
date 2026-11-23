@@ -1,0 +1,162 @@
+version: 2
+
+models:
+  - name: dim_ga4_channel
+    description: "GA4 session source / medium / last-touch channel dimension (replaces the \"Dim Channel\" statement of USP_POPULATE_GA4 > rpt.\"Dim Channel\"). Grain: one row per id (ga4_channel_key; NULL and '' share a key, design D43)."
+    columns:
+      - name: id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_ga4_device
+    description: "GA4 device type / platform dimension (replaces the \"Dim Device\" statement of USP_POPULATE_GA4 -> rpt.\"Dim Device\"). Grain: one row per id (ga4_device_key; NULL and '' share a key, design D43)."
+    columns:
+      - name: id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_ga4_geography
+    description: "GA4 session geography dimension (replaces the \"Dim Geographic\" statement of USP_POPULATE_GA4 -> rpt.\"Dim Geographic\"). Grain: one row per id (ga4_geo_key). NULL and '' give the same key and are shown as '(not set)' (design D43)."
+    columns:
+      - name: id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_ga4_item_performance_daily
+    description: "Daily GA4 item performance per product (replaces the \"Fact Agg - Item Performance\" statement of USP_POPULATE_GA4). Grain: one row per material_id (dim_marketing_product id) x event_date_id. (no upper bound), duplicating later dates, and skipped changes made on days the job did not run. Select and delete now use the same bounded window: last var('ga4_reload_days') days through yesterday (design D40)."
+    columns:
+      - name: item_performance_daily_key
+        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
+        data_tests:
+          - not_null
+          - unique
+      - name: event_date_id
+        description: "See model description (event_date_id)."
+        data_tests:
+          - not_null
+
+  - name: fct_ga4_marketing_channel_daily
+    description: "Daily GA4 sessions and engagement by geography / channel / device (replaces the \"Fact Agg - Marketing Channel\" statement of USP_POPULATE_GA4). Grain: one row per session_date_id x geo_id x channel_id x device_id. session_count / engaged_session / count_distinct_user are distinct counts: not additive across days or keys. (no upper bound), duplicating later dates, and skipped changes made on days the job did not run. Select and delete now use the same bounded window: last var('ga4_reload_days') days through yesterday (design D40). facts use int_calendar__enriched (design D41)."
+    columns:
+      - name: marketing_channel_daily_key
+        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
+        data_tests:
+          - not_null
+          - unique
+      - name: session_date_id
+        description: "See model description (session_date_id)."
+        data_tests:
+          - not_null
+      - name: geo_id
+        description: "See model description (geo_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_geography')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: channel_id
+        description: "See model description (channel_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_channel')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: device_id
+        description: "See model description (device_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_device')"
+                field: "id"
+              config:
+                severity: "warn"
+
+  - name: fct_ga4_session_item
+    description: "GA4 session x product engagement (replaces the \"fact GA4\" statement of USP_POPULATE_GA4 -> rpt.\"fact GA4\"). Grain: one row per session_key x product (material_id = dim_marketing_product id; NULL for sessions without items). Incremental delete+insert on session_date_id: every date in the reload window is replaced. (no upper bound), duplicating later dates, and skipped changes made on days the job did not run. Select and delete now use the same bounded window: last var('ga4_reload_days') days through yesterday (design D40)."
+    columns:
+      - name: session_item_key
+        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
+        data_tests:
+          - not_null
+          - unique
+      - name: session_date_id
+        description: "See model description (session_date_id)."
+        data_tests:
+          - not_null
+      - name: geo_id
+        description: "See model description (geo_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_geography')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: channel_id
+        description: "See model description (channel_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_channel')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: device_id
+        description: "See model description (device_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_device')"
+                field: "id"
+              config:
+                severity: "warn"
+
+  - name: fct_ga4_view_cart
+    description: "GA4 view-cart events, per product where the event carried items (replaces the \"fact GA4 View Cart\" statement of USP_POPULATE_GA4). Grain: one row per event_key x material_id (material_id NULL for events without items). (no upper bound), duplicating later dates, and skipped changes made on days the job did not run. Select and delete now use the same bounded window: last var('ga4_reload_days') days through yesterday (design D40)."
+    columns:
+      - name: view_cart_key
+        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
+        data_tests:
+          - not_null
+          - unique
+      - name: session_date_id
+        description: "See model description (session_date_id)."
+        data_tests:
+          - not_null
+      - name: geo_id
+        description: "See model description (geo_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_geography')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: channel_id
+        description: "See model description (channel_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_channel')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: device_id
+        description: "See model description (device_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_device')"
+                field: "id"
+              config:
+                severity: "warn"

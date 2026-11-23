@@ -1,8 +1,9 @@
 # Marketing dbt project
 
 Standalone dbt project that replaces the read side of the marketing stored procedures
-(`EDW_MARKETING_PRD.XFRM.USP_POPULATE_*`). **Current scope: sources and staging only.**
-`models/intermediate` and `models/marts` are empty placeholders for the next phase.
+(`EDW_MARKETING_PRD.XFRM.USP_POPULATE_*`). **Current scope: staging (61), intermediate (33) and marts (33).**
+Intermediate models are views in `int_marketing`; marts are tables (some incremental). Deviations from
+legacy procedure logic are marked in SQL with `-- NOTE legacy difference:`. Not yet built or tested in Snowflake.
 
 ## Setup
 

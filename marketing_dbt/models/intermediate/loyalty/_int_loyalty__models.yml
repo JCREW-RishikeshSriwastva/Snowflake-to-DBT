@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: int_demand_transactions_jc__aggregated_to_orders
+    description: "Demand / shipped J.Crew + Factory transactions aggregated to order (CTE DMD_TRANS in PASSPORT COUPON STATS AND USAGE.sql). Grain: one row per transactionid (plus the order-level attributes it is grouped by)."
+    columns:
+      - name: transactionid
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                severity: "warn"
+
+  - name: int_demand_transactions_mw__aggregated_to_orders
+    description: "Demand / shipped Madewell transactions aggregated to order (CTE DMD_TRANS in MADEWELL COUPON STATS AND USAGE.sql). Grain: one row per transactionid (plus the order-level attributes it is grouped by). silently dropping orders without a match; these are left joins now (design D37, as in the Passport procedure)."
+    columns:
+      - name: transactionid
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                severity: "warn"
+
+  - name: int_jccc_identities__mapped_to_customers
+    description: "J.Crew credit card (PLCC / co-brand) identities mapped to CDP_JC master customers (CTE MAP_CUST in PASSPORT COUPON STATS AND USAGE.sql). Grain: mastercustomerid x loyalty id."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [mastercustomerid, external_customer_id, c_plccflag, c_cobrandflag]
+          config:
+            severity: error
+
+  - name: int_loyalty_reward_events_jc__aggregated_to_orders
+    description: "Orders that redeemed at least one purchase reward (CTE CTE_Rewards in Adhoc_Transaction.sql). Grain: one row per order_id."
+    columns:
+      - name: order_id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: int_loyalty_reward_events_jc__split_to_codes
+    description: "Purchase reward / offer codes per order (CTE ALL_REWARD in PASSPORT COUPON STATS AND USAGE.sql). Grain: order_id x loyalty account x reward_code x pos_code."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [order_id, external_customer_id, loyalty_customer_id, reward_code, pos_code, tier_at_event]
+          config:
+            severity: warn
+
+  - name: int_loyalty_reward_events_mw__aggregated_to_orders
+    description: "Orders that redeemed at least one purchase reward (CTE CTE_Rewards in Adhoc_Transaction_MW.sql). Grain: one row per order_id."
+    columns:
+      - name: order_id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: int_loyalty_reward_events_mw__split_to_codes
+    description: "Purchase reward / offer codes per order (CTE ALL_REWARD in MADEWELL COUPON STATS AND USAGE.sql). Grain: order_id x loyalty account x reward_code x pos_code."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [order_id, external_customer_id, loyalty_customer_id, reward_code, pos_code]
+          config:
+            severity: warn
+
+  - name: int_loyalty_snapshots_jc__filtered_to_week_end
+    description: "Persisted weekly loyalty-tier history (replaces rpt.prd_jc_customers_snapshot (USP_POPULATE_PASSPORT_CUSTOMER_TIER)). Materialized incremental (not the folder default view) because the loyalty source snapshot table may not retain every historical week; full_refresh=false protects the accumulated history. Seed the first run from the legacy table (CREATE TABLE ... CLONE) to keep pre-cut-over weeks. Grain: one row per loyalty id (external_customer_id) x tier x fiscal week end. Column set matches the legacy table so it can be seeded by CLONE."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [external_customer_id, top_tier_name, date]
+          config:
+            severity: warn
+
+  - name: int_loyalty_snapshots_mw__filtered_to_week_end
+    description: "Persisted weekly loyalty-tier history (replaces rpt.prd_mw_customers_snapshot (USP_POPULATE_MADEWELL_CUSTOMER_TIER)). Materialized incremental (not the folder default view) because the loyalty source snapshot table may not retain every historical week; full_refresh=false protects the accumulated history. Seed the first run from the legacy table (CREATE TABLE ... CLONE) to keep pre-cut-over weeks. Grain: one row per loyalty id (external_customer_id) x tier x fiscal week end. Column set matches the legacy table so it can be seeded by CLONE."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [external_customer_id, top_tier_name, date]
+          config:
+            severity: warn
+
+  - name: int_loyalty_tiers_jc__ranked_by_loyalty_id
+    description: "Highest tier per loyalty id per fiscal week, from the weekly history. Equivalent of the rpt.customer_jc_snapshot_tier lookup read by the PASSPORT COUPON procedure (that table's producer is not in the procedure set; see README). Grain: loyalty_id x fiscalyear x fiscalweek."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [loyalty_id, fiscalyear, fiscalweek]
+          config:
+            severity: error
+
+  - name: int_loyalty_tiers_mw__ranked_by_loyalty_id
+    description: "Highest tier per loyalty id per fiscal week, from the weekly history. Equivalent of the rpt.customer_snapshot_tier lookup read by the MADEWELL COUPON procedure (that table's producer is not in the procedure set; see README). Grain: loyalty_id x fiscalyear x fiscalweek."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [loyalty_id, fiscalyear, fiscalweek]
+          config:
+            severity: error

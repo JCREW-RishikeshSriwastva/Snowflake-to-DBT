@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: int_transaction_lines_jc__allocated_to_promos
+    description: "Transaction line measures split evenly across the promo messages on the line (CTE promo_code in Adhoc_Transaction.sql). Grain: one row per transaction item x promo message (one row with messageid NULL when the line has no promo)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [sourcetransactionitemnumber, transactionid, messageid]
+          config:
+            severity: warn
+
+  - name: int_transaction_lines_mw__allocated_to_promos
+    description: "Transaction line measures split evenly across the promo messages on the line (CTE promo_code in Adhoc_Transaction_MW.sql). Grain: one row per transaction item x promo message (one row with messageid NULL when the line has no promo). var('marketing_fact_start_fiscal_year') (design D34). Rows before the fact window were never reported."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [sourcetransactionitemnumber, transactionid, messageid]
+          config:
+            severity: warn
+
+  - name: int_transaction_payments_jc__aggregated_to_transactions
+    description: "Payment-method combination per transaction (payment_list / payment_info CTEs in Adhoc_Transaction.sql and Transaction - Attributes  Adhoc.sql). Grain: one row per transactionid."
+    columns:
+      - name: transactionid
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: int_transaction_payments_mw__aggregated_to_transactions
+    description: "Payment-method combination per transaction (payment_list / payment_info CTEs in Adhoc_Transaction_MW.sql and Transaction - Attributes  Adhoc.sql). Grain: one row per transactionid."
+    columns:
+      - name: transactionid
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique

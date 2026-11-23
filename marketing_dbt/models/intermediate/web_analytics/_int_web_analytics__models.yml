@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_ga4_items__mapped_to_products
+    description: "GA4 material id -> marketing product hash (CTE dim_item in GA4.sql). Grain: one row per material_id."
+    columns:
+      - name: material_id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: int_ga4_sessions__joined_to_transactions
+    description: "One GA4 session per J.Crew transaction (CTE session_trans in Adhoc_Transaction.sql). Grain: one row per transaction_id."
+    columns:
+      - name: transaction_id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: int_ga4_sessions__keyed
+    description: "GA4 sessions with their geography / channel / device keys and calendar date key (session CTEs in GA4.sql and session_trans in Adhoc_Transaction.sql). Grain: one row per session_key."
+    columns:
+      - name: session_key
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                severity: "warn"

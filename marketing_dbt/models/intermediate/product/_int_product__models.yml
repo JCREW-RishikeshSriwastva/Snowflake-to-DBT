@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: int_product_attributes_jc__unioned
+    description: "J.Crew / Factory product attributes and product hash key (Product.sql, the product hash in Adhoc_Transaction.sql and GA4.sql). One input for dim_marketing_product, fct_transaction__jc and the GA4 facts, so keys always align. Grain: one row per source id (CDP product id, or GA4 material id for items not in CDP)."
+    columns:
+      - name: source_id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: int_product_attributes_mw__hashed
+    description: "Madewell product attributes and product hash key (product hash in Adhoc_Transaction_MW.sql: parent product id without GA4 style fallback). Grain: one row per CDP product id."
+    columns:
+      - name: source_id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: int_product_categories_jc__ranked_primary
+    description: "One primary category per product (PRODUCTCATEGORYXREF is one-to-many). transaction / GA4 rows (and measures) once per category. The category with the most populated levels wins, ties -> lowest PRODUCTCATEGORYID (design D14). Grain: one row per productid."
+    columns:
+      - name: productid
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: int_product_categories_mw__ranked_primary
+    description: "One primary category per product (PRODUCTCATEGORYXREF is one-to-many). transaction / GA4 rows (and measures) once per category. The category with the most populated levels wins, ties -> lowest PRODUCTCATEGORYID (design D14). Grain: one row per productid."
+    columns:
+      - name: productid
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique

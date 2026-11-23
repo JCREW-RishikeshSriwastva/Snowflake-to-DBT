@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: dim_ga_channel
+    description: "Marketing channel dimension (replaces USP_POPULATE_GA_CHANNEL -> RPT.\"GA CHANNEL\"). Append-only: new attribute combinations get MAX(id) + RANK, existing ids never change (full_refresh=false). Seed the first run from the legacy table (CLONE); FY2023 archive tables are not read (their combinations are in the cloned history). Grain: one row per (source, channel, channel type, sub type, initiative, source initiative, campaign)."
+    columns:
+      - name: id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_marketing_date
+    description: "Marketing date dimension (replaces USP_POPULATE_DATE -> RPT.DATE). Grain: one row per calendar date (id = YYYYMMDD). expiration-date lookups always resolve (design D02). is_future_date lets BI keep the \"through yesterday\" filter."
+    columns:
+      - name: id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_marketing_product
+    description: "Marketing product dimension (replaces USP_POPULATE_PRODUCT_ADHOC -> rpt.\"Product\"). Grain: one row per product hash id. J.Crew/Factory (CDP_JC + GA4-only items) and Madewell rows are kept apart by brand; the same hash expression feeds fct_transaction__{jc,mw} and the GA4 facts. reference them; they are added from CDP.PUBLIC.PRODUCTSUMMARY (design D13)."
+    columns:
+      - name: id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_master_customer_key
+    description: "Stable integer key per (mastercustomerid, source) across both CDPs (replaces USP_POPULATE_MASTERCUSTOMER_IDS > rpt.mastercustomer_ids). Keys are assigned once and never renumbered: append-only incremental with full_refresh=false. Seed the first run from the legacy table (CLONE) to keep the keys BI already uses. Grain: one row per mastercustomerid x source (1 = Madewell CDP, 2 = J.Crew/Factory CDP_JC)."
+    columns:
+      - name: customer_id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+      - name: mastercustomerid
+        description: "See model description (mastercustomerid)."
+        data_tests:
+          - not_null
+      - name: source
+        description: "See model description (source)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+
+  - name: dim_organization
+    description: "Store / organization dimension for both CDPs (replaces USP_POPULATE_ORGANIZATION_ADHOC -> RPT.\"Organization ADHOC\"). organizationid is a persisted surrogate: existing values are kept, new stores get MAX + ROW_NUMBER, exactly like the procedure. Incremental merge on (store_id, brand_name) with full_refresh=false; seed the first run from the legacy table (CLONE) to keep existing ids. Grain: one row per store id x brand name."
+    columns:
+      - name: organizationid
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+      - name: store_id
+        description: "See model description (store_id)."
+        data_tests:
+          - not_null
+
+  - name: dim_promo
+    description: "Promo message dimension (replaces USP_POPULATE_PROMO_DIMENSION -> RPT.\"DIM PROMO\"). Append-only: new message ids get MAX(id) + RANK, existing ids never change (full_refresh=false). Seed the first run from the legacy table (CLONE); the FY2023 archive tables (DS_DEV.PUBLIC.TRANSACTIONSUMMARY_*_20240308) are not read: their messages are already in the cloned history. Grain: one row per messageid. id = 0 is the unknown member used by the facts for lines without a promo match."
+    columns:
+      - name: id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique

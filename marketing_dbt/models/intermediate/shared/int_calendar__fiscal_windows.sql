@@ -59,4 +59,6 @@ select
         where fiscal_year >= {{ var('marketing_fact_start_fiscal_year') }}
     ) as fact_start_date_id
 from last_completed_week as l
-cross join reference_
+cross join reference_week as r
+left join fiscal_year_starts as fy2
+    on fy2.fiscal_year = r.reference_fiscal_year - 2

@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: int_calendar__enriched
+    description: "Single marketing calendar (replaces the CDP_JC / CDP / ANALYTICS TIMESUMMARY copies used by the procedures). Fiscal attributes from ANALYTICS.\"Dim Date\", LY / month-name gaps filled from EDWPRD.RPT.\"Date Exp\" (USP_POPULATE_DATE)."
+    columns:
+      - name: id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+      - name: date
+        description: "See model description (date)."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_calendar__fiscal_period_ends
+    description: "Last fiscal week-end date of every fiscal month / quarter / year, capped at the last completed week end (current periods use the latest completed week). Replaces SNAPSHOT_DATE_MONTH / _QUARTER / _YEAR in the loyalty tier procedures."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [period_grain, fiscal_year, fiscal_quarter, fiscal_month]
+          config:
+            severity: error
+
+  - name: int_calendar__fiscal_windows
+    description: "One row of calendar-derived window parameters that the procedures computed in DECLARE blocks or hardcoded (FY2026 / 2023 / snapshot dates). Recomputed every run, so nothing rolls over by hand."
+    columns:
+      - name: last_completed_week_end_id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique

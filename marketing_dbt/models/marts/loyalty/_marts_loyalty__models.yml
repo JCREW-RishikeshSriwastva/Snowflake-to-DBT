@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: dim_loyalty_tier_snapshot
+    description: "Loyalty tier combination junk dimension, both programs (replaces USP_POPULATE_CUSTOMER_SNAPSHOT_LOYALTY_TIER_ADHOC > RPT.\"Customer - Snapshot_Loyalty_Tier\"). Passport tiers coded 6-9, Madewell 1-5. which neither CTE produced, with a trailing comma before FROM). They are defined explicitly: lw tier = prior-week tier name, lw sub tier = same with Icon+ -> Icon (design D29). Grain: one row per hash_key_loyalty_tier."
+    columns:
+      - name: hash_key_loyalty_tier
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_coupon_usage__jc
+    description: "J.Crew Passport coupon lifecycle and attributed demand (replaces USP_POPULATE_PASSPORT_COUPON_STATS_AND_USAGE -> RPT.\"PASSPORT COUPON STATS AND USAGE\"). Union of coupons used on the new loyalty platform (purchase events), coupons used before var('legacy_loyalty_reward_cutoff') (T_LOY_TRANS_REWARDS) and coupons without a transaction. Grain: one row per coupon code x transaction_id (transaction_id NULL for coupons without a transaction)."
+    columns:
+      - name: coupon_usage_key
+        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
+        data_tests:
+          - not_null
+          - unique
+      - name: code
+        description: "See model description (code)."
+        data_tests:
+          - not_null
+
+  - name: fct_coupon_usage__mw
+    description: "Madewell Insider coupon lifecycle and attributed demand (replaces USP_POPULATE_MADEWELL_COUPON_STATS_AND_USAGE -> RPT.\"MADEWELL COUPON STATS AND USAGE\"). Same three populations as fct_coupon_usage__jc. Grain: one row per coupon code x transaction_id (transaction_id NULL for coupons without a transaction)."
+    columns:
+      - name: coupon_usage_key
+        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
+        data_tests:
+          - not_null
+          - unique
+      - name: code
+        description: "See model description (code)."
+        data_tests:
+          - not_null
+
+  - name: fct_customer_weekly_loyalty_tier__jc
+    description: "Master-customer loyalty tier at each fiscal week end (replaces rpt.mastercustomer_jc_snapshot_tier (USP_POPULATE_PASSPORT_CUSTOMER_TIER)). Rebuilt in full every run from the persisted weekly history and the current customer -> master mapping, which replaces the procedure's TEMP-copy change detection + delete/insert of affected master customers (design D27). Grain: one row per mastercustomerid x fiscalyear x fiscalweek."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [mastercustomerid, fiscalyear, fiscalweek]
+          config:
+            severity: error
+
+  - name: fct_customer_weekly_loyalty_tier__mw
+    description: "Master-customer loyalty tier at each fiscal week end (replaces rpt.mastercustomer_snapshot_tier (USP_POPULATE_MADEWELL_CUSTOMER_TIER)). Rebuilt in full every run from the persisted weekly history and the current customer -> master mapping, which replaces the procedure's TEMP-copy change detection + delete/insert of affected master customers (design D27). Grain: one row per mastercustomerid x fiscalyear x fiscalweek."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [mastercustomerid, fiscalyear, fiscalweek]
+          config:
+            severity: error
+
+  - name: fct_transaction_loyalty_tier__jc
+    description: "Customer loyalty tier as of each transaction's week / fiscal month / quarter / year end, same week last year and prior week (replaces RPT.\"PASSPORT LOYALTY TIER\" (USP_POPULATE_PASSPORT_LOYALTY_TIER)). Grain: one row per mastercustomer_id x date_key x mastercustomer_transaction_sequence. All window values come from the calendar (int_calendar__fiscal_windows / __fiscal_period_ends) instead of the procedure's hardcoded FISCALYEAR = 2026, IN (2023, 2026) and snapshot dates '2026-01-31' / '2025-01-26'."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [mastercustomer_id, date_key, mastercustomer_transaction_sequence]
+          config:
+            severity: warn
+
+  - name: fct_transaction_loyalty_tier__mw
+    description: "Customer loyalty tier as of each transaction's week / fiscal month / quarter / year end, same week last year and prior week (replaces RPT.\"MADEWELL LOYALTY TIER\" (USP_POPULATE_MADEWELL_LOYALTY_TIER)). Grain: one row per mastercustomer_id x date_key x mastercustomer_transaction_sequence. All window values come from the calendar (int_calendar__fiscal_windows / __fiscal_period_ends) instead of the procedure's hardcoded FISCALYEAR = 2026, IN (2023, 2026) and snapshot dates '2026-01-31' / '2025-01-26'."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [mastercustomer_id, date_key, mastercustomer_transaction_sequence]
+          config:
+            severity: warn

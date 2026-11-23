@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_customer__jc
+    description: "J.Crew / Factory customer dimension (replaces USP_POPULATE_ADHOC_CUSTOMER -> RPT.\"Adhoc Customer\"). Grain: one row per CDP_JC master customer (mastercustomerkey from dim_master_customer_key, source = 2)."
+    columns:
+      - name: mastercustomerid
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+      - name: mastercustomerkey
+        description: "See model description (mastercustomerkey)."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_customer__mw
+    description: "Madewell customer dimension (replaces USP_POPULATE_ADHOC_CUSTOMER_MW -> RPT.\"Adhoc_Customer_MW\"). Same column contract as dim_customer__jc (JCFA-only columns NULL). Grain: one row per CDP master customer. The legacy AGG_AND_BRAND CTE (portfolio / primary spend / omni flags) was never selected and is not rebuilt (design D24)."
+    columns:
+      - name: mastercustomerid
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+      - name: mastercustomerkey
+        description: "See model description (mastercustomerkey)."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_customer_store_preference__jc
+    description: "J.Crew / Factory store-preference junk dimension referenced by dim_customer__jc.store_hash_key. The JCFA procedure's return message names RPT.\"Customer - Store Preference\" but its body never builds it; this model follows the MW statement and the dim_customer_store_preference design. Grain: one row per store_hash_key."
+    columns:
+      - name: store_hash_key
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_customer_store_preference__mw
+    description: "Madewell store-preference junk dimension (second statement of USP_POPULATE_ADHOC_CUSTOMER_MW -> RPT.\"Customer - Store Preference MW ADHOC\"). Grain: one row per store_hash_key."
+    columns:
+      - name: store_hash_key
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique

@@ -1,0 +1,232 @@
+version: 2
+
+models:
+  - name: dim_transaction_attributes
+    description: "Transaction attribute junk dimension, both CDPs (replaces USP_POPULATE_TRANSACTION_ATTRIBUTES_ADHOC -> RPT.\"Transaction - Attributes  Adhoc\"). Grain: one row per hashkey_transaction_attributes."
+    columns:
+      - name: hashkey_transaction_attributes
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_transaction_geography
+    description: "Transaction geography (ZIP -> DMA) dimension, both CDPs (replaces USP_POPULATE_TRANSACTION_GEOGRAPHY_ADHOC -> rpt.\"Transaction - Geography Adhoc\"): US billing-address ZIPs (Digital) and physical store ZIPs (Physical). Grain: one row per ZIP (id = hash of ZIP; physical store row wins when a ZIP appears in both)."
+    columns:
+      - name: id
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_transaction_jccc
+    description: "J.Crew credit card (PLCC / co-brand) tender junk dimension (replaces USP_POPULATE_TRANSACTION_JCCC_ADHOC -> RPT.\"Transaction - JCC Adhoc\"). Madewell has no JCCC columns and gets one static row. Grain: one row per hashkey_jcc."
+    columns:
+      - name: hashkey_jcc
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_transaction_loyalty
+    description: "Transaction loyalty junk dimension, both programs (replaces USP_POPULATE_TRANSACTION_LOYALTY_ADHOC -> RPT.\"Transaction - Loyalty Adhoc\"). Madewell keys carry an 'MW' suffix in the hash so the programs never collide. Grain: one row per hashkey_loyalty."
+    columns:
+      - name: hashkey_loyalty
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_transaction_payment_method
+    description: "Payment method / payment combination dimension, both CDPs (second statement of USP_POPULATE_TRANSACTION_ATTRIBUTES_ADHOC -> rpt.\"Transaction - Payment Method\"). Grain: one row per paymentmethodid x payment combination (payments_hash_key joins to the facts)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [paymentmethodid, payment_methods, payments_hash_key]
+          config:
+            severity: error
+
+  - name: dim_transaction_status_type
+    description: "Customer status type junk dimension (replaces USP_POPULATE_TRANSACTION_STATUS_TYPE_FINAL_ADHOC -> RPT.\"Transaction - Status Type\"). MW uses C_STATUSTYPE*, J.Crew/Factory the brand-level C_STATUSTYPEBRAND*. Grain: one row per hashkey_statustype."
+    columns:
+      - name: hashkey_statustype
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_transaction_status_type_brand
+    description: "Brand-split status type dimension (new, design D20). Resolves fct_transaction__jc.hash_key_status_type (JCFA / J.Crew / Factory status) and fct_transaction__mw.hashkey_statustype_mw, which had no legacy dimension (the MW procedure's return message names RPT.\"Transaction - Status_Type MW\" but never creates it). Grain: one row per hash_key_status_type."
+    columns:
+      - name: hash_key_status_type
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_transaction__jc
+    description: "J.Crew / Factory transaction fact (replaces USP_POPULATE_TRANSACTIONSUMMARY_ADHOC -> RPT.\"Adhoc_Transaction\"). Incremental delete+insert on load_key: every run reloads all transactions dated within var('transaction_lookback_days') of the latest loaded transaction date (late-arriving lines / returns) and replaces the customer-only member rows as one batch (load_key = '__customer_only__'). Run --full-refresh after changes to the dimensions' hash rules or the promo / channel dimensions' ids. Grain: one row per transaction x product x promo message x price type x line attributes (Part 1), plus one row per new loyalty member without FY>=var('marketing_fact_start_fiscal_year') transactions (Part 2)."
+    columns:
+      - name: transaction_line_key
+        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
+        data_tests:
+          - not_null
+          - unique
+      - name: load_key
+        description: "See model description (load_key)."
+        data_tests:
+          - not_null
+      - name: master_customer_key
+        description: "See model description (master_customer_key)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_master_customer_key')"
+                field: "customer_id"
+              config:
+                severity: "warn"
+      - name: promo_id
+        description: "See model description (promo_id)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_promo')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: channel_key
+        description: "See model description (channel_key)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_ga_channel')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: product_id
+        description: "See model description (product_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_marketing_product')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: hash_key_loyalty
+        description: "See model description (hash_key_loyalty)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_transaction_loyalty')"
+                field: "hashkey_loyalty"
+              config:
+                severity: "warn"
+      - name: hash_key_transaction_attributes
+        description: "See model description (hash_key_transaction_attributes)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_transaction_attributes')"
+                field: "hashkey_transaction_attributes"
+              config:
+                severity: "warn"
+      - name: hash_key_geography
+        description: "See model description (hash_key_geography)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_transaction_geography')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: geo_id
+        description: "See model description (geo_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_ga4_geography')"
+                field: "id"
+              config:
+                severity: "warn"
+
+  - name: fct_transaction__mw
+    description: "Madewell transaction fact (replaces USP_POPULATE_ADHOC_TRANSACTION_MW -> RPT.\"Adhoc_Transaction_MW\"). Incremental delete+insert on load_key, same reload rules as fct_transaction__jc (var('transaction_lookback_days') look-back; customer-only rows replaced as one batch). Grain: one row per transaction x product x promo message x price type x line attributes (Part 1), plus one row per new loyalty member without fact-window transactions (Part 2)."
+    columns:
+      - name: transaction_line_key
+        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
+        data_tests:
+          - not_null
+          - unique
+      - name: load_key
+        description: "See model description (load_key)."
+        data_tests:
+          - not_null
+      - name: master_customer_key
+        description: "See model description (master_customer_key)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_master_customer_key')"
+                field: "customer_id"
+              config:
+                severity: "warn"
+      - name: promo_id
+        description: "See model description (promo_id)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_promo')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: channel_key
+        description: "See model description (channel_key)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_ga_channel')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: product_id
+        description: "See model description (product_id)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_marketing_product')"
+                field: "id"
+              config:
+                severity: "warn"
+      - name: hash_key_loyalty
+        description: "See model description (hash_key_loyalty)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_transaction_loyalty')"
+                field: "hashkey_loyalty"
+              config:
+                severity: "warn"
+      - name: hash_key_transaction_attributes
+        description: "See model description (hash_key_transaction_attributes)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_transaction_attributes')"
+                field: "hashkey_transaction_attributes"
+              config:
+                severity: "warn"
+      - name: hash_key_geography
+        description: "See model description (hash_key_geography)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('dim_transaction_geography')"
+                field: "id"
+              config:
+                severity: "warn"
