@@ -1,102 +1,89 @@
 # Marketing dbt project
 
-Standalone dbt project that replaces the read side of the marketing stored procedures
-(`EDW_MARKETING_PRD.XFRM.USP_POPULATE_*`). **Current scope: staging (61), intermediate (33) and marts (33).**
-Intermediate models are views in `int_marketing`; marts are tables (some incremental). Deviations from
-legacy procedure logic are marked in SQL with `-- NOTE legacy difference:`. Not yet built or tested in Snowflake.
+Replaces the marketing stored procedures (`EDW_MARKETING_PRD.XFRM.USP_POPULATE_*`, in `../Stored Procedures/`)
+with a standalone dbt project on the CDP 1.0 sources. **Not yet built or validated in Snowflake.**
 
-## Setup
+## Setup (PowerShell)
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install dbt-snowflake
-copy profiles.yml.example profiles.yml   # then set the DBT_SNOWFLAKE_* env vars
-$env:DBT_PROFILES_DIR = (Get-Location)
+cd marketing_dbt
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+. .\scripts\set-env.ps1        # prompts for warehouse, database, dev schema, key passphrase
+. .\scripts\activate-dbt.ps1   # activates .venv and points DBT_PROFILES_DIR here
 dbt deps
 dbt debug
-dbt parse
-dbt build --select tag:staging          # views + tests
-dbt source freshness
 ```
 
-## Conventions
+`profiles.yml` (git-ignored) uses key-pair auth from the `SNOWFLAKE_*` variables set by `set-env.ps1`.
 
-- One folder per source system under `models/staging/<source>`, each with `_src_<source>.yml`.
-- Models are named `stg_<source>__<entity>`, materialized as **views**, schema `stg_<source>`
-  (prefixed with the developer schema outside `prod`, see `macros/generate_schema_name.sql`).
-- Staging selects **only the source columns the stored procedures use**, renamed to lower snake_case.
-  CDP 1.0 names are kept word-for-word (`transactiontimestamp`, `c_loyaltytier`) so they trace
-  back to the procedures; quoted EDW names with spaces become snake_case (`"Date Key"` -> `date_key`).
-- No business logic, joins or dedupe in staging. The loyalty snapshots (11B / 4.4B rows) are plain views.
-- Tables containing customer data carry `meta: {contains_pii: true}`.
-- Freshness is set only where the cadence is known (loyalty snapshots weekly 8d/10d, JCCC daily 1d/3d);
-  everything else declares its `loaded_at_field` with `freshness: null` until SLAs are agreed.
+## Common commands
 
-## Staging inventory (61 models)
+| Command | Purpose |
+|---|---|
+| `dbt parse` | Validate SQL/Jinja/YAML without Snowflake |
+| `dbt build -s +dim_customer__jc` | Build a mart and everything upstream, then test |
+| `dbt compile -s fct_transaction__jc` | Write the final SQL to `target/compiled/` |
+| `dbt docs generate; dbt docs serve` | Browse models and lineage |
 
-| Folder | Model | Source | Columns |
-|---|---|---|---:|
-| cdp_jc | `stg_cdp_jc__transactionsummary` | `CDP_JC.PUBLIC.TRANSACTIONSUMMARY` | 58 |
-| cdp_jc | `stg_cdp_jc__customersummary` | `CDP_JC.PUBLIC.CUSTOMERSUMMARY` | 78 |
-| cdp_jc | `stg_cdp_jc__customer` | `CDP_JC.PUBLIC.CUSTOMER` | 62 |
-| cdp_jc | `stg_cdp_jc__mastercustomer` | `CDP_JC.PUBLIC.MASTERCUSTOMER` | 3 |
-| cdp_jc | `stg_cdp_jc__organizationsummary` | `CDP_JC.PUBLIC.ORGANIZATIONSUMMARY` | 16 |
-| cdp_jc | `stg_cdp_jc__address` | `CDP_JC.PUBLIC.ADDRESS` | 9 |
-| cdp_jc | `stg_cdp_jc__productsummary` | `CDP_JC.PUBLIC.PRODUCTSUMMARY` | 24 |
-| cdp_jc | `stg_cdp_jc__productcategorysummary` | `CDP_JC.PUBLIC.PRODUCTCATEGORYSUMMARY` | 9 |
-| cdp_jc | `stg_cdp_jc__productcategoryxref` | `CDP_JC.PUBLIC.PRODUCTCATEGORYXREF` | 4 |
-| cdp_jc | `stg_cdp_jc__transactionitemmessagexref` | `CDP_JC.PUBLIC.TRANSACTIONITEMMESSAGEXREF` | 5 |
-| cdp_jc | `stg_cdp_jc__transactionpaymentmethodxref` | `CDP_JC.PUBLIC.TRANSACTIONPAYMENTMETHODXREF` | 6 |
-| cdp_jc | `stg_cdp_jc__paymentmethod` | `CDP_JC.PUBLIC.PAYMENTMETHOD` | 6 |
-| cdp_jc | `stg_cdp_jc__timesummary` | `CDP_JC.PUBLIC.TIMESUMMARY` | 9 |
-| cdp_mw | `stg_cdp_mw__transactionsummary` | `CDP.PUBLIC.TRANSACTIONSUMMARY` | 50 |
-| cdp_mw | `stg_cdp_mw__customersummary` | `CDP.PUBLIC.CUSTOMERSUMMARY` | 59 |
-| cdp_mw | `stg_cdp_mw__customer` | `CDP.PUBLIC.CUSTOMER` | 43 |
-| cdp_mw | `stg_cdp_mw__mastercustomer` | `CDP.PUBLIC.MASTERCUSTOMER` | 3 |
-| cdp_mw | `stg_cdp_mw__organizationsummary` | `CDP.PUBLIC.ORGANIZATIONSUMMARY` | 16 |
-| cdp_mw | `stg_cdp_mw__address` | `CDP.PUBLIC.ADDRESS` | 9 |
-| cdp_mw | `stg_cdp_mw__productsummary` | `CDP.PUBLIC.PRODUCTSUMMARY` | 24 |
-| cdp_mw | `stg_cdp_mw__productcategorysummary` | `CDP.PUBLIC.PRODUCTCATEGORYSUMMARY` | 9 |
-| cdp_mw | `stg_cdp_mw__productcategoryxref` | `CDP.PUBLIC.PRODUCTCATEGORYXREF` | 4 |
-| cdp_mw | `stg_cdp_mw__transactionitemmessagexref` | `CDP.PUBLIC.TRANSACTIONITEMMESSAGEXREF` | 5 |
-| cdp_mw | `stg_cdp_mw__transactionpaymentmethodxref` | `CDP.PUBLIC.TRANSACTIONPAYMENTMETHODXREF` | 6 |
-| cdp_mw | `stg_cdp_mw__paymentmethod` | `CDP.PUBLIC.PAYMENTMETHOD` | 6 |
-| cdp_mw | `stg_cdp_mw__timesummary` | `CDP.PUBLIC.TIMESUMMARY` | 9 |
-| cdp_raw | `stg_cdp_raw__jc_bounces` | `CDP_PROD.RAW.JC_BOUNCES` | 4 |
-| cdp_raw | `stg_cdp_raw__jc_sendjobs` | `CDP_PROD.RAW.JC_SENDJOBS` | 5 |
-| cdp_raw | `stg_cdp_raw__fa_bounces` | `CDP_PROD.RAW.FA_BOUNCES` | 4 |
-| cdp_raw | `stg_cdp_raw__fa_sendjobs` | `CDP_PROD.RAW.FA_SENDJOBS` | 5 |
-| cdp_raw | `stg_cdp_raw__mw_bounces` | `CDP_PROD.RAW.MW_BOUNCES` | 4 |
-| cdp_raw | `stg_cdp_raw__mw_sendjobs` | `CDP_PROD.RAW.MW_SENDJOBS` | 5 |
-| loyalty_jc | `stg_loyalty_jc__customers` | `LOYALTY.JC_PRD.PRD_JC_CUSTOMERS` | 13 |
-| loyalty_jc | `stg_loyalty_jc__customers_snapshot` | `LOYALTY.JC_PRD.PRD_JC_CUSTOMERS_SNAPSHOT` | 14 |
-| loyalty_jc | `stg_loyalty_jc__delete` | `LOYALTY.JC_PRD.PRD_JC_DELETE` | 2 |
-| loyalty_jc | `stg_loyalty_jc__merge` | `LOYALTY.JC_PRD.PRD_JC_MERGE` | 2 |
-| loyalty_jc | `stg_loyalty_jc__events` | `LOYALTY.JC_PRD.PRD_JC_EVENTS` | 16 |
-| loyalty_jc | `stg_loyalty_jc__coupons` | `LOYALTY.JC_PRD.PRD_JC_COUPONS` | 12 |
-| loyalty_jc | `stg_loyalty_jc__trans_rewards` | `LOYALTY.JC_PRD.T_LOY_TRANS_REWARDS` | 7 |
-| loyalty_mw | `stg_loyalty_mw__customers` | `LOYALTY.MW_PRD.PRD_MW_CUSTOMERS` | 13 |
-| loyalty_mw | `stg_loyalty_mw__customers_snapshot` | `LOYALTY.MW_PRD.PRD_MW_CUSTOMERS_SNAPSHOT` | 14 |
-| loyalty_mw | `stg_loyalty_mw__delete` | `LOYALTY.MW_PRD.PRD_MW_DELETE` | 2 |
-| loyalty_mw | `stg_loyalty_mw__merge` | `LOYALTY.MW_PRD.PRD_MW_MERGE` | 2 |
-| loyalty_mw | `stg_loyalty_mw__events` | `LOYALTY.MW_PRD.PRD_MW_EVENTS` | 16 |
-| loyalty_mw | `stg_loyalty_mw__coupons` | `LOYALTY.MW_PRD.PRD_MW_COUPONS` | 12 |
-| jccc | `stg_jccc__identities` | `LOYALTY.JCCC_PRD.PRD_JCCC_IDENTITIES` | 4 |
-| salesforce | `stg_salesforce__contact` | `SALESFORCE.SFC_CORE.CONTACT` | 12 |
-| data_science | `stg_data_science__jcfa_tu_demos` | `DS.PUBLIC.JCFA_TU_DEMOS` | 5 |
-| data_science | `stg_data_science__mw_tu_demos` | `DS.PUBLIC.MW_TU_DEMOS` | 5 |
-| ga4 | `stg_ga4__dim_session_jc` | `PROD_DATASTORE.GA4.DIM_SESSION_JC` | 14 |
-| ga4 | `stg_ga4__dim_item_jc` | `PROD_DATASTORE.GA4.DIM_ITEM_JC` | 10 |
-| ga4 | `stg_ga4__fact_event_jc` | `PROD_DATASTORE.GA4.FACT_EVENT_JC` | 21 |
-| ga4 | `stg_ga4__fact_item_event_jc` | `PROD_DATASTORE.GA4.FACT_ITEM_EVENT_JC` | 11 |
-| ga4 | `stg_ga4__fact_session_jc` | `PROD_DATASTORE.GA4.FACT_SESSION_JC` | 20 |
-| ga4 | `stg_ga4__fact_item_transaction_jc` | `PROD_DATASTORE.GA4.FACT_ITEM_TRANSACTION_JC` | 11 |
-| ga4 | `stg_ga4__item_performance_jc` | `PROD_DATASTORE.GA4.ITEM_PERFORMANCE_JC` | 10 |
-| edw_reference | `stg_edw_reference__rpt_dim_date_exp` | `EDWPRD.DATA.RPT_DIM_DATE_EXP` | 3 |
-| edw_reference | `stg_edw_reference__date_exp` | `EDWPRD.RPT.DATE EXP` | 15 |
-| edw_reference | `stg_edw_reference__location` | `EDWPRD.RPT.LOCATION` | 21 |
-| edw_reference | `stg_edw_reference__timesummary` | `EDW_MARKETING_PRD.ANALYTICS.TIMESUMMARY` | 9 |
-| edw_reference | `stg_edw_reference__dim_date` | `EDW_MARKETING_PRD.ANALYTICS.DIM DATE` | 24 |
+## Architecture
 
-Declared without a staging model: `DS_DEV.JOAN.ZIP_DMA_CELL` (personal schema, to be replaced by a seed).
+```
+sources (_src_*.yml) -> staging (views) -> intermediate (views) -> marts (tables / incremental) -> Power BI
+```
+
+| Layer | Path | Rule |
+|---|---|---|
+| Staging (58) | `models/staging/<source>/stg_<source>__<table>` | 1:1 with a source table: select and rename only, no joins or business logic |
+| Intermediate (15) | `models/intermediate/<domain>/int_*` | Only logic **reused by more than one model**, or persisted state (weekly loyalty history). Single-use steps live as CTEs in their mart |
+| Marts (33) | `models/marts/<domain>/dim_* / fct_*` | One model per stored-procedure output table |
+
+- J.Crew/Factory (`CDP_JC`, Passport) and Madewell (`CDP`, Insider) are separate models with `__jc` / `__mw` suffixes.
+- In dev, schemas are prefixed with your target schema (`macros/generate_schema_name.sql`); in prod they are used as-is.
+- Hard-coded literals from the procedures (fiscal years, cutovers, thresholds) are `vars` in `dbt_project.yml`.
+- Shared SQL lives in `macros/`: channel classification, hash keys, loyalty tier codes, welcome-series emails, GA4 keys.
+- Any intentional deviation from procedure logic is marked in SQL with `-- NOTE legacy difference:`.
+
+### Shared intermediate models
+
+| Model | Used by |
+|---|---|
+| `int_calendar__enriched`, `__fiscal_windows`, `__fiscal_period_ends` | Almost every mart (single fiscal calendar) |
+| `int_customer_loyalty_signups_{jc,mw}__deduplicated` | Customer dims and transaction facts |
+| `int_loyalty_snapshots_{jc,mw}__filtered_to_week_end` | Weekly loyalty history (incremental, `full_refresh=false`) |
+| `int_loyalty_tiers_{jc,mw}__ranked_by_loyalty_id` | Weekly tier facts and coupon facts |
+| `int_product_attributes_jc__unioned`, `int_product_attributes_mw__hashed` | Product dim, transaction facts, GA4 facts |
+| `int_transaction_payments_{jc,mw}__aggregated_to_transactions` | Payment-method dim and transaction facts |
+| `int_ga4_sessions__keyed`, `int_ga4_items__mapped_to_products` | GA4 facts |
+
+## Stored procedure -> dbt model
+
+| Stored procedure | Legacy output | dbt model(s) |
+|---|---|---|
+| Adhoc Customer | `RPT."Adhoc Customer"` | `dim_customer__jc` |
+| Adhoc_Customer_MW | `RPT."Adhoc_Customer_MW"`, `"Customer - Store Preference MW ADHOC"` | `dim_customer__mw`, `dim_customer_store_preference__mw` |
+| Adhoc_Transaction | `RPT."Adhoc_Transaction"` | `fct_transaction__jc` |
+| Adhoc_Transaction_MW | Madewell adhoc transaction table | `fct_transaction__mw` |
+| PASSPORT / MADEWELL LOYALTY TIER | `"PASSPORT LOYALTY TIER"` / `"MADEWELL LOYALTY TIER"` | `fct_transaction_loyalty_tier__jc` / `__mw` |
+| mastercustomer_jc_snapshot_tier / mastercustomer_snapshot_mw_tier | `mastercustomer_*_tier`, `prd_*_customers_snapshot` | `fct_customer_weekly_loyalty_tier__jc` / `__mw` (+ `int_loyalty_snapshots_*`) |
+| Customer - Snapshot_Loyalty_Tier | `RPT."Customer - Snapshot_Loyalty_Tier"` | `dim_loyalty_tier_snapshot` |
+| PASSPORT / MADEWELL COUPON STATS AND USAGE | coupon stats tables | `fct_coupon_usage__jc` / `__mw` |
+| GA4 | `fact GA4`, `Fact Agg - *`, `fact GA4 View Cart`, GA4 dims | `fct_ga4_*`, `dim_ga4_*` |
+| GA CHANNEL | `RPT."GA CHANNEL"` | `dim_ga_channel` |
+| DATE | `RPT.DATE` | `dim_marketing_date` |
+| DIM PROMO | `RPT."DIM PROMO"` | `dim_promo` |
+| mastercustomer_ids | `RPT.mastercustomer_ids` | `dim_master_customer_key` |
+| Organization ADHOC | `"Organization ADHOC"` | `dim_organization` |
+| Product | `RPT."Product"` | `dim_marketing_product` |
+| Transaction - Attributes / Geography / JCC / Loyalty / Status Type | `RPT."Transaction - * Adhoc"` | `dim_transaction_attributes`, `_payment_method`, `_geography`, `_jccc`, `_loyalty`, `_status_type`, `_status_type_brand` |
+
+## Open items
+
+1. **Names:** marts use snake_case model and column names; Power BI reads the legacy quoted names
+   (e.g. `RPT."Adhoc Customer"."Gender"`). Either alias the marts or remap the semantic model.
+2. **Seeding:** `dim_master_customer_key` and `int_loyalty_snapshots_*` are append/history models with
+   `full_refresh=false`; seed them from the legacy tables (`CLONE`) before the first run so keys and history match.
+3. **Coupon `organization_id`:** legacy used `"Id"` from `RPT."ORGANIZATION SUMMARY"` (no dbt producer); dbt uses
+   the CDP organization id. Confirm they are the same values.
+4. **`dim_customer_store_preference__jc`** has no legacy counterpart (the JC procedure never creates it); keep only if BI needs it.
+5. **`stg_ds_dev_joan__zip_dma_cell`** reads a personal schema (`DS_DEV.JOAN`); replace with a seed or a shared table.

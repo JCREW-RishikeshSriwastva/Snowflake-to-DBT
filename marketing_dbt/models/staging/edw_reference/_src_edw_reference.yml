@@ -1,15 +1,6 @@
 version: 2
 
 sources:
-  - name: edwprd_data
-    database: edwprd
-    schema: data
-    description: "EDW production reference data."
-    config:
-      freshness: null
-    tables:
-      - name: rpt_dim_date_exp
-        description: "EDW expanded date dimension (columns used: DATE_KEY, DATE, SEASON)."
   - name: edwprd_rpt
     database: edwprd
     schema: rpt
@@ -34,8 +25,6 @@ sources:
     config:
       freshness: null
     tables:
-      - name: timesummary
-        description: "Marketing copy of the CDP fiscal calendar."
       - name: dim_date
         identifier: "Dim Date"
         quoting:

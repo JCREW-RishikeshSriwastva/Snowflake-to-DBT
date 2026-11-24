@@ -43,5 +43,3 @@ sources:
         description: "Transaction to payment method cross reference."
       - name: paymentmethod
         description: "Payment method reference."
-      - name: timesummary
-        description: "CDP fiscal calendar (one row per day)."

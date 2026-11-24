@@ -5,11 +5,7 @@ profile: 'marketing'
 require-dbt-version: ">=1.10.0"
 
 model-paths: ["models"]
-analysis-paths: ["analyses"]
-test-paths: ["tests"]
-seed-paths: ["seeds"]
 macro-paths: ["macros"]
-snapshot-paths: ["snapshots"]
 
 clean-targets:
   - "target"
@@ -25,6 +21,7 @@ quoting:
 # Rolling windows (FY-2 start, last completed fiscal week) are derived from the calendar, not vars.
 vars:
   marketing_fact_start_fiscal_year: 2024        # Adhoc_Transaction* / promo allocation window
+  transaction_lookback_days: 30                 # fct_transaction__{jc,mw} incremental reload window (legacy rebuilt fully)
   loyalty_snapshot_start_fiscal_year: 2024      # weekly loyalty history + online enrollment window
   junk_dimension_start_fiscal_year: 2021        # Transaction - * junk dimensions
   coupon_demand_start_fiscal_year: 2022         # PASSPORT COUPON demand transactions

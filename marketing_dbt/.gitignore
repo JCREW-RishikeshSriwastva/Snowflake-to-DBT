@@ -4,3 +4,8 @@ logs/
 profiles.yml
 .user.yml
 .env
+
+.venv/
+*.p8
+
+scripts/

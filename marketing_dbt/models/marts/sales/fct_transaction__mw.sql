@@ -15,7 +15,90 @@
 
 -- Grain: one row per transaction x product x promo message x price type x line attributes (Part 1),
 -- plus one row per new loyalty member without fact-window transactions (Part 2).
-with calendar as (
+with -- Orders that redeemed at least one purchase reward (CTE CTE_Rewards in Adhoc_Transaction_MW.sql).
+-- Grain: one row per order_id.
+order_rewards as (
+
+    select distinct e.order_id
+    from {{ ref('stg_loyalty_mw__events') }} as e,
+        lateral split_to_table(e.reward_code, ',') as t
+    where e.order_id is not null
+      and e.reward_code is not null
+      and e.type = 'purchase'
+
+),
+
+promo_transactions as (
+
+    select t.*
+    from {{ ref('stg_cdp_mw__transactionsummary') }} as t
+    inner join {{ ref('int_calendar__enriched') }} as c
+        on c.date = to_date(t.transactiontimestamp)
+    -- One-year buffer, as legacy (FY2023 here vs FY2024 in the fact): the fact filters on transactiondate, this on
+    -- the timestamp date, so a line can sit in different fiscal years and must not be dropped by the inner join.
+    where c.fiscal_year >= {{ var('marketing_fact_start_fiscal_year') }} - 1
+
+),
+
+messages as (
+
+    select * from {{ ref('stg_cdp_mw__transactionitemmessagexref') }}
+
+),
+
+promo_lines as (
+
+    select
+        t.sourcetransactionitemnumber,
+        t.transactionid,
+        m.messageid,
+        count(m.messageid) over (partition by t.sourcetransactionitemnumber, t.transactionid) as promo_message_count,
+        t.salerevenue,
+        t.quantity,
+        t.costbasis,
+        t.shippingcost,
+        t.othercost,
+        t.otherrevenue,
+        t.discount,
+        t.c_loyaltypointsredeemed,
+        t.c_loyaltypointsearned,
+        t.shippingrevenue
+    from promo_transactions as t
+    left join messages as m
+        on m.sourcetransactionitemnumber = t.sourcetransactionitemnumber
+
+),
+
+-- Transaction line measures split evenly across the promo messages on the line (CTE promo_code in Adhoc_Transaction_MW.sql).
+-- Grain: one row per transaction item x promo message (one row with messageid NULL when the line has no promo).
+-- Promo allocation window starts one fiscal year before the fact window (legacy: FY2023 vs FY2024),
+-- because this model filters on the timestamp date and the fact on transactiondate.
+promo_allocated_lines as (
+
+    select
+        sourcetransactionitemnumber,
+        transactionid,
+        messageid,
+        promo_message_count,
+        iff(messageid is not null, salerevenue / promo_message_count, salerevenue) as p_salerevenue,
+        iff(messageid is not null, quantity / promo_message_count, quantity) as p_quantity,
+        iff(messageid is not null, costbasis / promo_message_count, costbasis) as p_costbasis,
+        iff(messageid is not null, shippingcost / promo_message_count, shippingcost) as p_shippingcost,
+        iff(messageid is not null, othercost / promo_message_count, othercost) as p_othercost,
+        -- NOTE legacy difference: the procedure divided the wrong column for the next five measures when a promo
+        -- message existed (copy-paste: OTHERREVENUE <- QUANTITY, DISCOUNT <- COSTBASIS, LOYALTYPOINTSREDEEMED and
+        -- LOYALTYPOINTSEARNED <- SHIPPINGCOST, SHIPPINGREVENUE <- OTHERCOST). Each measure is now divided by its own
+        -- column (design D31), so per-transaction sums reconcile to the CDP line totals.
+        iff(messageid is not null, otherrevenue / promo_message_count, otherrevenue) as p_otherrevenue,
+        iff(messageid is not null, discount / promo_message_count, discount) as p_discount,
+        iff(messageid is not null, c_loyaltypointsredeemed / promo_message_count, c_loyaltypointsredeemed) as pc_loyaltypointsredeemed,
+        iff(messageid is not null, c_loyaltypointsearned / promo_message_count, c_loyaltypointsearned) as pc_loyaltypointsearned,
+        iff(messageid is not null, shippingrevenue / promo_message_count, shippingrevenue) as p_shippingrevenue
+    from promo_lines
+
+),
+
+calendar as (
 
     select * from {{ ref('int_calendar__enriched') }}
 
@@ -97,7 +180,8 @@ lines as (
         md5(t.mastercustomerid || t.transactiondate) as loyalty_key,
         to_number(to_varchar(t.transactiondate, 'YYYYMMDD')) as transaction_date,
         t.organizationid as organization_id,
-        p.product_hash as product_id,
+        -- Legacy hashed the left-joined (blank) attributes when the product is missing; same constant key here.
+        coalesce(p.product_hash, {{ legacy_hash_key(['null', 'null', 'null', "'No'", 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null'], trailing='') }}) as product_id,
         t.transactionid as transaction_id,
         case t.c_fpmditem when 'F' then 'Full Price' when 'P' then 'Promotion' when 'M' then 'Markdown' end as price_type,
         k.customer_id as master_customer_key,
@@ -152,8 +236,9 @@ lines as (
         {{ legacy_hash_key(['pay.payment_methods'], trailing='') }} as hash_key_payment,
         {{ legacy_hash_key(["coalesce(z.zip, iff(os.type = 'Physical', os.zip, null))"], trailing='') }} as hash_key_geography
     from transactions as t
-    inner join {{ ref('int_transaction_lines_mw__allocated_to_promos') }} as pcd
+    inner join promo_allocated_lines as pcd
         on pcd.sourcetransactionitemnumber = t.sourcetransactionitemnumber
+       -- NOTE legacy difference: legacy joined on the item number only; transactionid prevents cross-transaction fan-out.
        and pcd.transactionid = t.transactionid
     inner join keys as k
         on k.mastercustomerid = t.mastercustomerid
@@ -162,7 +247,7 @@ lines as (
     -- NOTE legacy difference: products joined every category (row fan-out); one primary category per product (D14).
     left join {{ ref('int_product_attributes_mw__hashed') }} as p
         on p.source_id = t.productid
-    left join {{ ref('int_loyalty_reward_events_mw__aggregated_to_orders') }} as r
+    left join order_rewards as r
         on r.order_id = t.transactionid
     left join customers as c
         on c.mastercustomerid = t.mastercustomerid

@@ -18,15 +18,104 @@ with coupons as (
 
 ),
 
-reward_events as (
+events as (
 
-    select * from {{ ref('int_loyalty_reward_events_mw__split_to_codes') }}
+    select * from {{ ref('stg_loyalty_mw__events') }}
+    where order_id is not null
+      and type = 'purchase'
 
 ),
 
+reward_codes as (
+
+    select distinct
+        e.order_id,
+        e.external_customer_id,
+        e.loyalty_customer_id,
+        e.transaction_date,
+        trim(t.value) as reward_code,
+        null::varchar as pos_code
+    from events as e,
+        lateral split_to_table(e.reward_code, ',') as t
+    where e.reward_code is not null
+
+),
+
+offer_codes as (
+
+    -- Offer codes and POS codes are paired by list position (D39).
+    select distinct
+        e.order_id,
+        e.external_customer_id,
+        e.loyalty_customer_id,
+        e.transaction_date,
+        trim(t.value) as reward_code,
+        trim(l.value) as pos_code
+    from events as e,
+        lateral split_to_table(e.offers_redeemed, ',') as t,
+        lateral split_to_table(e.offer_pos_code, ',') as l
+    where t.index = l.index
+      and trim(t.value) is not null
+
+),
+
+-- Purchase reward / offer codes per order (CTE ALL_REWARD in MADEWELL COUPON STATS AND USAGE.sql).
+-- Grain: order_id x loyalty account x reward_code x pos_code.
+reward_events as (
+
+    select * from reward_codes
+    union
+    select * from offer_codes
+
+),
+
+transactions as (
+
+    select * from {{ ref('stg_cdp_mw__transactionsummary') }}
+    where subtype in ('Shipped', 'Demand')
+      and transactiontimestampfk >= {{ var('coupon_demand_start_date_id_mw') }}
+
+),
+
+calendar as (
+
+    select id, date, fiscal_year, fiscal_week from {{ ref('int_calendar__enriched') }}
+
+),
+
+-- Demand / shipped Madewell transactions aggregated to order (CTE DMD_TRANS in MADEWELL COUPON STATS AND USAGE.sql).
+-- Grain: one row per transactionid (plus the order-level attributes it is grouped by).
+-- NOTE legacy difference: legacy inner-joined CUSTOMERSUMMARY, ORGANIZATIONSUMMARY and RPT."ORGANIZATION SUMMARY",
+-- silently dropping orders without a match; these are left joins now (design D37, as in the Passport procedure).
 demand as (
 
-    select * from {{ ref('int_demand_transactions_mw__aggregated_to_orders') }}
+    select
+        ts.transactionid,
+        ts.mastercustomerid,
+        substr(ts.c_loyaltyflag, 5) as loyalty_id,
+        ts.c_loyaltytier,
+        ts.transactiontimestampfk as transaction_date_id,
+        case when o.type = 'Digital' then 'Direct' when o.type = 'Physical' then 'Retail' end as channel,
+        o.c_brand,
+        o.id as organization_id,
+        -- NOTE legacy difference: employee status as of the transaction date (design D08); legacy used
+        -- c_employeeflag = 'Y' AND end date not null.
+        iff(c.c_employeeflag = 'Y'
+            and date(c.c_employeestartdate) <= t.date
+            and (c.c_employeeenddate is null or date(c.c_employeeenddate) >= t.date), 1, 0) as employee_flag,
+        case ts.c_statustype when 'New' then 1 when 'Continuing' then 2 when 'Reactivated' then 3 end as status_type,
+        sum(ts.salerevenue) as salerevenue,
+        sum(ts.quantity) as quantity,
+        sum(ts.costbasis) as costbasis,
+        max(ts.c_rewardsredeemed) as rewards
+    from transactions as ts
+    left join calendar as t
+        on t.id = ts.transactiontimestampfk
+    left join {{ ref('stg_cdp_mw__customersummary') }} as c
+        on c.mastercustomerid = ts.mastercustomerid
+    left join {{ ref('stg_cdp_mw__organizationsummary') }} as o
+        on o.id = ts.organizationid
+    group by all
 
 ),
 
@@ -35,12 +124,6 @@ tiers as (
 
     select loyalty_id, loyalty_tier, fiscalyear, fiscalweek
     from {{ ref('int_loyalty_tiers_mw__ranked_by_loyalty_id') }}
-
-),
-
-calendar as (
-
-    select id, date, fiscal_year, fiscal_week from {{ ref('int_calendar__enriched') }}
 
 ),
 
@@ -166,7 +249,7 @@ without_transaction as (
         null::float as rewards_amount,
         null::varchar as transaction_id
     from coupons as c
-    left join calendar as rd
+    inner join calendar as rd  -- legacy: inner join (coupons without a redeem date are dropped)
         on rd.id = c.redeemed_date_id
     left join tiers as csu
         on csu.loyalty_id = c.external_customer_id

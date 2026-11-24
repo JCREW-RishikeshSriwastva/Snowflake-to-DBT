@@ -7,7 +7,8 @@
 {{
     config(
         materialized='incremental',
-        incremental_strategy='append',
+        incremental_strategy='delete+insert',
+        unique_key='date',
         full_refresh=false,
         on_schema_change='append_new_columns'
     )
@@ -39,7 +40,7 @@ week_ends as (
 -- The snapshot taken the day after a fiscal week end represents that week's tier.
 -- NOTE legacy difference: legacy only inserted when snapshot_date = CURRENT_DATE, so a week was lost
 -- whenever the job did not run on that exact day. Here every week-end snapshot newer than the loaded
--- history is appended; the date watermark makes re-runs idempotent (no duplicate weeks).
+-- history is loaded; delete+insert on date makes re-runs idempotent (no duplicate weeks).
 select distinct
     s.top_tier_name,
     s.external_customer_id,
@@ -51,8 +52,9 @@ select distinct
     {{ loyalty_tier_sort('s.top_tier_name', 'mw') }} as tier_sort
 from snapshots as s
 inner join week_ends as w
-    on s.snapshot_date = dateadd(day, 1, w.date)
+    on s.snapshot_date::date = dateadd(day, 1, w.date)
 {% if is_incremental() %}
-where w.date > (select coalesce(max(date), '1900-01-01'::date) from {{ this }})
-  and s.snapshot_date > (select coalesce(max(date), '1900-01-01'::date) from {{ this }})
+-- Reprocess the latest loaded week (>=) so rows loaded after the previous run are picked up.
+
+  and s.snapshot_date::date > (select coalesce(max(date), '1900-01-01'::date) from {{ this }})
 {% endif %}

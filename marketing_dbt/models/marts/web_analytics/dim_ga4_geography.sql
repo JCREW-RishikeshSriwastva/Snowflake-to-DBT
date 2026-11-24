@@ -1,14 +1,14 @@
 -- GA4 session geography dimension (replaces the "Dim Geographic" statement of USP_POPULATE_GA4 -> rpt."Dim Geographic").
--- Grain: one row per id (ga4_geo_key). NULL and '' give the same key and are shown as '(not set)' (design D43).
+-- Grain: one row per id (ga4_geo_key). Labels are the raw GA4 values, as in legacy.
 -- NOTE legacy difference: key is the separator-safe multi-argument HASH (ga4_geo_key, design D42).
 with sessions as (
 
     select distinct
-        coalesce(nullif(geo_city, ''), '(not set)') as city,
-        coalesce(nullif(geo_metro, ''), '(not set)') as metro,
-        coalesce(nullif(geo_region, ''), '(not set)') as region,
-        coalesce(nullif(geo_country, ''), '(not set)') as country,
-        coalesce(nullif(geo_continent, ''), '(not set)') as continent,
+        geo_city as city,
+        geo_metro as metro,
+        geo_region as region,
+        geo_country as country,
+        geo_continent as continent,
         {{ ga4_geo_key() }} as id
     from {{ ref('stg_ga4__dim_session_jc') }}
 

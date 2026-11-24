@@ -2,21 +2,160 @@
 -- RPT."PASSPORT COUPON STATS AND USAGE"). Union of coupons used on the new loyalty platform (purchase events),
 -- coupons used before var('legacy_loyalty_reward_cutoff') (T_LOY_TRANS_REWARDS) and coupons without a transaction.
 -- Grain: one row per coupon code x transaction_id (transaction_id NULL for coupons without a transaction).
-with coupons as (
+with customers as (
+
+    select distinct
+        cs.mastercustomerid,
+        cs.c_plccpartnerid,
+        cs.c_cobrandpartnerid,
+        c.c_loyaltyid as loyaltyid,
+        cs.c_plccflag,
+        cs.c_cobrandflag
+    from {{ ref('stg_cdp_jc__customersummary') }} as cs
+    left join {{ ref('stg_cdp_jc__mastercustomer') }} as mc
+        on mc.mastercustomerid = cs.mastercustomerid
+    left join {{ ref('stg_cdp_jc__customer') }} as c
+        on c.id = mc.customerid
+    where c.c_loyaltyid is not null
+
+),
+
+identities as (
+
+    select * from {{ ref('stg_jccc__identities') }}
+
+),
+
+-- J.Crew credit card (PLCC / co-brand) identities mapped to CDP_JC master customers
+-- (CTE MAP_CUST in PASSPORT COUPON STATS AND USAGE.sql). Grain: mastercustomerid x loyalty id.
+jccc_identities as (
+
+    select distinct c.mastercustomerid, i.external_customer_id, c.c_plccflag, c.c_cobrandflag
+    from identities as i
+    inner join customers as c
+        on c.c_plccpartnerid = i.identity_value
+       and c.loyaltyid = i.external_customer_id
+    where i.identity_type = 'plcc'
+
+    union
+
+    select distinct c.mastercustomerid, i.external_customer_id, c.c_plccflag, c.c_cobrandflag
+    from identities as i
+    inner join customers as c
+        on c.c_cobrandpartnerid = i.identity_value
+       and c.loyaltyid = i.external_customer_id
+    where i.identity_type = 'cob'
+
+),
+
+coupons as (
 
     select distinct * from {{ ref('stg_loyalty_jc__coupons') }}
 
 ),
 
-reward_events as (
+events as (
 
-    select * from {{ ref('int_loyalty_reward_events_jc__split_to_codes') }}
+    select * from {{ ref('stg_loyalty_jc__events') }}
+    where order_id is not null
+      and type = 'purchase'
 
 ),
 
+reward_codes as (
+
+    select distinct
+        e.order_id,
+        e.external_customer_id,
+        e.loyalty_customer_id,
+        e.transaction_date,
+        trim(t.value) as reward_code,
+        'transactional_reward1' as pos_code,
+        e.tier_at_event
+    from events as e,
+        lateral split_to_table(e.reward_code, ',') as t
+    where e.reward_code is not null
+
+),
+
+offer_codes as (
+
+    -- Offer codes and POS codes are paired by list position (D39).
+    select distinct
+        e.order_id,
+        e.external_customer_id,
+        e.loyalty_customer_id,
+        e.transaction_date,
+        trim(t.value) as reward_code,
+        trim(l.value) as pos_code,
+        e.tier_at_event
+    from events as e,
+        lateral split_to_table(e.offers_redeemed, ',') as t,
+        lateral split_to_table(e.offer_pos_code, ',') as l
+    where t.index = l.index
+      and trim(t.value) is not null
+
+),
+
+-- Purchase reward / offer codes per order (CTE ALL_REWARD in PASSPORT COUPON STATS AND USAGE.sql).
+-- Grain: order_id x loyalty account x reward_code x pos_code.
+reward_events as (
+
+    select * from reward_codes
+    union all
+    select * from offer_codes
+
+),
+
+transactions as (
+
+    select * from {{ ref('stg_cdp_jc__transactionsummary') }}
+    where subtype in ('Shipped', 'Demand')
+
+),
+
+calendar as (
+
+    select id, date, fiscal_year, fiscal_week from {{ ref('int_calendar__enriched') }}
+
+),
+
+-- Demand / shipped J.Crew + Factory transactions aggregated to order (CTE DMD_TRANS in PASSPORT COUPON STATS AND USAGE.sql).
+-- Grain: one row per transactionid (plus the order-level attributes it is grouped by).
 demand as (
 
-    select * from {{ ref('int_demand_transactions_jc__aggregated_to_orders') }}
+    select
+        ts.transactionid,
+        ts.mastercustomerid,
+        ts.c_loyaltyflag,
+        ts.c_loyaltytier,
+        t.id as transaction_date_id,
+        o.type as channel,
+        o.c_brand,
+        o.id as organization_id,
+        -- NOTE legacy difference: legacy flagged customers with c_employeeflag = 'Y' AND an employee end date
+        -- (i.e. former employees). Employee status is now evaluated as of the transaction date (design D08),
+        -- the same rule fct_transaction uses for "Employee Status at Transaction".
+        iff(c.c_employeeflag = 'Y'
+            and date(c.c_employeestartdate) <= t.date
+            and (c.c_employeeenddate is null or date(c.c_employeeenddate) >= t.date), 1, 0) as employee_flag,
+        ts.c_statustypebrand,
+        -- D07: accept both 'Y' and numeric tender codes (legacy compared varchar flags to 1/3 and 1).
+        (ts.c_plccflag = 'Y' or try_to_number(ts.c_plccflag) in (1, 3)) as is_plcc_tender,
+        (ts.c_cobrandflag = 'Y' or try_to_number(ts.c_cobrandflag) = 1) as is_cobrand_tender,
+        sum(ts.salerevenue) as salerevenue,
+        sum(ts.quantity) as quantity,
+        sum(ts.costbasis) as costbasis,
+        max(ts.c_rewardsredeemed) as rewards
+    from transactions as ts
+    inner join calendar as t
+        on t.date = date(ts.transactiondate)
+    left join {{ ref('stg_cdp_jc__customersummary') }} as c
+        on c.mastercustomerid = ts.mastercustomerid
+    left join {{ ref('stg_cdp_jc__organizationsummary') }} as o
+        on o.id = ts.organizationid
+    where t.fiscal_year >= {{ var('coupon_demand_start_fiscal_year') }}
+    group by all
 
 ),
 
@@ -28,7 +167,7 @@ cardholders as (
         external_customer_id,
         max(mastercustomerid) as mastercustomerid,
         max(c_plccflag = 'Y' or c_cobrandflag = 'Y') as is_cardholder
-    from {{ ref('int_jccc_identities__mapped_to_customers') }}
+    from jccc_identities
     group by external_customer_id
 
 ),
@@ -41,14 +180,9 @@ tiers as (
 
 ),
 
-calendar as (
-
-    select id, date, fiscal_year, fiscal_week from {{ ref('int_calendar__enriched') }}
-
-),
-
 legacy_rewards as (
 
+    -- NOTE legacy difference: legacy DISTINCT also included distr_chan and brand, repeating the join (inflated sums).
     select distinct rewards, transactionid, tier
     from {{ ref('stg_loyalty_jc__trans_rewards') }}
     where brand <> 'MW'

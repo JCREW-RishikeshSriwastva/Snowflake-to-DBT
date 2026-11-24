@@ -1,24 +1,6 @@
 version: 2
 
 models:
-  - name: int_customer_demographics_jc__deduplicated
-    description: "TransUnion demographics per master customer (CTE demographic in Adhoc Customer.sql). Grain: one row per mastercustomerid (row with most populated attributes wins; legacy DISTINCT could duplicate)."
-    columns:
-      - name: mastercustomerid
-        description: "Grain key."
-        data_tests:
-          - not_null
-          - unique
-
-  - name: int_customer_demographics_mw__deduplicated
-    description: "TransUnion demographics per master customer (CTE demographic in Adhoc_Customer_MW.sql). Grain: one row per mastercustomerid (row with most populated attributes wins; legacy DISTINCT could duplicate)."
-    columns:
-      - name: mastercustomerid
-        description: "Grain key."
-        data_tests:
-          - not_null
-          - unique
-
   - name: int_customer_loyalty_signups_jc__deduplicated
     description: "Loyalty sign-up attributes per J.Crew/Factory master customer (customer_summary / CUSTOMERSUMMARY CTEs of Adhoc Customer.sql and Adhoc_Transaction.sql): online enrollment (Direct, bot-filtered sign-up date) else active retail loyalty member (Retail). Grain: one row per CDP_JC CUSTOMERSUMMARY master customer."
     columns:
@@ -30,46 +12,6 @@ models:
 
   - name: int_customer_loyalty_signups_mw__deduplicated
     description: "Loyalty sign-up attributes per Madewell master customer (customer_summary / customersummary CTEs of Adhoc_Customer_MW.sql and Adhoc_Transaction_MW.sql). Grain: one row per CDP CUSTOMERSUMMARY master customer."
-    columns:
-      - name: mastercustomerid
-        description: "Grain key."
-        data_tests:
-          - not_null
-          - unique
-
-  - name: int_loyalty_enrollments_jc__bot_flagged
-    description: "Online loyalty enrollments since var('loyalty_snapshot_start_fiscal_year') up to the last completed fiscal week, flagged for bot sign-ups. Built once for dim_customer__jc and fct_transaction__jc (CTEs loyalty_signups / *_welcome_bounces / enrollments / bot_enrollment_week in Adhoc Customer.sql and Adhoc_Transaction.sql). Grain: one row per active online loyalty account (external_customer_id)."
-    columns:
-      - name: external_customer_id
-        description: "Grain key."
-        data_tests:
-          - not_null
-          - unique:
-              config:
-                severity: "warn"
-
-  - name: int_loyalty_enrollments_mw__bot_flagged
-    description: "Online loyalty enrollments since var('loyalty_snapshot_start_fiscal_year') up to the last completed fiscal week, flagged for bot sign-ups. Built once for dim_customer__mw and fct_transaction__mw (CTEs loyalty_signups / *_welcome_bounces / enrollments / bot_enrollment_week in Adhoc_Customer_MW.sql and Adhoc_Transaction_MW.sql). Grain: one row per active online loyalty account (external_customer_id)."
-    columns:
-      - name: external_customer_id
-        description: "Grain key."
-        data_tests:
-          - not_null
-          - unique:
-              config:
-                severity: "warn"
-
-  - name: int_sfmc_opt_ins_jc__aggregated_to_customers
-    description: "SFMC (Salesforce contact) J.Crew / Factory email opt-in per CDP_JC master customer (CTE SFMC_OPT_IN, Adhoc Customer.sql). Grain: one row per mastercustomerid."
-    columns:
-      - name: mastercustomerid
-        description: "Grain key."
-        data_tests:
-          - not_null
-          - unique
-
-  - name: int_sfmc_opt_ins_mw__aggregated_to_customers
-    description: "SFMC (Salesforce contact) Madewell email opt-in per CDP master customer (CTE SFMC_OPT_IN, Adhoc_Customer_MW.sql). Grain: one row per mastercustomerid."
     columns:
       - name: mastercustomerid
         description: "Grain key."
