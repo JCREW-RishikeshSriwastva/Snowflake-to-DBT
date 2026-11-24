@@ -75,7 +75,7 @@ sources (_src_*.yml) -> staging (views) -> intermediate (views) -> marts (tables
 | mastercustomer_ids | `RPT.mastercustomer_ids` | `dim_master_customer_key` |
 | Organization ADHOC | `"Organization ADHOC"` | `dim_organization` |
 | Product | `RPT."Product"` | `dim_marketing_product` |
-| Transaction - Attributes / Geography / JCC / Loyalty / Status Type | `RPT."Transaction - * Adhoc"` | `dim_transaction_attributes`, `_payment_method`, `_geography`, `_jccc`, `_loyalty`, `_status_type`, `_status_type_brand` |
+| Transaction - Attributes / Geography / JCC / Loyalty / Status Type | `RPT."Transaction - * Adhoc"` | `dim_transaction_attributes`, `_payment_method`, `_geography`, `_jccc`, `_loyalty`, `_status_type`, `_status_type_all`, `_status_type_brand` |
 
 ## Open items
 

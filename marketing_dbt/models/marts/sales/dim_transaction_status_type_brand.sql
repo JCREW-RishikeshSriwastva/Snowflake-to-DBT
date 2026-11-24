@@ -1,6 +1,7 @@
--- Brand-split status type dimension (new, design D20). Resolves fct_transaction__jc.hash_key_status_type
--- (JCFA / J.Crew / Factory status) and fct_transaction__mw.hashkey_statustype_mw, which had no legacy dimension
--- (the MW procedure's return message names RPT."Transaction - Status_Type MW" but never creates it).
+-- Brand-split status type dimension (design D20). The JCFA rows replace USP_POPULATE_TRANSACTION_STATUS_TYPE_ADHOC ->
+-- RPT."Transaction - Status_Type" (validated: identical to the live table). The MW rows resolve
+-- fct_transaction__mw.hashkey_statustype_mw, which has no live legacy table (RPT."Transaction - Status_Type MW" is
+-- no longer rebuilt).
 -- Grain: one row per hash_key_status_type.
 with jc as (
 

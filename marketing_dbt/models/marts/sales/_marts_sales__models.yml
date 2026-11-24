@@ -57,7 +57,7 @@ models:
             severity: error
 
   - name: dim_transaction_status_type
-    description: "Customer status type junk dimension (replaces USP_POPULATE_TRANSACTION_STATUS_TYPE_FINAL_ADHOC -> RPT.\"Transaction - Status Type\"). MW uses C_STATUSTYPE*, J.Crew/Factory the brand-level C_STATUSTYPEBRAND*. Grain: one row per hashkey_statustype."
+    description: "Customer status type junk dimension (replaces USP_POPULATE_TRANSACTION_STATUS_TYPE_FINAL_ADHOC -> RPT.\"Transaction - Status Type Final\"). MW uses C_STATUSTYPE*, J.Crew/Factory the brand-level C_STATUSTYPEBRAND*. Grain: one row per hashkey_statustype."
     columns:
       - name: hashkey_statustype
         description: "Grain key."
@@ -65,8 +65,17 @@ models:
           - not_null
           - unique
 
+  - name: dim_transaction_status_type_all
+    description: "Customer status type junk dimension with numeric sort codes 1 = New, 2 = Continuing, 3 = Reactivated (replaces USP_POPULATE_TRANSACTION_STATUS_TYPE_ALL_ADHOC -> RPT.\"Transaction - Status Type All\"). Grain: one row per hashkey_statustypeall."
+    columns:
+      - name: hashkey_statustypeall
+        description: "Grain key."
+        data_tests:
+          - not_null
+          - unique
+
   - name: dim_transaction_status_type_brand
-    description: "Brand-split status type dimension (new, design D20). Resolves fct_transaction__jc.hash_key_status_type (JCFA / J.Crew / Factory status) and fct_transaction__mw.hashkey_statustype_mw, which had no legacy dimension (the MW procedure's return message names RPT.\"Transaction - Status_Type MW\" but never creates it). Grain: one row per hash_key_status_type."
+    description: "Brand-split status type dimension (new, design D20). The JCFA rows replace USP_POPULATE_TRANSACTION_STATUS_TYPE_ADHOC -> RPT.\"Transaction - Status_Type\" (validated: identical). The MW rows resolve fct_transaction__mw.hashkey_statustype_mw, which has no live legacy table (RPT.\"Transaction - Status_Type MW\" has not been rebuilt since June). Grain: one row per hash_key_status_type."
     columns:
       - name: hash_key_status_type
         description: "Grain key."

@@ -1,5 +1,5 @@
 -- Customer status type junk dimension (replaces USP_POPULATE_TRANSACTION_STATUS_TYPE_FINAL_ADHOC ->
--- RPT."Transaction - Status Type"). MW uses C_STATUSTYPE*, J.Crew/Factory the brand-level C_STATUSTYPEBRAND*.
+-- RPT."Transaction - Status Type Final"). MW uses C_STATUSTYPE*, J.Crew/Factory the brand-level C_STATUSTYPEBRAND*.
 -- Grain: one row per hashkey_statustype.
 with statuses as (
 
