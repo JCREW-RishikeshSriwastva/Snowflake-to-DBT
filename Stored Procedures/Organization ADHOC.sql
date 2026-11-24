@@ -24,6 +24,7 @@ BEGIN
         "Store Opened FY" NUMBER(38,0),
         STATUS VARCHAR(16777216),
         "Store Type" VARCHAR(16777216),
+        "Store Type Id" INT,
         "Type" VARCHAR(16777216),
         "Brand Sort" NUMBER(38,0),
         "Brand M&P Id" NUMBER(38,0),
@@ -35,6 +36,7 @@ BEGIN
         "Store Closed Date" DATE,
         "Store Concept" VARCHAR(16777216),
         "Store Comp Key" INT,
+        "Store Comp Indicator ID" INT,
         "Brand" VARCHAR(16777216),
         "Actual Store Type" VARCHAR(16777216),
         "Store Concept ID" INT,
@@ -61,7 +63,7 @@ BEGIN
         "Store Opened FY",
         STATUS,
         "Store Type",
-        
+        "Store Type Id",
         "Brand Sort",
         "Brand M&P Id",
         "Region",
@@ -73,6 +75,7 @@ BEGIN
         "Store Concept",
         "Type",
         "Store Comp Key",
+        "Store Comp Indicator ID",
         "Brand",
         "Actual Store Type",
         "Store Concept ID",
@@ -123,6 +126,11 @@ BEGIN
                 WHEN O.TYPE = ''Digital'' THEN ''Direct''
                 ELSE O.TYPE
             END AS "Store Type", 
+            CASE 
+                WHEN O.TYPE = ''Physical'' THEN 1
+                WHEN O.TYPE = ''Digital'' THEN 2
+                ELSE 3
+            END AS "Store Type Id",
             O.TYPE AS "Type"
         FROM CDP_JC.PUBLIC.ORGANIZATIONSUMMARY O
         LEFT JOIN RPT."Organization ADHOC" OS ON OS."Id" = O.ID
@@ -146,6 +154,11 @@ BEGIN
                 WHEN O.TYPE = ''Digital'' THEN ''Direct''
                 ELSE O.TYPE
             END AS "Store Type", 
+            CASE 
+                WHEN O.TYPE = ''Physical'' THEN 1
+                WHEN O.TYPE = ''Digital'' THEN 2
+                ELSE 3
+            END AS "Store Type Id",
             O.TYPE AS "Type"
         FROM CDP.PUBLIC.ORGANIZATIONSUMMARY O
         LEFT JOIN RPT."Organization ADHOC" OS ON OS."Id" = O.ID
@@ -165,6 +178,7 @@ BEGIN
         L."Store Opened FY",
         T.STATUS,
         T."Store Type",
+        T."Store Type Id",
         CASE 
             WHEN T."Brand Name" = ''J.Crew'' THEN 1
             WHEN T."Brand Name" = ''Factory'' THEN 2
@@ -197,6 +211,15 @@ BEGIN
             WHEN "Store Comp Indicator" = ''O'' THEN 4
             ELSE 0
         END AS "Store Comp Key",
+
+        CASE              
+            WHEN L."Store Comp Indicator" IS NULL AND T.STATUS = ''CLOSED'' THEN 3
+            WHEN L."Store Comp Indicator" = ''C'' THEN 1
+            WHEN L."Store Comp Indicator" = ''N'' THEN 2
+            WHEN L."Store Comp Indicator" = ''X'' THEN 3
+            WHEN L."Store Comp Indicator" = ''O'' THEN 4
+            ELSE 0
+        END :: INT AS "Store Comp Indicator ID",
 
         "Brand Name" AS "Brand",
 

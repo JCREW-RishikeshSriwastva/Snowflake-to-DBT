@@ -80,6 +80,7 @@ derived as (
         l.store_opened_fy,
         o.status,
         case o.type when 'Physical' then 'Retail' when 'Digital' then 'Direct' else o.type end as store_type,
+        case o.type when 'Physical' then 1 when 'Digital' then 2 else 3 end as store_type_id,
         o.type as organization_type,
         case o.brand_name when 'J.Crew' then 1 when 'Factory' then 2 when 'Madewell' then 3 end as brand_sort,
         case o.brand_name when 'J.Crew' then 2 when 'Factory' then 2 when 'Madewell' then 1 end as brand_mp_id,
@@ -88,6 +89,7 @@ derived as (
         l.district,
         l.store_opened_date,
         iff(l.store_comp_indicator is null and o.status = 'CLOSED', 'X', l.store_comp_indicator) as store_comp_indicator,
+        l.store_comp_indicator as location_comp_indicator,
         l.store_closed_date,
         l.store_concept,
         iff(o.type = 'Digital', 'Ecomm', 'Stores') as channel_type,
@@ -104,15 +106,25 @@ final as (
 
     select
         d.*,
-        -- NOTE legacy difference: legacy computed the comp key / value from the raw location indicator (so the
-        -- closed-store 'X' override never reached them) and "Channel Id" from the raw TYPE (Physical/Digital),
-        -- which never equals 'Stores'/'Ecomm' so every row got 3. Both now use the derived values (design D09).
-        case store_comp_indicator when 'C' then 1 when 'N' then 2 when 'X' then 3 when 'O' then 4 else 0 end as store_comp_key,
-        case store_comp_indicator
+        -- NOTE legacy quirks kept so the table matches the one Power BI reads (deployed USP_POPULATE_ORGANIZATION_ADHOC):
+        --  * comp key / value / indicator id come from the raw Location indicator, so a closed store whose indicator was
+        --    derived as 'X' keeps key 0 and no value (13 stores), while "Store Comp Indicator ID" does apply the override;
+        --  * "Channel Id" compares the raw TYPE (Physical / Digital) with 'Stores' / 'Ecomm', never matches, and is always 3.
+        --    Both are probably unintended; confirm with the business before changing them (design D09).
+        case location_comp_indicator when 'C' then 1 when 'N' then 2 when 'X' then 3 when 'O' then 4 else 0 end as store_comp_key,
+        case
+            when location_comp_indicator is null and status = 'CLOSED' then 3
+            when location_comp_indicator = 'C' then 1
+            when location_comp_indicator = 'N' then 2
+            when location_comp_indicator = 'X' then 3
+            when location_comp_indicator = 'O' then 4
+            else 0
+        end as store_comp_indicator_id,
+        case location_comp_indicator
             when 'C' then 'Comp Store' when 'N' then 'NSO''s' when 'X' then 'Closed Store' when 'O' then 'Upcoming Store'
         end as store_comp_value,
         case store_concept when 'Value Center' then 1 when 'Outlet' then 2 else 3 end as store_concept_id,
-        case channel_type when 'Stores' then 1 when 'Ecomm' then 2 else 3 end as channel_id
+        case organization_type when 'Stores' then 1 when 'Ecomm' then 2 else 3 end as channel_id
     from derived as d
 
 )
@@ -139,6 +151,7 @@ select
     f.store_opened_fy,
     f.status,
     f.store_type,
+    f.store_type_id,
     f.organization_type,
     f.brand_sort,
     f.brand_mp_id,
@@ -151,6 +164,7 @@ select
     f.store_concept,
     f.channel_type,
     f.store_comp_key,
+    f.store_comp_indicator_id,
     f.brand,
     f.channel_type as actual_store_type,
     f.store_concept_id,
