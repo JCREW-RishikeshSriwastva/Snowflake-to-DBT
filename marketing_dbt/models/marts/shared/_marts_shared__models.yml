@@ -3,6 +3,10 @@ version: 2
 models:
   - name: dim_ga_channel
     description: "Marketing channel dimension (replaces USP_POPULATE_GA_CHANNEL -> RPT.\"GA CHANNEL\"). Append-only: new attribute combinations get MAX(id) + RANK, existing ids never change (full_refresh=false). Seed the first run from the legacy table (CLONE); FY2023 archive tables are not read (their combinations are in the cloned history). Grain: one row per (source, channel, channel type, sub type, initiative, source initiative, campaign)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [source, channel, channel_type, channel_sub_type, initiative, source_initiative, c_campaign]
     columns:
       - name: id
         description: "Grain key."

@@ -11,7 +11,7 @@ models:
           - unique
 
   - name: dim_transaction_geography
-    description: "Transaction geography (ZIP -> DMA) dimension, both CDPs (replaces USP_POPULATE_TRANSACTION_GEOGRAPHY_ADHOC -> rpt.\"Transaction - Geography Adhoc\"): US billing-address ZIPs (Digital) and physical store ZIPs (Physical). Grain: one row per ZIP (id = hash of ZIP; physical store row wins when a ZIP appears in both)."
+    description: "Transaction geography (ZIP -> DMA) dimension, both CDPs (replaces USP_POPULATE_TRANSACTION_GEOGRAPHY_ADHOC -> rpt.\"Transaction - Geography Adhoc\"): US billing-address ZIPs (Digital) and physical store ZIPs (Physical). Grain: one row per ZIP (id = hash of ZIP; physical store row wins when a ZIP appears in both). Validated against the live table: id, DMA and country match for every ZIP; state differs for about 440 ZIPs that have several states in the address data, where the procedure's pick is arbitrary (see the model comment)."
     columns:
       - name: id
         description: "Grain key."
