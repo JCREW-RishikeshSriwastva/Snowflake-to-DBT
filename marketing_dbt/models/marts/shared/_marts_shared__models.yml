@@ -68,3 +68,11 @@ models:
         data_tests:
           - not_null
           - unique
+          # Fails when the unknown member (id 0, used by the facts for lines without a promo) is missing.
+          - dbt_utils.at_least_one:
+              config:
+                where: "id = 0"
+      - name: messageid
+        description: "Promo message id; NULL only on the unknown member and on the legacy NULL-message row."
+        data_tests:
+          - unique

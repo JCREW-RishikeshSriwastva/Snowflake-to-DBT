@@ -20,13 +20,23 @@ models:
           - unique
 
   - name: dim_transaction_jccc
-    description: "J.Crew credit card (PLCC / co-brand) tender junk dimension (replaces USP_POPULATE_TRANSACTION_JCCC_ADHOC -> RPT.\"Transaction - JCC Adhoc\"). Madewell has no JCCC columns and gets one static row. Grain: one row per hashkey_jcc."
+    description: "J.Crew credit card (PLCC / co-brand) tender junk dimension (replaces USP_POPULATE_TRANSACTION_JCC_ADHOC -> RPT.\"Transaction - JCC Adhoc\"; the older USP_POPULATE_TRANSACTION_JCCC_ADHOC in the repo is superseded). Madewell has no JCCC columns and gets one static row. Grain: one row per hashkey_jcc."
     columns:
       - name: hashkey_jcc
         description: "Grain key."
         data_tests:
           - not_null
           - unique
+      - name: jccc_card_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['None', 'PLCC', 'Co-brand', 'PLCC & Co-brand']
+      - name: jccc_flag
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Yes', 'No']
 
   - name: dim_transaction_loyalty
     description: "Transaction loyalty junk dimension, both programs (replaces USP_POPULATE_TRANSACTION_LOYALTY_ADHOC -> RPT.\"Transaction - Loyalty Adhoc\"). Madewell keys carry an 'MW' suffix in the hash so the programs never collide. Grain: one row per hashkey_loyalty."

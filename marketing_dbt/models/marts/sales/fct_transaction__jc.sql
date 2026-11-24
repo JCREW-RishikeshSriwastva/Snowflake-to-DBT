@@ -136,6 +136,12 @@ customers as (
         cs.c_employeeflag,
         cs.c_employeestartdate,
         cs.c_employeeenddate,
+        cs.c_plccflag,
+        cs.c_plccsignupdate,
+        cs.c_plccclosedate,
+        cs.c_cobrandflag,
+        cs.c_cobrandsignupdate,
+        cs.c_cobrandclosedate,
         ls.loyalty_signup_channel,
         ls.loyalty_signup_date_id,
         ls.is_jcrew,
@@ -250,14 +256,32 @@ lines as (
         -- NOTE legacy difference: legacy grouped by the raw C_LOYALTYFLAG, splitting a line set into one row per
         -- flag value before taking MAX(flag present) per transaction; the presence flag is aggregated directly.
         max(iff(t.c_loyaltyflag is null, 0, 1)) as has_loyalty_flag,
-        case c.loyalty_signup_channel when 'Direct' then 1 when 'Retail' then 2 end as loyalty_signup_channel,
+        case c.loyalty_signup_channel when 'Ecomm' then 1 when 'Stores' then 2 end as loyalty_signup_channel,
         case os.type when 'Digital' then 1 when 'Physical' then 2 end as channel_flag,
         iff(c.email = 'Unknown', 'N', 'Y') as email_capture_flag,
         t.c_statustype as jcfa_status,
         iff(os.level1code = 'JC', t.c_statustypebrand, null) as jc_status,
         iff(os.level1code = 'FA', t.c_statustypebrand, null) as fa_status,
         {{ legacy_hash_key(['pay.payment_methods'], trailing='') }} as hash_key_payment,
-        {{ legacy_hash_key(["coalesce(z.zip, iff(os.type = 'Physical', os.zip, null))"], trailing='') }} as hash_key_geography
+        {{ legacy_hash_key(["coalesce(z.zip, iff(os.type = 'Physical', os.zip, null))"], trailing='') }} as hash_key_geography,
+        -- Customer held a PLCC / co-brand card on the transaction date (deployed procedure column JCCC_CUSTOMER_FLAG).
+        case
+            when (
+                (c.c_plccflag = 'Y'
+                    and date(c.c_plccsignupdate) <= date(t.transactiondate)
+                    and (c.c_plccclosedate is null
+                        or date(c.c_plccclosedate) in ('9999-01-01', '1900-01-01')
+                        or date(t.transactiondate) < date(c.c_plccclosedate)))
+                or (c.c_cobrandflag = 'Y'
+                    and date(c.c_cobrandsignupdate) <= date(t.transactiondate)
+                    and (c.c_cobrandclosedate is null
+                        or date(c.c_cobrandclosedate) in ('9999-01-01')
+                        or date(t.transactiondate) < date(c.c_cobrandclosedate)))
+            ) then 1
+            else 0
+        end as jccc_customer_flag,
+        t.c_plccflag as txn_plccflag,
+        t.c_cobrandflag as txn_cobrandflag
     from transactions as t
     -- NOTE legacy difference: customer attributes were inner-joined (transactions of customers missing from the
     -- customer CTE were dropped); left join as in the MW procedure (design D34).
@@ -347,7 +371,14 @@ transaction_rows as (
         l.channel_flag,
         l.email_capture_flag,
         l.hash_key_payment,
-        l.hash_key_geography
+        l.hash_key_geography,
+        l.jccc_customer_flag,
+        -- 1 = paid with the card (PLCC flag 1/3 or co-brand flag 1 on the line), 2 = cardholder who did not, 0 = not a cardholder.
+        case
+            when l.jccc_customer_flag = 1 and (l.txn_plccflag in ('1', '3') or l.txn_cobrandflag = '1') then 1
+            when l.jccc_customer_flag = 1 then 2
+            else 0
+        end as jccc_tender_flag
     from lines as l
     left join {{ ref('dim_ga_channel') }} as ga
         on ga.source = l.mkt_source
@@ -416,11 +447,13 @@ customer_only_rows as (
         null::number as min_loyalty_signup_date,
         null::number as max_loyalty_signup_date,
         null::number as c_loyaltyflag,
-        case c.loyalty_signup_channel when 'Direct' then 1 when 'Retail' then 2 end as loyalty_signup_channel,
+        case c.loyalty_signup_channel when 'Ecomm' then 1 when 'Stores' then 2 end as loyalty_signup_channel,
         null::number as channel_flag,
         iff(c.email = 'Unknown', 'N', 'Y') as email_capture_flag,
         {{ legacy_hash_key(['null'], trailing='') }} as hash_key_payment,
-        {{ legacy_hash_key(['null'], trailing='') }} as hash_key_geography
+        {{ legacy_hash_key(['null'], trailing='') }} as hash_key_geography,
+        null::number as jccc_customer_flag,
+        null::number as jccc_tender_flag
     from customers as c
     inner join keys as k
         on k.mastercustomerid = c.mastercustomerid

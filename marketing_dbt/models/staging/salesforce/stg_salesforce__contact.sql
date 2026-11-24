@@ -20,7 +20,6 @@ renamed as (
         _fivetran_deleted as fivetran_deleted,
         _fivetran_synced as fivetran_synced
     from source
-    where coalesce(_fivetran_deleted, false) = false
 
 )
 

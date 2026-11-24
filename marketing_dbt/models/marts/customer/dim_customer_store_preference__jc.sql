@@ -1,6 +1,6 @@
--- J.Crew / Factory store-preference junk dimension referenced by dim_customer__jc.store_hash_key.
--- The JCFA procedure's return message names RPT."Customer - Store Preference" but its body never builds it;
--- this model follows the MW statement and the dim_customer_store_preference design. Grain: one row per store_hash_key.
+-- J.Crew / Factory store-preference junk dimension referenced by dim_customer__jc.store_hash_key
+-- (replaces the second statement of USP_POPULATE_ADHOC_CUSTOMER -> RPT."Customer - Store Preference ADHOC").
+-- Grain: one row per distinct attribute combination (legacy SELECT DISTINCT).
 with customersummary as (
 
     select * from {{ ref('stg_cdp_jc__customersummary') }}

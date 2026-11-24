@@ -195,6 +195,8 @@ final as (
         iff(jc_emailable = 'Y', 1, 2) as jc_emailable_sort,
         iff(fa_emailable = 'Y', 1, 2) as fa_emailable_sort,
         iff(suspect_flag = 'Yes', 1, 2) as suspect_flag_sort,
+        case when ls.is_jcrew = 1 then 'J.Crew' when ls.is_factory = 1 then 'Factory' end as enrollment_brand,
+        case when ls.is_jcrew = 1 then 1 when ls.is_factory = 1 then 2 end as enrollment_brand_sort,
         md5(
             coalesce(to_char(cs.closeststore), '') || '|' || coalesce(to_char(cs.c_closeststorefa), '') || '|'
             || coalesce(to_char(cs.c_closeststorejc), '') || '|' || coalesce(to_char(cs.closeststoredistancegroup), '') || '|'

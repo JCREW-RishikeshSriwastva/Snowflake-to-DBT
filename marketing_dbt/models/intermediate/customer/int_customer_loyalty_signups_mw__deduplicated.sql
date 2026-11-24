@@ -152,10 +152,10 @@ latest_online_enrollment as (
 select
     cs.mastercustomerid,
     e.mastercustomerid is not null as is_online_enrollment,
-    -- Customer dimension label: online enrollment -> Direct, POS sign-up -> Retail.
+    -- Customer dimension label as in the deployed procedure: online enrollment -> Ecomm, POS sign-up -> Stores.
     case
-        when e.mastercustomerid is not null then 'Direct'
-        when cs.c_loyaltysignupchannel = 'POS' then 'Retail'
+        when e.mastercustomerid is not null then 'Ecomm'
+        when cs.c_loyaltysignupchannel = 'POS' then 'Stores'
     end as loyalty_signup_channel,
     -- Transaction fact code: online enrollment -> ECOMM, else the CDP sign-up channel (ECOMM / POS).
     iff(e.mastercustomerid is not null, 'ECOMM', cs.c_loyaltysignupchannel) as loyalty_signup_channel_code,

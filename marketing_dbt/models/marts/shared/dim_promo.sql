@@ -84,3 +84,11 @@ select
     iff(messageid is null, 0, rank() over (order by messageid nulls first) - 1) as id
     {% endif %}
 from new_records
+
+{% if is_incremental() %}
+-- The facts map lines without a promo to id 0, so the unknown member must exist even when this table was seeded from
+-- the legacy RPT."DIM PROMO" (which has none). Added once; nothing is added when id 0 is already present.
+union all
+select null as messageid, 'Unknown' as promo_group, 0 as id
+where not exists (select 1 from {{ this }} where id = 0)
+{% endif %}

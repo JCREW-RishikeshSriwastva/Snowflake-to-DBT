@@ -192,8 +192,9 @@ retail_members as (
 select
     cs.mastercustomerid,
     case
-        when e.mastercustomerid is not null then 'Direct'
-        when rm.external_customer_id is not null then 'Retail'
+        -- Labels as in the deployed USP_POPULATE_ADHOC_CUSTOMER (repo copy still says Direct / Retail).
+        when e.mastercustomerid is not null then 'Ecomm'
+        when rm.external_customer_id is not null then 'Stores'
     end as loyalty_signup_channel,
     case
         when e.mastercustomerid is not null then e.enrolled_at::date

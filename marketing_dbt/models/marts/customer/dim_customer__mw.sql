@@ -192,6 +192,8 @@ final as (
         null::number as jc_emailable_sort,
         null::number as fa_emailable_sort,
         iff(suspect_flag = 'Yes', 1, 2) as suspect_flag_sort,
+        case when ls.loyalty_signup_date_id is not null then 'Madewell' end as enrollment_brand,
+        case when ls.loyalty_signup_date_id is not null then 3 end as enrollment_brand_sort,
         md5(
             'MW' || '|' || coalesce(to_char(cs.closeststore), '') || '|'
             || coalesce(to_char(cs.closeststoredistancegroup), '') || '|' || coalesce(to_char(cs.primarystore), '')
