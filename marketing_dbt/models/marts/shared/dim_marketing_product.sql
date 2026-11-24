@@ -1,8 +1,7 @@
--- Marketing product dimension (replaces USP_POPULATE_PRODUCT_ADHOC -> rpt."Product").
+-- Marketing product dimension (replaces USP_POPULATE_ADHOC_PRODUCT -> RPT."Adhoc Product", the table Power BI reads;
+-- the older USP_POPULATE_PRODUCT_ADHOC -> RPT."Product" in the repo is J.Crew-only and no longer rebuilt).
 -- Grain: one row per product hash id. J.Crew/Factory (CDP_JC + GA4-only items) and Madewell rows are kept apart by
 -- brand; the same hash expression feeds fct_transaction__{jc,mw} and the GA4 facts.
--- NOTE legacy difference: Madewell products were missing from the legacy table although fct_transaction__mw keys
--- reference them; they are added from CDP.PUBLIC.PRODUCTSUMMARY (design D13).
 with products as (
 
     select * from {{ ref('int_product_attributes_jc__unioned') }}
@@ -22,6 +21,7 @@ select
     pattern,
     price_position,
     brand,
+    case brand when 'J.Crew' then 1 when 'Factory' then 2 when 'Madewell' then 3 end as brand_sort,
     product_style,
     concat(parent_product_id, ' - ', product_style) as style_id_name,
     sustainability,

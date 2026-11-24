@@ -24,7 +24,7 @@ models:
           - unique
 
   - name: dim_marketing_product
-    description: "Marketing product dimension (replaces USP_POPULATE_PRODUCT_ADHOC -> rpt.\"Product\"). Grain: one row per product hash id. J.Crew/Factory (CDP_JC + GA4-only items) and Madewell rows are kept apart by brand; the same hash expression feeds fct_transaction__{jc,mw} and the GA4 facts. reference them; they are added from CDP.PUBLIC.PRODUCTSUMMARY (design D13)."
+    description: "Marketing product dimension (replaces USP_POPULATE_ADHOC_PRODUCT -> RPT.\"Adhoc Product\", the table Power BI reads; the older J.Crew-only RPT.\"Product\" is no longer rebuilt). Grain: one row per product hash id. J.Crew/Factory (CDP_JC + GA4-only items) and Madewell rows are kept apart by brand; the same hash expression feeds fct_transaction__{jc,mw} and the GA4 facts. reference them; they are added from CDP.PUBLIC.PRODUCTSUMMARY (design D13)."
     columns:
       - name: id
         description: "Grain key."

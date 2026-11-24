@@ -51,7 +51,8 @@ ga_items as (
     -- GA4 style fallback, filtered to materials that contain their style id (design D15: always filtered).
     select
         material_id,
-        min(style_id) as style_id
+        min(style_id) as style_id,
+        boolor_agg(coalesce(is_missing_in_cdp, false)) as is_missing_in_cdp
     from {{ ref('stg_ga4__dim_item_jc') }}
     where material_id like '%' || style_id || '%'
     group by material_id
@@ -92,8 +93,8 @@ cdp_products as (
 
 ga_only_items as (
 
-    -- NOTE legacy difference: legacy added only items flagged is_missing_in_cdp = TRUE; every GA4 item that is
-    -- absent from CDP is added now so all GA4 product keys resolve (design D15).
+    -- As in USP_POPULATE_ADHOC_PRODUCT: only GA4 items flagged is_missing_in_cdp = TRUE are added. GA4 items that are
+    -- absent from CDP but not flagged get no product row, so a few GA4 fact keys may not resolve (same as legacy).
     select
         'ga4' as product_source,
         g.material_id as source_id,
@@ -117,7 +118,8 @@ ga_only_items as (
         null as level5name,
         {{ legacy_hash_key(['g.style_id', "''", "''", "'No'", "''", "''", "''", "''", "''", "''", "''", "''", "''", "''", "''", "''", "''", "''"], trailing='') }} as product_hash
     from ga_items as g
-    where not exists (select 1 from products as p where p.id = g.material_id)
+    where g.is_missing_in_cdp
+      and not exists (select 1 from products as p where p.id = g.material_id)
 
 )
 

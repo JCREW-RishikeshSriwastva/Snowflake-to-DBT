@@ -56,7 +56,8 @@ select
     p.c_occasion as occasion,
     p.c_pattern as pattern,
     p.c_priceposition as price_position,
-    'Madewell' as brand,
+    -- Legacy: only products whose CDP brand name is MADEWELL get a brand; the ~2,800 with a NULL brand name stay blank.
+    case when p.brandname = 'MADEWELL' then 'Madewell' end as brand,
     p.description as product_style,
     p.c_sustainability as sustainability,
     p.color as color_id,
