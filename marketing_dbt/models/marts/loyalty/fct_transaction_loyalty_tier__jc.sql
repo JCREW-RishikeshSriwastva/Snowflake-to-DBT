@@ -47,17 +47,64 @@ by_quarter as (
 
 ),
 
+fixed_year_snapshots as (
+
+    -- NOTE legacy match: legacy takes the FY2024 / FY2025 year tier from two hardcoded loyalty snapshot dates
+    -- (var jc_year_tier_snapshot_dates) instead of the fiscal year-end week. 2025-01-26 is a week BEFORE the real
+    -- FY2024 year end (2025-02-01); kept to match the deployed procedure until the business confirms the rule.
+    select
+        w.mastercustomerid,
+        w.fiscalyear,
+        w.loyalty_tier
+    from (
+        select *
+        from (
+            select
+                mc.mastercustomerid,
+                l.fiscalyear,
+                l.fiscalweek,
+                l.loyalty_id,
+                l.loyalty_tier,
+                l.tier_sort
+            from (
+                select
+                    s.external_customer_id as loyalty_id,
+                    s.top_tier_name as loyalty_tier,
+                    cal.fiscal_year as fiscalyear,
+                    cal.fiscal_week as fiscalweek,
+                    {{ loyalty_tier_sort('s.top_tier_name', 'jc') }} as tier_sort
+                from {{ ref('stg_loyalty_jc__customers_snapshot') }} as s
+                inner join calendar as cal
+                    on cal.date = s.snapshot_date::date
+                where s.snapshot_date::date in ({% for d in var('jc_year_tier_snapshot_dates') %}'{{ d }}'{{ ',' if not loop.last }}{% endfor %})
+                  and s.external_customer_id is not null
+                qualify row_number() over (partition by s.external_customer_id, cal.fiscal_year, cal.fiscal_week order by tier_sort desc nulls last) = 1
+            ) as l
+            inner join {{ ref('stg_cdp_jc__customer') }} as c
+                on c.c_loyaltyid = l.loyalty_id
+            inner join {{ ref('stg_cdp_jc__mastercustomer') }} as mc
+                on mc.customerid = c.id
+            qualify rank() over (partition by mc.mastercustomerid, l.fiscalyear, l.fiscalweek order by l.tier_sort desc nulls last) = 1
+        )
+        qualify rank() over (partition by mastercustomerid, fiscalyear, fiscalweek order by loyalty_id desc) = 1
+    ) as w
+
+),
+
 by_year as (
 
-    -- Year tier = tier at the fiscal year's final week end (current year: last completed week). The legacy extra
-    -- read of two hardcoded year-end snapshots from the loyalty source (tier_2024_fy) is covered by the weekly history.
-    -- NOTE legacy difference: legacy read FY2024/FY2025 year tiers from the snapshot taken ON the year-end date;
-    -- the weekly history uses the snapshot of the day after, so customers whose tier changed that day can differ.
+    -- Year tier = tier at the fiscal year's final week end (current year: last completed week), except the fiscal
+    -- years covered by the hardcoded legacy snapshots above.
     select w.mastercustomerid, w.fiscalyear, w.loyalty_tier
     from weekly as w
     inner join period_ends as p
         on p.period_grain = 'year'
        and p.period_end_date = w.date
+    where w.fiscalyear not in (select distinct fiscalyear from fixed_year_snapshots)
+
+    union
+
+    select mastercustomerid, fiscalyear, loyalty_tier from fixed_year_snapshots
 
 ),
 
@@ -104,11 +151,12 @@ completed_weeks as (
         on csu.mastercustomerid = ts.mastercustomerid
        and csu.fiscalyear = t.fiscal_year
        and csu.fiscalweek = t.fiscal_week
-    -- NOTE legacy difference: legacy used fiscalweek - 1 within the same fiscal year, so week 1 never found the
-    -- prior (last) week of the previous year. The continuous week sequence crosses the year boundary (design D28).
+    -- NOTE legacy match: previous week inside the SAME fiscal year, so fiscal week 1 has no previous week and shows
+    -- 'Non-Loyalty' (deployed procedure).
     left join weekly as lw
         on lw.mastercustomerid = ts.mastercustomerid
-       and lw.week_seq = t.fiscal_week_sequence_number - 1
+       and lw.fiscalyear = t.fiscal_year
+       and lw.fiscalweek = t.fiscal_week - 1
     left join by_month as csu_m
         on csu_m.mastercustomerid = ts.mastercustomerid
        and csu_m.fiscalyear = t.fiscal_year
@@ -151,10 +199,11 @@ current_week as (
     inner join calendar as t
         on t.id = ts.transactiontimestampfk
        and t.completed_week_flag = 0
-    -- NOTE legacy difference: previous week via the continuous week sequence (year boundary, design D28).
+    -- NOTE legacy match: previous week in the same fiscal year (see completed_weeks).
     left join weekly as csu
         on csu.mastercustomerid = ts.mastercustomerid
-       and csu.week_seq = t.fiscal_week_sequence_number - 1
+       and csu.fiscalyear = t.fiscal_year
+       and csu.fiscalweek = t.fiscal_week - 1
 
 )
 

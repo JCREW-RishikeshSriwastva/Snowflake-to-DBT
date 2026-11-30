@@ -1,10 +1,9 @@
 -- Transaction geography (ZIP -> DMA) dimension, both CDPs (replaces USP_POPULATE_TRANSACTION_GEOGRAPHY_ADHOC ->
 -- rpt."Transaction - Geography Adhoc"): US billing-address ZIPs (Digital) and physical store ZIPs (Physical).
 -- Grain: one row per ZIP (id = hash of ZIP; physical store row wins when a ZIP appears in both).
--- NOTE legacy difference: the procedure keeps one row per ZIP but orders only by channel, so when a ZIP appears with
--- several states in the address data (about 1,000 ZIPs) the state it keeps is arbitrary and changes between runs
--- (488 ZIPs differed from the live table at validation time). Here the most frequent state wins, then the
--- alphabetically first, so the result is the same on every run. DMA, country and id are unaffected.
+-- Follows the deployed procedure exactly (legacy is the source of truth): distinct rows, one row per ZIP ordered only
+-- by channel. NOTE: when a ZIP has several states in the address data, Snowflake keeps one of them arbitrarily -
+-- the same behaviour as the procedure - so the State of those ZIPs can vary between runs (DMA, country, id do not).
 with zip_dma as (
 
     select * from {{ ref('stg_ds_dev_joan__zip_dma_cell') }}
@@ -13,13 +12,12 @@ with zip_dma as (
 
 digital as (
 
-    select
+    select distinct
         dma,
         zip,
         state,
         country,
-        'Digital' as channel,
-        count(*) as address_count
+        'Digital' as channel
     from (
         {%- for b in ['jc', 'mw'] %}
         select
@@ -33,7 +31,6 @@ digital as (
         {% if not loop.last %}union all{% endif %}
         {%- endfor %}
     )
-    group by dma, zip, state, country
 
 ),
 
@@ -45,8 +42,7 @@ physical as (
         z.zip,
         o.state,
         o.country,
-        'Physical' as channel,
-        0 as address_count
+        'Physical' as channel
     from zip_dma as z
     inner join {{ ref('stg_cdp_' ~ b ~ '__organizationsummary') }} as o
         on o.zip = z.zip
@@ -59,11 +55,11 @@ physical as (
 geographies as (
 
     select * from digital
-    union all
+    union
     select * from physical
-    union all
+    union
     -- Member for transactions without a ZIP.
-    select null, null, null, null, null, 0
+    select null, null, null, null, null
 
 )
 
@@ -74,4 +70,4 @@ select
     country,
     {{ legacy_hash_key(['zip'], trailing='') }} as id
 from geographies
-qualify row_number() over (partition by zip order by channel desc, address_count desc, state) = 1
+qualify row_number() over (partition by zip order by channel desc) = 1

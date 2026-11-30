@@ -34,6 +34,10 @@ models:
 
   - name: dim_master_customer_key
     description: "Stable integer key per (mastercustomerid, source) across both CDPs (replaces USP_POPULATE_MASTERCUSTOMER_IDS > rpt.mastercustomer_ids). Keys are assigned once and never renumbered: append-only incremental with full_refresh=false. Seed the first run from the legacy table (CLONE) to keep the keys BI already uses. Grain: one row per mastercustomerid x source (1 = Madewell CDP, 2 = J.Crew/Factory CDP_JC)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [mastercustomerid, source]
     columns:
       - name: customer_id
         description: "Grain key."
