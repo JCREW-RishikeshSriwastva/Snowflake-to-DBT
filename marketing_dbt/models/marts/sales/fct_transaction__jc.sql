@@ -18,7 +18,8 @@
 -- Grain: one row per transaction x product x promo message x price type x line attributes (Part 1),
 -- plus one row per new loyalty member without FY>=var('marketing_fact_start_fiscal_year') transactions (Part 2).
 with -- One GA4 session per J.Crew transaction (CTE session_trans in Adhoc_Transaction.sql). Grain: one row per transaction_id.
--- NOTE legacy difference: legacy ordered by transaction_id only (non-deterministic pick); earliest session wins (design D35).
+-- NOTE: the procedure picks one session per transaction ordered by transaction_id only, i.e. an ARBITRARY session when a
+-- transaction has several. That cannot be reproduced row for row; the earliest session is used so runs are repeatable.
 transaction_sessions as (
 
     select
@@ -102,15 +103,15 @@ promo_allocated_lines as (
         iff(messageid is not null, costbasis / promo_message_count, costbasis) as p_costbasis,
         iff(messageid is not null, shippingcost / promo_message_count, shippingcost) as p_shippingcost,
         iff(messageid is not null, othercost / promo_message_count, othercost) as p_othercost,
-        -- NOTE legacy difference: the procedure divided the wrong column for the next five measures when a promo
-        -- message existed (copy-paste: OTHERREVENUE <- QUANTITY, DISCOUNT <- COSTBASIS, LOYALTYPOINTSREDEEMED and
-        -- LOYALTYPOINTSEARNED <- SHIPPINGCOST, SHIPPINGREVENUE <- OTHERCOST). Each measure is now divided by its own
-        -- column (design D31), so per-transaction sums reconcile to the CDP line totals.
-        iff(messageid is not null, otherrevenue / promo_message_count, otherrevenue) as p_otherrevenue,
-        iff(messageid is not null, discount / promo_message_count, discount) as p_discount,
-        iff(messageid is not null, c_loyaltypointsredeemed / promo_message_count, c_loyaltypointsredeemed) as pc_loyaltypointsredeemed,
-        iff(messageid is not null, c_loyaltypointsearned / promo_message_count, c_loyaltypointsearned) as pc_loyaltypointsearned,
-        iff(messageid is not null, shippingrevenue / promo_message_count, shippingrevenue) as p_shippingrevenue
+        -- Legacy match (deployed procedure is the source of truth): when a promo message exists the procedure divides a
+        -- DIFFERENT measure than the one it names (copy-paste in USP_POPULATE_TRANSACTIONSUMMARY_ADHOC):
+        -- OTHERREVENUE <- QUANTITY, DISCOUNT <- COSTBASIS, LOYALTYPOINTSREDEEMED / LOYALTYPOINTSEARNED <- SHIPPINGCOST,
+        -- SHIPPINGREVENUE <- OTHERCOST. Reproduced exactly; without a message each column keeps its own value.
+        iff(messageid is not null, quantity / promo_message_count, otherrevenue) as p_otherrevenue,
+        iff(messageid is not null, costbasis / promo_message_count, discount) as p_discount,
+        iff(messageid is not null, shippingcost / promo_message_count, c_loyaltypointsredeemed) as pc_loyaltypointsredeemed,
+        iff(messageid is not null, shippingcost / promo_message_count, c_loyaltypointsearned) as pc_loyaltypointsearned,
+        iff(messageid is not null, othercost / promo_message_count, shippingrevenue) as p_shippingrevenue
     from promo_lines
 
 ),
@@ -283,9 +284,9 @@ lines as (
         t.c_plccflag as txn_plccflag,
         t.c_cobrandflag as txn_cobrandflag
     from transactions as t
-    -- NOTE legacy difference: customer attributes were inner-joined (transactions of customers missing from the
-    -- customer CTE were dropped); left join as in the MW procedure (design D34).
-    left join customers as c
+    -- Legacy match: the procedure drives from CUSTOMERSUMMARY with an INNER join, so transactions of customers missing
+    -- from the customer CTE are dropped.
+    inner join customers as c
         on c.mastercustomerid = t.mastercustomerid
     inner join keys as k
         on k.mastercustomerid = t.mastercustomerid
@@ -321,8 +322,9 @@ transaction_rows as (
     select
         '1_transaction' as row_type,
         l.transaction_id as load_key,
-        -- D16: promos without a dimension match map to the unknown member 0 (legacy NULL).
-        coalesce(dp.id, 0) as promo_id,
+        -- Legacy match: Promo Id comes straight from the promo dimension, so it is NULL when the message has no match
+        -- (the customer-only rows below use 0, as in the procedure).
+        dp.id as promo_id,
         l.promo_code,
         l.loyalty_key,
         l.transaction_date,
@@ -401,8 +403,8 @@ customer_only_rows as (
     select
         '2_customer_only' as row_type,
         '__customer_only__' as load_key,
-        -- NOTE legacy difference: legacy JCFA emitted NULL promo / channel keys here; 0 = unknown member (D16, D34).
-        0 as promo_id,
+        -- Legacy match: the J.Crew procedure emits NULL promo and channel keys on these rows.
+        null::number as promo_id,
         null::varchar as promo_code,
         null::varchar as loyalty_key,
         null::number as transaction_date,
@@ -434,7 +436,7 @@ customer_only_rows as (
         null::number as hash_key_jcc,
         null::number as hash_key_loyalty,
         null::number as hash_key_transaction_attributes,
-        0 as channel_key,
+        null::number as channel_key,
         null::number as hash_key_loyalty_tier,
         null::number as geo_id,
         null::number as channel_id,
@@ -470,12 +472,11 @@ customer_only_rows as (
 
 ),
 
--- NOTE legacy difference: legacy combined the parts with UNION (implicit DISTINCT); the parts are disjoint
--- (transaction_id NULL only in part 2), so UNION ALL (design D34).
+-- Legacy match: the procedure combines the parts with UNION (implicit DISTINCT).
 unioned as (
 
     select * from transaction_rows
-    union all
+    union
     select * from customer_only_rows
 
 )

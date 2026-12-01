@@ -10,25 +10,28 @@
 
     date_id: YYYYMMDD transaction date key used for the rule cutover (var channel_rule_cutover_date_id).
     rel:     optional relation prefix for the c_* columns, e.g. 't.'.
+    cutover: optional override of the cut-over literal. The Madewell procedure compares the transaction ID (TS.ID, text)
+             with the string '20230528', so fct_transaction__mw passes date_id='t.id' and cutover="'20230528'" to match it.
 -#}
-{% macro classify_marketing_channel(date_id, rel='') -%}
+{% macro classify_marketing_channel(date_id, rel='', cutover=none) -%}
+{%- if cutover is none %}{% set cutover = var('channel_rule_cutover_date_id') %}{% endif -%}
     coalesce({{ rel }}c_source, '') as mkt_source,
     CASE
-    WHEN {{ date_id }} < {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} < {{ cutover }}
     AND {{ rel }}c_lasttouchchannel IN ('EMAIL') THEN 'EMAIL'
-    WHEN {{ date_id }} < {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} < {{ cutover }}
     AND {{ rel }}c_lasttouchchannel IN ('SMS') THEN 'SMS'
-    WHEN {{ date_id }} < {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} < {{ cutover }}
     AND {{ rel }}c_lasttouchchannel IN ('DISPLAY') THEN 'DISPLAY'
-    WHEN {{ date_id }} < {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} < {{ cutover }}
     AND {{ rel }}c_lasttouchchannel IN ('PAID SEARCH') THEN 'PAID SEARCH'
-    WHEN {{ date_id }} < {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} < {{ cutover }}
     AND {{ rel }}c_lasttouchchannel IN ('SOCIAL') THEN 'SOCIAL'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }}
         AND CONTAINS ({{ rel }}c_initiative,
             'YOUTUBE'
     ) THEN 'DISPLAY'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }}
         AND {{ rel }}c_lasttouchchannel IN (
             'CPC',
             'PAID_SEARCH',
@@ -41,22 +44,22 @@
     WHEN {{ rel }}c_campaign='PASSWORD-RESET-EMAIL' THEN 'REFERRAL'
     WHEN {{ rel }}c_campaign='2024_JC_WEBAPPPASSWORDLESSLOGIN_US_EMSL' THEN 'REFERRAL'
     WHEN {{ rel }}c_source IN ('TALKABLE') THEN 'REFERRAL'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }}
         AND {{ rel }}c_lasttouchchannel IN ('EMAIL', 'EMAILL') THEN 'EMAIL'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }}
         AND {{ rel }}c_lasttouchchannel IN ('SMS', 'TEXT') THEN 'SMS'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }} AND {{ rel }}c_campaign IN ('SMS_OPTIN') THEN 'SMS'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }} AND {{ rel }}c_campaign IN ('SMS_OPTIN') THEN 'SMS'
+    WHEN {{ date_id }} >= {{ cutover }}
         AND {{ rel }}c_source IN ('ATTENTIVE') THEN 'SMS'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }}
         AND {{ rel }}c_lasttouchchannel IN ('DISPLAY', 'VIDEO') THEN 'DISPLAY'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }}
         AND {{ rel }}c_source IN ('DBM') THEN 'DISPLAY'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }}
         AND {{ rel }}c_lasttouchchannel IN ('SOCIAL', 'PARTNERSHIP', 'PAID') THEN 'SOCIAL'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }}
         AND {{ rel }}c_source IN ('PINTEREST','REDDIT','SNAPCHAT','YOUTUBE','FACEBOOK','INSTAGRAM','TIKTOK','MESSENGER','DHGALLERIES','DASHHUDSON','DASH HUDSON') THEN 'SOCIAL'
-    WHEN {{ date_id }} >= {{ var('channel_rule_cutover_date_id') }}
+    WHEN {{ date_id }} >= {{ cutover }}
     AND (
         (
             {{ rel }}c_source = '(DIRECT)'

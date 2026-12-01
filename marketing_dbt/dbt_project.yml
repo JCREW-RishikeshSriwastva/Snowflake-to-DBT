@@ -96,21 +96,36 @@ models:
         +tags: ['web_analytics']
 
     # Marts: tables. Persisted-key dimensions and GA4 facts are incremental (set per model).
+    # Warehouses: the heavy marts are spread over the 6 Marketing warehouses so `dbt build --threads 8` runs them in
+    # parallel (staging / intermediate views stay on the profile warehouse). Each one can be overridden with the
+    # DBT_WH_* environment variable, e.g. set DBT_WH_SALES=MARKETING_DEV_XS_WH to keep sales off a shared warehouse.
     marts:
       +materialized: table
       +tags: ['marts', 'marketing']
       shared:
         +tags: ['shared']
         +schema: marketing
+        +snowflake_warehouse: "{{ env_var('DBT_WH_SHARED', 'EDW_MARKETING_XS_WH') }}"
       customer:
         +tags: ['customer']
         +schema: marketing
+        +snowflake_warehouse: "{{ env_var('DBT_WH_CUSTOMER', 'MARKETING_PRD_XS_WH') }}"
       loyalty:
         +tags: ['loyalty']
         +schema: marketing
+        # J.Crew / Factory and Madewell loyalty history are the two largest builds: one Small warehouse each.
+        +snowflake_warehouse: "{{ env_var('DBT_WH_LOYALTY_MW', 'MARKETING_PRD_S_WH') }}"
+        fct_coupon_usage__jc:
+          +snowflake_warehouse: "{{ env_var('DBT_WH_LOYALTY_JC', 'MARKETING_DEV_S_WH') }}"
+        fct_customer_weekly_loyalty_tier__jc:
+          +snowflake_warehouse: "{{ env_var('DBT_WH_LOYALTY_JC', 'MARKETING_DEV_S_WH') }}"
+        fct_transaction_loyalty_tier__jc:
+          +snowflake_warehouse: "{{ env_var('DBT_WH_LOYALTY_JC', 'MARKETING_DEV_S_WH') }}"
       sales:
         +tags: ['sales']
         +schema: marketing
+        +snowflake_warehouse: "{{ env_var('DBT_WH_SALES', 'EDW_MARKETING_S_WH') }}"
       web_analytics:
         +tags: ['web_analytics']
         +schema: marketing
+        +snowflake_warehouse: "{{ env_var('DBT_WH_WEB', 'EDW_MARKETING_XS_WH') }}"

@@ -3,15 +3,13 @@
     channel / device keys are unchanged from USP_POPULATE_GA4.
 -#}
 {% macro ga4_geo_key(rel='') -%}
-    {#- NOTE legacy difference: legacy concatenated the five geo columns without a separator
-        (HASH(city||metro||region||country||continent)), so ('AB','C') and ('A','BC') collided.
-        Multi-argument HASH is separator-safe (design D42). Key values change once; GA4 facts and
-        fct_transaction__jc must be rebuilt together (--full-refresh of the GA4 facts at cut-over). -#}
+    {#- Legacy match: the deployed USP_POPULATE_GA4 concatenates the five geo columns without a separator inside
+        HASH(...), so this is NOT the multi-argument form used for the channel and device keys. -#}
     abs(to_number(hash(
-        ifnull(to_varchar({{ rel }}geo_city), ''),
-        ifnull(to_varchar({{ rel }}geo_metro), ''),
-        ifnull(to_varchar({{ rel }}geo_region), ''),
-        ifnull(to_varchar({{ rel }}geo_country), ''),
+        ifnull(to_varchar({{ rel }}geo_city), '') ||
+        ifnull(to_varchar({{ rel }}geo_metro), '') ||
+        ifnull(to_varchar({{ rel }}geo_region), '') ||
+        ifnull(to_varchar({{ rel }}geo_country), '') ||
         ifnull(to_varchar({{ rel }}geo_continent), '')
     )))
 {%- endmacro %}

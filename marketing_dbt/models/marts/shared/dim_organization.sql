@@ -3,13 +3,16 @@
     organizationid is a persisted surrogate: existing values are kept, new stores get MAX + ROW_NUMBER, exactly like
     the procedure. Incremental merge on (store_id, brand_name) with full_refresh=false; seed the first run from
     the legacy table (CLONE) to keep existing ids.
+    organization_summary_id is the second persisted surrogate (RPT."ORGANIZATION SUMMARY"."Id", USP_POPULATE_ORGANIZATION_SUMMARY),
+    assigned the same way; the coupon procedures read it. Seed it once from the legacy summary table (see README).
 -#}
 {{
     config(
         materialized='incremental',
         incremental_strategy='merge',
         unique_key=['store_id', 'brand_name'],
-        full_refresh=false
+        full_refresh=false,
+        on_schema_change='append_new_columns'
     )
 }}
 
@@ -137,8 +140,14 @@ select
         (select coalesce(max(organizationid), 0) from {{ this }})
             + row_number() over (partition by existing.organizationid is null order by f.store_id, f.brand_name)
     ) as organizationid,
+    coalesce(
+        existing.organization_summary_id,
+        (select coalesce(max(organization_summary_id), 0) from {{ this }})
+            + row_number() over (partition by existing.organization_summary_id is null order by f.store_id, f.brand_name)
+    ) as organization_summary_id,
     {% else %}
     row_number() over (order by f.store_id, f.brand_name) as organizationid,
+    row_number() over (order by f.store_id, f.brand_name) as organization_summary_id,
     {% endif %}
     f.brand_name,
     f.store_name,

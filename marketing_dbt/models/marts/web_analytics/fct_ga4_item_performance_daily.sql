@@ -61,11 +61,11 @@ view_items as (
 
 ),
 
--- D47: UNION ALL before the final aggregation (legacy UNION could drop identical partial rows).
+-- Legacy match: the procedure combines the two partial results with UNION (implicit DISTINCT) before aggregating.
 unioned as (
 
     select * from item_performance
-    union all
+    union
     select * from view_items
 
 )

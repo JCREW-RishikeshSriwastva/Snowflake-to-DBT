@@ -85,15 +85,15 @@ promo_allocated_lines as (
         iff(messageid is not null, costbasis / promo_message_count, costbasis) as p_costbasis,
         iff(messageid is not null, shippingcost / promo_message_count, shippingcost) as p_shippingcost,
         iff(messageid is not null, othercost / promo_message_count, othercost) as p_othercost,
-        -- NOTE legacy difference: the procedure divided the wrong column for the next five measures when a promo
-        -- message existed (copy-paste: OTHERREVENUE <- QUANTITY, DISCOUNT <- COSTBASIS, LOYALTYPOINTSREDEEMED and
-        -- LOYALTYPOINTSEARNED <- SHIPPINGCOST, SHIPPINGREVENUE <- OTHERCOST). Each measure is now divided by its own
-        -- column (design D31), so per-transaction sums reconcile to the CDP line totals.
-        iff(messageid is not null, otherrevenue / promo_message_count, otherrevenue) as p_otherrevenue,
-        iff(messageid is not null, discount / promo_message_count, discount) as p_discount,
-        iff(messageid is not null, c_loyaltypointsredeemed / promo_message_count, c_loyaltypointsredeemed) as pc_loyaltypointsredeemed,
-        iff(messageid is not null, c_loyaltypointsearned / promo_message_count, c_loyaltypointsearned) as pc_loyaltypointsearned,
-        iff(messageid is not null, shippingrevenue / promo_message_count, shippingrevenue) as p_shippingrevenue
+        -- Legacy match (deployed procedure is the source of truth): when a promo message exists the procedure divides a
+        -- DIFFERENT measure than the one it names (copy-paste in USP_POPULATE_ADHOC_TRANSACTION_MW):
+        -- OTHERREVENUE <- QUANTITY, DISCOUNT <- COSTBASIS, LOYALTYPOINTSREDEEMED / LOYALTYPOINTSEARNED <- SHIPPINGCOST,
+        -- SHIPPINGREVENUE <- OTHERCOST. Reproduced exactly; without a message each column keeps its own value.
+        iff(messageid is not null, quantity / promo_message_count, otherrevenue) as p_otherrevenue,
+        iff(messageid is not null, costbasis / promo_message_count, discount) as p_discount,
+        iff(messageid is not null, shippingcost / promo_message_count, c_loyaltypointsredeemed) as pc_loyaltypointsredeemed,
+        iff(messageid is not null, shippingcost / promo_message_count, c_loyaltypointsearned) as pc_loyaltypointsearned,
+        iff(messageid is not null, othercost / promo_message_count, shippingrevenue) as p_shippingrevenue
     from promo_lines
 
 ),
@@ -148,15 +148,14 @@ transactions as (
     select
         t.*,
         c.id as transaction_date_key,
-        -- NOTE legacy difference: the MW procedure compared the TRANSACTION ID (TS.ID) with the 20230528 channel-rule
-        -- cut-over instead of the date key; the transaction date key is used, as in J.Crew (design D33).
-        {{ classify_marketing_channel('c.id', 't.') }}
+        -- Legacy match: the MW procedure compares the TRANSACTION ID (TS.ID, text) with the string '20230528' for the
+        -- channel-rule cut-over (not the date key as J.Crew does); reproduced exactly.
+        {{ classify_marketing_channel('t.id', 't.', cutover="'" ~ var('channel_rule_cutover_date_id') ~ "'") }}
     from {{ ref('stg_cdp_mw__transactionsummary') }} as t
     inner join calendar as c
         on c.date = date(t.transactiondate)
     where c.fiscal_year >= {{ var('marketing_fact_start_fiscal_year') }}
-      -- NOTE legacy difference: MW also loaded today's partial day; excluded as in J.Crew (design D34).
-      and to_date(t.transactiondate) < current_date()
+      -- Legacy match: the MW procedure has no upper date bound, so today's partial day is loaded too.
     {% if is_incremental() %}
       and to_date(t.transactiondate) >= (
           select dateadd(day, -{{ var('transaction_lookback_days') }},
@@ -271,8 +270,9 @@ transaction_rows as (
         '1_transaction' as row_type,
         l.transaction_id as load_key,
         null::varchar as sourcetransactionitemnumber,
-        -- D16: promos without a dimension match map to the unknown member 0 (legacy NULL).
-        coalesce(dp.id, 0) as promo_id,
+        -- Legacy match: Promo Id comes straight from the promo dimension, so it is NULL when the message has no match
+        -- (the customer-only rows below use 0, as in the procedure).
+        dp.id as promo_id,
         l.promo_code,
         l.loyalty_key,
         l.transaction_date,

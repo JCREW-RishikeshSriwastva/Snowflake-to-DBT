@@ -39,9 +39,8 @@ mw_labelled as (
         end as loyalty_tier,
         case loyalty_tier when 'Insider' then 1 when 'Star' then 2 when 'Icon' then 3 when 'Icon+' then 4 when 'Non-Loyalty' then 9 end as loyalty_tier_sort,
         case loyalty_sub_tier when 'Insider' then 1 when 'Star' then 2 when 'Icon' then 3 when 'Non-Loyalty' then 9 end as loyalty_sub_tier_sort,
-        -- NOTE legacy difference: legacy matched the raw tier case-sensitively (IN ('INSIDER', ...)); mixed-case
-        -- values now count as loyalty transactions (design D19).
-        upper(c_loyaltytier) in ('INSIDER', 'STAR', 'ICON', 'ICON+') as is_loyalty_tier,
+        -- Legacy match: the raw tier is compared case-sensitively, as in the procedure.
+        c_loyaltytier in ('INSIDER', 'STAR', 'ICON', 'ICON+') as is_loyalty_tier,
         {{ legacy_hash_key(['c_loyaltyflag', 'c_loyaltypointsredeemedflag', 'c_loyaltytier', 'c_offersposcodes', 'c_offersredeemed', 'c_offersredeemedflag', 'c_rewardscodes', 'c_rewardsredeemed', 'c_rewardsredeemedflag'], trailing='MW') }} as hashkey_loyalty
     from mw
 
@@ -60,8 +59,8 @@ jc_labelled as (
         loyalty_sub_tier as loyalty_tier,
         case loyalty_tier when 'Green' then 6 when 'Navy' then 7 when 'Gold' then 8 when 'Non-Loyalty' then 9 end as loyalty_tier_sort,
         loyalty_tier_sort as loyalty_sub_tier_sort,
-        -- NOTE legacy difference: case-insensitive match (design D19), see MW branch.
-        upper(c_loyaltytier) in ('GREEN', 'NAVY', 'GOLD') as is_loyalty_tier,
+        -- Legacy match: case-sensitive, as in the procedure.
+        c_loyaltytier in ('GREEN', 'NAVY', 'GOLD') as is_loyalty_tier,
         {{ legacy_hash_key(['c_loyaltyflag', 'c_loyaltypointsredeemedflag', 'c_loyaltytier', 'c_offersposcodes', 'c_offersredeemed', 'c_offersredeemedflag', 'c_rewardscodes', 'c_rewardsredeemed', 'c_rewardsredeemedflag']) }} as hashkey_loyalty
     from jc
 

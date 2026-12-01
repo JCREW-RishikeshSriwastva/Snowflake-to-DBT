@@ -33,16 +33,13 @@ item_view_cart as (
 
 event_view_cart as (
 
-    -- NOTE legacy difference: legacy EXCEPT filtered each table on its own event_date; NOT EXISTS on
-    -- (session_key, event_key) classifies events across date boundaries correctly (design D47).
+    -- Legacy match: view-cart events without items = all view-cart events EXCEPT those that carried items.
     select distinct e.session_key, e.event_key
     from {{ ref('stg_ga4__fact_event_jc') }} as e
     where e.event_name = 'view_cart'
-      and not exists (
-          select 1 from item_view_cart as i
-          where i.session_key = e.session_key
-            and i.event_key = e.event_key
-      )
+    except
+    select distinct i.session_key, i.event_key
+    from item_view_cart as i
 
 ),
 
@@ -61,7 +58,7 @@ events as (
     left join {{ ref('int_ga4_items__mapped_to_products') }} as m
         on m.material_id = i.material_id
 
-    union all
+    union
 
     select distinct
         s.geo_id,

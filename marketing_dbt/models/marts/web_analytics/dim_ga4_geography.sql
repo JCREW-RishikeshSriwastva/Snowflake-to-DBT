@@ -1,6 +1,6 @@
 -- GA4 session geography dimension (replaces the "Dim Geographic" statement of USP_POPULATE_GA4 -> rpt."Dim Geographic").
 -- Grain: one row per id (ga4_geo_key). Labels are the raw GA4 values, as in legacy.
--- NOTE legacy difference: key is the separator-safe multi-argument HASH (ga4_geo_key, design D42).
+-- Key follows the deployed procedure: HASH of the five labels concatenated without a separator (ga4_geo_key).
 with sessions as (
 
     select distinct
