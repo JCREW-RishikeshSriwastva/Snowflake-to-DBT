@@ -132,7 +132,7 @@ transactions_all as (
 
 completed_weeks as (
 
-    select
+    select distinct
         coalesce(csu.loyalty_tier, 'Non-Loyalty') as loyalty_tier,
         iff(coalesce(csu.loyalty_tier, 'Non-Loyalty') <> 'Non-Loyalty', 'Loyalty', 'Non-Loyalty') as loyalty_flag,
         coalesce(csu_m.loyalty_tier, 'Non-Loyalty') as loyalty_tier_month,
@@ -183,7 +183,7 @@ completed_weeks as (
 current_week as (
 
     -- Transactions in the incomplete current week: every period column uses last week's tier.
-    select
+    select distinct
         coalesce(csu.loyalty_tier, 'Non-Loyalty') as loyalty_tier,
         iff(coalesce(csu.loyalty_tier, 'Non-Loyalty') <> 'Non-Loyalty', 'Loyalty', 'Non-Loyalty') as loyalty_flag,
         coalesce(csu.loyalty_tier, 'Non-Loyalty') as loyalty_tier_month,
@@ -196,9 +196,12 @@ current_week as (
         ts.mastercustomerid as mastercustomer_id,
         ts.mastercustomertransactionsequence as mastercustomer_transaction_sequence
     from transactions_all as ts
+    -- Legacy match: the procedure joins RPT."DATE" ("Completed Week Flag" = 0), which only runs through yesterday,
+    -- so today's partial-day transactions are not included.
     inner join calendar as t
         on t.id = ts.transactiontimestampfk
        and t.completed_week_flag = 0
+       and t.date < current_date()
     -- NOTE legacy match: previous week in the same fiscal year (see completed_weeks).
     left join weekly as csu
         on csu.mastercustomerid = ts.mastercustomerid
@@ -207,7 +210,10 @@ current_week as (
 
 )
 
--- The two parts cover disjoint dates (completed vs incomplete weeks), so UNION ALL is safe.
-select *, current_timestamp() as last_modified_date from completed_weeks
-union all
-select *, current_timestamp() as last_modified_date from current_week
+-- Legacy match: SELECT DISTINCT in each part, combined with UNION.
+select *, current_timestamp() as last_modified_date
+from (
+    select * from completed_weeks
+    union
+    select * from current_week
+)
