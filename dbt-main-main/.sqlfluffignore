@@ -1,5 +1,0 @@
-# see .sqlfluff for more details
-
-target/
-dbt_packages/
-macros/

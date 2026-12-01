@@ -1,0 +1,6 @@
+
+# Local build / tool leftovers
+*.log
+target_*/
+.cortex/
+view-dependency-inventory.md

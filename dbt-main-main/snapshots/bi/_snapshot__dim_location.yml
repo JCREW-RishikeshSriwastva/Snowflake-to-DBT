@@ -1,7 +1,0 @@
-version: 2
-
-snapshots:
-  - name: snapshot__dim_location
-    description: "This is a snapshot of the bi dim location table."
-    group: Business_Intelligence
-    

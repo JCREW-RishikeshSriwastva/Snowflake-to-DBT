@@ -1,9 +1,0 @@
-version: 2
-
-seeds:
-  - name: test_plants
-    description: "Contains a list of store, warehouse or location which were created for tests and are invalid for prod usage."
-    columns:
-      - name: test_plant_id
-        description: >
-         Numerical identifier of a physical retail store, wholesale location or a warehouse
