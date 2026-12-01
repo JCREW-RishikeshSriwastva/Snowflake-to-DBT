@@ -14,10 +14,10 @@
 -- delete now use the same bounded window: last var('ga4_reload_days') days through yesterday (design D40).
 with item_performance as (
 
-    -- NOTE legacy difference: the product key used ITEM_PERFORMANCE_JC.style_id as fallback and fanned out by category;
-    -- it now comes from int_product_attributes_jc__unioned so keys match dim_marketing_product (design D46, D14).
+    -- Legacy match: product key built as in the procedure - ITEM_PERFORMANCE_JC.style_id as the parent-product fallback,
+    -- every product category, and the (unused) join to the distinct DIM_ITEM_JC rows, which can repeat a row.
     select
-        p.product_hash as material_id,
+        {{ product_hash_key('ps', 'pcs', 'coalesce(ps.parentproductid, ip.style_id)') }} as material_id,
         c.id as event_date_id,
         0 as units_sold,
         0 as revenue,
@@ -29,8 +29,14 @@ with item_performance as (
     from {{ ref('stg_ga4__item_performance_jc') }} as ip
     inner join {{ ref('int_calendar__enriched') }} as c
         on c.date = ip.event_date
-    left join {{ ref('int_product_attributes_jc__unioned') }} as p
-        on p.source_id = ip.material_id
+    left join {{ ref('stg_cdp_jc__productsummary') }} as ps
+        on ip.material_id = ps.id
+    left join (select distinct material_id, division_name, style_id from {{ ref('stg_ga4__dim_item_jc') }}) as ct
+        on ps.id = ct.material_id
+    left join {{ ref('stg_cdp_jc__productcategoryxref') }} as px
+        on px.productid = ps.id
+    left join {{ ref('stg_cdp_jc__productcategorysummary') }} as pcs
+        on pcs.id = px.productcategoryid
     where c.id <= {{ ga4_reload_end_date_id() }}
     {% if is_incremental() %}
       and c.id >= {{ ga4_reload_start_date_id() }}

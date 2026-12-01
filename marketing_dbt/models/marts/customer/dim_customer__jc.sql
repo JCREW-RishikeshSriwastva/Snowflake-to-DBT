@@ -216,8 +216,6 @@ final as (
 
 )
 
-select * exclude (is_current_plcc, is_current_cobrand)
+select distinct * exclude (is_current_plcc, is_current_cobrand)
 from final
--- NOTE legacy difference: one row per master customer is enforced (design D23); legacy SELECT DISTINCT kept
--- duplicates when sign-up / demographic rows differed.
-qualify row_number() over (partition by mastercustomerid order by mastercustomerkey) = 1
+-- Legacy match: SELECT DISTINCT, as in the procedure (no extra one-row-per-customer rule).

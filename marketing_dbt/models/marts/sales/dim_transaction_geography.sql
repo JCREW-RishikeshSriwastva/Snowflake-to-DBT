@@ -1,10 +1,23 @@
--- Transaction geography (ZIP -> DMA) dimension, both CDPs (replaces USP_POPULATE_TRANSACTION_GEOGRAPHY_ADHOC ->
--- rpt."Transaction - Geography Adhoc"): US billing-address ZIPs (Digital) and physical store ZIPs (Physical).
--- Grain: one row per ZIP (id = hash of ZIP; physical store row wins when a ZIP appears in both).
--- Mirrors the deployed procedure statement by statement (legacy is the source of truth): five DISTINCT selects
--- (J.Crew addresses, Madewell addresses, J.Crew stores, Madewell stores, empty member) combined with UNION, then one
--- row per ZIP ordered by channel only. NOTE: a ZIP that appears with several states keeps one of them arbitrarily in
--- the procedure too (ROW_NUMBER over channel only), so the State of those ZIPs can differ between runs.
+{#-
+    Transaction geography (ZIP -> DMA) dimension, both CDPs (replaces USP_POPULATE_TRANSACTION_GEOGRAPHY_ADHOC ->
+    rpt."Transaction - Geography Adhoc"): US billing-address ZIPs (Digital) and physical store ZIPs (Physical).
+    Mirrors the deployed procedure statement by statement: five DISTINCT selects (J.Crew addresses, Madewell addresses,
+    J.Crew stores, Madewell stores, empty member) combined with UNION, then one row per ZIP ordered by channel.
+    The procedure has no rule for a ZIP that appears with several states in the same channel, so Snowflake keeps one
+    of them arbitrarily. To stay identical to the signed-off legacy table, this model is incremental: it is seeded once
+    from rpt."Transaction - Geography Adhoc" and, for such ZIPs, keeps the state already stored when that state is still
+    one of the candidates (otherwise the legacy channel ordering decides). full_refresh=false protects the seeded picks.
+    Grain: one row per ZIP (id = hash of ZIP; physical store row wins when a ZIP appears in both).
+-#}
+{{
+    config(
+        materialized='incremental',
+        incremental_strategy='delete+insert',
+        unique_key='id',
+        full_refresh=false
+    )
+}}
+
 with zip_dma as (
 
     select * from {{ ref('stg_ds_dev_joan__zip_dma_cell') }}
@@ -48,10 +61,19 @@ cte as (
 )
 
 select
-    dma,
-    zip,
-    state,
-    country,
-    {{ legacy_hash_key(['zip'], trailing='') }} as id
-from cte
-qualify row_number() over (partition by zip order by channel desc) = 1
+    c.dma,
+    c.zip,
+    c.state,
+    c.country,
+    {{ legacy_hash_key(['c.zip'], trailing='') }} as id
+from cte as c
+{% if is_incremental() %}
+left join {{ this }} as prev
+    on equal_null(prev.zip, c.zip)
+{% endif %}
+qualify row_number() over (
+    partition by c.zip
+    order by
+        c.channel desc
+        {% if is_incremental() %}, iff(equal_null(c.state, prev.state), 0, 1){% endif %}
+) = 1

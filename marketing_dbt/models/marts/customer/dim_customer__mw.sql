@@ -210,7 +210,6 @@ final as (
 
 )
 
-select *
+select distinct *
 from final
--- NOTE legacy difference: one row per master customer is enforced (design D23).
-qualify row_number() over (partition by mastercustomerid order by mastercustomerkey) = 1
+-- Legacy match: SELECT DISTINCT, as in the procedure (no extra one-row-per-customer rule).
