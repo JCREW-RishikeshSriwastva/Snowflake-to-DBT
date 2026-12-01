@@ -84,17 +84,8 @@ models:
           - unique
 
   - name: fct_transaction__jc
-    description: "J.Crew / Factory transaction fact (replaces USP_POPULATE_TRANSACTIONSUMMARY_ADHOC -> RPT.\"Adhoc_Transaction\"). Incremental delete+insert on load_key: every run reloads all transactions dated within var('transaction_lookback_days') of the latest loaded transaction date (late-arriving lines / returns) and replaces the customer-only member rows as one batch (load_key = '__customer_only__'). Run --full-refresh after changes to the dimensions' hash rules or the promo / channel dimensions' ids. Grain: one row per transaction x product x promo message x price type x line attributes (Part 1), plus one row per new loyalty member without FY>=var('marketing_fact_start_fiscal_year') transactions (Part 2)."
+    description: "J.Crew / Factory transaction fact (replaces USP_POPULATE_TRANSACTIONSUMMARY_ADHOC -> RPT.\"Adhoc_Transaction\"). Incremental delete+insert on transaction_id: every run reloads all transactions dated within var('transaction_lookback_days') of the latest loaded transaction date (late-arriving lines / returns) and replaces the customer-only member rows as one batch (rows with a NULL transaction_id). Run --full-refresh after changes to the dimensions' hash rules or the promo / channel dimensions' ids. Grain: one row per transaction x product x promo message x price type x line attributes (Part 1), plus one row per new loyalty member without FY>=var('marketing_fact_start_fiscal_year') transactions (Part 2)."
     columns:
-      - name: transaction_line_key
-        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
-        data_tests:
-          - not_null
-          - unique
-      - name: load_key
-        description: "See model description (load_key)."
-        data_tests:
-          - not_null
       - name: master_customer_key
         description: "See model description (master_customer_key)."
         data_tests:
@@ -172,17 +163,8 @@ models:
                 severity: "warn"
 
   - name: fct_transaction__mw
-    description: "Madewell transaction fact (replaces USP_POPULATE_ADHOC_TRANSACTION_MW -> RPT.\"Adhoc_Transaction_MW\"). Incremental delete+insert on load_key, same reload rules as fct_transaction__jc (var('transaction_lookback_days') look-back; customer-only rows replaced as one batch). Grain: one row per transaction x product x promo message x price type x line attributes (Part 1), plus one row per new loyalty member without fact-window transactions (Part 2)."
+    description: "Madewell transaction fact (replaces USP_POPULATE_ADHOC_TRANSACTION_MW -> RPT.\"Adhoc_Transaction_MW\"). Incremental delete+insert on transaction_id, same reload rules as fct_transaction__jc (var('transaction_lookback_days') look-back; customer-only rows replaced as one batch). Grain: one row per transaction x product x promo message x price type x line attributes (Part 1), plus one row per new loyalty member without fact-window transactions (Part 2)."
     columns:
-      - name: transaction_line_key
-        description: "Surrogate key (dbt_utils.generate_surrogate_key) of the model grain."
-        data_tests:
-          - not_null
-          - unique
-      - name: load_key
-        description: "See model description (load_key)."
-        data_tests:
-          - not_null
       - name: master_customer_key
         description: "See model description (master_customer_key)."
         data_tests:

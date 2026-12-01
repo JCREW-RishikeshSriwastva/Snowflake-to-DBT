@@ -1,13 +1,14 @@
 {#-
     Madewell transaction fact (replaces USP_POPULATE_ADHOC_TRANSACTION_MW -> RPT."Adhoc_Transaction_MW").
-    Incremental delete+insert on load_key, same reload rules as fct_transaction__jc
+    Incremental delete+insert on transaction_id, same reload rules as fct_transaction__jc
     (var('transaction_lookback_days') look-back; customer-only rows replaced as one batch).
 -#}
 {{
     config(
         materialized='incremental',
         incremental_strategy='delete+insert',
-        unique_key='load_key',
+        unique_key='transaction_id',
+        pre_hook="{% if is_incremental() %}delete from {{ this }} where transaction_id is null{% endif %}",
         on_schema_change='append_new_columns',
         cluster_by=['transaction_date']
     )
@@ -267,13 +268,10 @@ lines as (
 transaction_rows as (
 
     select
-        '1_transaction' as row_type,
-        l.transaction_id as load_key,
         null::varchar as sourcetransactionitemnumber,
         -- Legacy match: Promo Id comes straight from the promo dimension, so it is NULL when the message has no match
         -- (the customer-only rows below use 0, as in the procedure).
         dp.id as promo_id,
-        l.promo_code,
         l.loyalty_key,
         l.transaction_date,
         l.organization_id,
@@ -338,11 +336,8 @@ customer_only_rows as (
 
     -- Loyalty members who signed up in the fact window (bot-filtered sign-up date) and have no fact-window transactions.
     select
-        '2_customer_only' as row_type,
-        '__customer_only__' as load_key,
         null::varchar as sourcetransactionitemnumber,
         0 as promo_id,
-        null::varchar as promo_code,
         null::varchar as loyalty_key,
         null::number as transaction_date,
         null::varchar as organization_id,
@@ -412,7 +407,4 @@ unioned as (
 
 )
 
-select
-    {{ dbt_utils.generate_surrogate_key(['row_type', 'transaction_id', 'product_id', 'promo_code', 'price_type', 'hash_key_transaction_attributes', 'master_customer_key']) }} as transaction_line_key,
-    *
-from unioned
+select * from unioned
