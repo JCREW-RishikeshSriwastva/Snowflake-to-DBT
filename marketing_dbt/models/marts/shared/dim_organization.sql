@@ -1,18 +1,19 @@
 {#-
     Store / organization dimension for both CDPs (replaces USP_POPULATE_ORGANIZATION_ADHOC -> RPT."Organization ADHOC").
-    organizationid is a persisted surrogate: existing values are kept, new stores get MAX + ROW_NUMBER, exactly like
-    the procedure. Incremental merge on (store_id, brand_name) with full_refresh=false; seed the first run from
-    the legacy table (CLONE) to keep existing ids.
-    organization_summary_id is the second persisted surrogate (RPT."ORGANIZATION SUMMARY"."Id", USP_POPULATE_ORGANIZATION_SUMMARY),
-    assigned the same way; the coupon procedures read it. Seed it once from the legacy summary table (see README).
+    Same logic as the procedure: the table is rebuilt from the CDP organization summaries on every run, but
+    organizationid is read back from the previous table by store id ("Id"), and stores seen for the first time get
+    MAX(organizationid) + ROW_NUMBER() ordered by store id. Stores that no longer exist in the source are dropped (post_hook).
+    Incremental with full_refresh=false because the procedure reads its own previous output: seed the first run once
+    from the legacy table.
 -#}
 {{
     config(
         materialized='incremental',
-        incremental_strategy='merge',
-        unique_key=['store_id', 'brand_name'],
+        incremental_strategy='delete+insert',
+        unique_key='store_id',
         full_refresh=false,
-        on_schema_change='append_new_columns'
+        on_schema_change='append_new_columns',
+        post_hook="delete from {{ this }} where store_id not in (select id from {{ ref('stg_cdp_jc__organizationsummary') }} union select id from {{ ref('stg_cdp_mw__organizationsummary') }})"
     )
 }}
 
@@ -135,19 +136,14 @@ final as (
 select
     f.store_id,
     {% if is_incremental() %}
+    -- Legacy: existing id by store id; new stores = MAX(previous ids) + ROW_NUMBER() OVER (ORDER BY "Id") (text order).
     coalesce(
         existing.organizationid,
         (select coalesce(max(organizationid), 0) from {{ this }})
-            + row_number() over (partition by existing.organizationid is null order by f.store_id, f.brand_name)
+            + row_number() over (partition by existing.organizationid is null order by to_varchar(f.store_id))
     ) as organizationid,
-    coalesce(
-        existing.organization_summary_id,
-        (select coalesce(max(organization_summary_id), 0) from {{ this }})
-            + row_number() over (partition by existing.organization_summary_id is null order by f.store_id, f.brand_name)
-    ) as organization_summary_id,
     {% else %}
-    row_number() over (order by f.store_id, f.brand_name) as organizationid,
-    row_number() over (order by f.store_id, f.brand_name) as organization_summary_id,
+    row_number() over (order by to_varchar(f.store_id)) as organizationid,
     {% endif %}
     f.brand_name,
     f.store_name,
@@ -161,7 +157,6 @@ select
     f.status,
     f.store_type,
     f.store_type_id,
-    f.organization_type,
     f.brand_sort,
     f.brand_mp_id,
     f.region,
@@ -180,10 +175,10 @@ select
     f.store_comp_value,
     f.channel_id,
     f.brand_id,
-    current_timestamp() as last_modified_date
+    -- Legacy: the procedure never fills "Last Modified Date" (NULL in the table).
+    null::timestamp_ntz as last_modified_date
 from final as f
 {% if is_incremental() %}
 left join {{ this }} as existing
     on existing.store_id = f.store_id
-   and existing.brand_name = f.brand_name
 {% endif %}

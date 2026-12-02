@@ -15,7 +15,7 @@ models:
           - unique
 
   - name: dim_marketing_date
-    description: "Marketing date dimension (replaces USP_POPULATE_DATE -> RPT.DATE). Grain: one row per calendar date (id = YYYYMMDD). expiration-date lookups always resolve (design D02). is_future_date lets BI keep the \"through yesterday\" filter."
+    description: "Marketing date dimension (replaces USP_POPULATE_DATE -> RPT.DATE). Grain: one row per calendar date (id = YYYYMMDD). Rows from the first day of fiscal year (current FY - 2) through yesterday, as the procedure."
     columns:
       - name: id
         description: "Grain key."
@@ -56,18 +56,28 @@ models:
                 values: [1, 2]
 
   - name: dim_organization
-    description: "Store / organization dimension for both CDPs (replaces USP_POPULATE_ORGANIZATION_ADHOC -> RPT.\"Organization ADHOC\"). organizationid is a persisted surrogate: existing values are kept, new stores get MAX + ROW_NUMBER, exactly like the procedure. Incremental merge on (store_id, brand_name) with full_refresh=false; seed the first run from the legacy table (CLONE) to keep existing ids. Grain: one row per store id x brand name."
+    description: "Store / organization dimension for both CDPs (replaces USP_POPULATE_ORGANIZATION_ADHOC -> RPT.\"Organization ADHOC\"). Rebuilt from the CDP organization summaries; organizationid is read back from the previous table by store id and new stores get MAX + ROW_NUMBER (text order of the store id), as the procedure does. Incremental with full_refresh=false; seed the first run once from the legacy table. Grain: one row per store id x brand name."
     columns:
       - name: organizationid
-        description: "Grain key."
+        description: "Persisted surrogate id."
         data_tests:
           - not_null
-          - unique
       - name: store_id
-        description: "See model description (store_id)."
+        description: "CDP organization id (the procedure's Id)."
         data_tests:
           - not_null
 
+  - name: dim_organization_summary
+    description: "Organization summary (replaces USP_POPULATE_ORGANIZATION_SUMMARY -> RPT.\"ORGANIZATION SUMMARY\"). Rebuilt from the CDP organization summaries; Id is read back from the previous table by organization id and new rows get MAX(Id) + ROW_NUMBER, as the procedure does. Incremental with full_refresh=false; seed the first run once from the legacy table. Read by the coupon models and the JCCC usage view."
+    columns:
+      - name: id
+        description: "Persisted surrogate id."
+        data_tests:
+          - not_null
+      - name: organizationid
+        description: "CDP organization id."
+        data_tests:
+          - not_null
   - name: dim_promo
     description: "Promo message dimension (replaces USP_POPULATE_PROMO_DIMENSION -> RPT.\"DIM PROMO\"). Append-only: new message ids get MAX(id) + RANK, existing ids never change (full_refresh=false). Seed the first run from the legacy table (CLONE); the FY2023 archive tables (DS_DEV.PUBLIC.TRANSACTIONSUMMARY_*_20240308) are not read: their messages are already in the cloned history. Grain: one row per messageid. id = 0 is the unknown member used by the facts for lines without a promo match."
     columns:

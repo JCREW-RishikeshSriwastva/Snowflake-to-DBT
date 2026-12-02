@@ -36,3 +36,5 @@ sources:
     tables:
       - name: transactionsummary_mw_20240308
         description: "Madewell CDP 1.0 transactions archive; USP_POPULATE_MADEWELL_CUSTOMER reads its FY2023 master customer ids."
+      - name: transactionsummary_jc_20240308
+        description: "J.Crew / Factory CDP 1.0 transactions archive (FY2023), read by USP_POPULATE_PROMO_DIMENSION and USP_POPULATE_GA_CHANNEL."

@@ -75,7 +75,7 @@ models:
           - unique
 
   - name: dim_transaction_status_type_brand
-    description: "Brand-split status type dimension (new, design D20). The JCFA rows replace USP_POPULATE_TRANSACTION_STATUS_TYPE_ADHOC -> RPT.\"Transaction - Status_Type\" (validated: identical). The MW rows resolve fct_transaction__mw.hashkey_statustype_mw, which has no live legacy table (RPT.\"Transaction - Status_Type MW\" has not been rebuilt since June). Grain: one row per hash_key_status_type."
+    description: "J.Crew / Factory status type dimension (replaces USP_POPULATE_TRANSACTION_STATUS_TYPE_ADHOC -> RPT.\"Transaction - Status_Type\"). Grain: one row per distinct (jcfa_status, jc_status, fa_status)."
     columns:
       - name: hash_key_status_type
         description: "Grain key."

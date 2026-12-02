@@ -131,7 +131,7 @@ demand as (
         t.id as transaction_date_id,
         o.type as channel,
         o.c_brand,
-        oo.organization_summary_id as organization_id,
+        oo.id as organization_id,
         case when c.c_employeeflag = 'Y' and c.c_employeeenddate is not null then 1 else 0 end as employee_flag,
         ts.c_statustypebrand,
         sum(ts.salerevenue) as salerevenue,
@@ -145,8 +145,8 @@ demand as (
         on c.mastercustomerid = ts.mastercustomerid
     left join {{ ref('stg_cdp_jc__organizationsummary') }} as o
         on o.id = ts.organizationid
-    left join {{ ref('dim_organization') }} as oo
-        on oo.store_id = ts.organizationid
+    left join {{ ref('dim_organization_summary') }} as oo
+        on oo.organizationid = ts.organizationid
     left join calendar as t
         on t.date = date(ts.transactiondate)
     where ts.subtype in ('Shipped', 'Demand')

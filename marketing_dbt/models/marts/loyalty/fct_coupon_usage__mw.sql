@@ -103,7 +103,7 @@ demand as (
         ts.transactiontimestampfk as transaction_date_id,
         case when o.type = 'Digital' then 'Direct' when o.type = 'Physical' then 'Retail' end as channel,
         o.c_brand,
-        oo.organization_summary_id as organization_id,
+        oo.id as organization_id,
         case when c.c_employeeflag = 'Y' and c.c_employeeenddate is not null then 1 else 0 end as employee_flag,
         case ts.c_statustype when 'New' then 1 when 'Continuing' then 2 when 'Reactivated' then 3 end as status_type,
         sum(ts.salerevenue) as salerevenue,
@@ -115,8 +115,8 @@ demand as (
         on c.mastercustomerid = ts.mastercustomerid
     inner join {{ ref('stg_cdp_mw__organizationsummary') }} as o
         on o.id = ts.organizationid
-    inner join {{ ref('dim_organization') }} as oo
-        on oo.store_id = ts.organizationid
+    inner join {{ ref('dim_organization_summary') }} as oo
+        on oo.organizationid = ts.organizationid
     group by all
 
 ),

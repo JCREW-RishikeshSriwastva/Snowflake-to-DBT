@@ -4,7 +4,7 @@
 with retail_customer_trans as (
 
     select distinct
-        os.organization_summary_id as "Location Key",
+        os.id as "Location Key",
         t.transactiontimestampfk as "Date Key",
         t.mastercustomerid,
         t.c_statustype as "Customer Status",
@@ -21,8 +21,8 @@ with retail_customer_trans as (
         on t.mastercustomerid = cs.mastercustomerid
     left join {{ ref('stg_cdp_mw__customer') }} as c
         on t.customerid = c.id
-    inner join {{ ref('dim_organization') }} as os
-        on os.store_id = t.organizationid
+    inner join {{ ref('dim_organization_summary') }} as os
+        on os.organizationid = t.organizationid
     where t.subtype in ('Shipped', 'Demand')
       and t.transactiontimestampfk >= '20230129'
     group by all
@@ -30,7 +30,7 @@ with retail_customer_trans as (
     union all
 
     select distinct
-        os.organization_summary_id as "Location Key",
+        os.id as "Location Key",
         t.transactiontimestampfk as "Date Key",
         t.mastercustomerid,
         t.c_statustypebrand as "Customer Status",
@@ -56,8 +56,8 @@ with retail_customer_trans as (
         on t.mastercustomerid = cs.mastercustomerid
     left join {{ ref('stg_cdp_jc__customer') }} as c
         on t.customerid = c.id
-    inner join {{ ref('dim_organization') }} as os
-        on os.store_id = t.organizationid
+    inner join {{ ref('dim_organization_summary') }} as os
+        on os.organizationid = t.organizationid
     where t.subtype in ('Shipped', 'Demand')
       and t.transactiontimestampfk >= '20230129'
     group by all

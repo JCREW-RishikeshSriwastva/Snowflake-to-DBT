@@ -1,8 +1,9 @@
 {#-
-    Promo message dimension (replaces USP_POPULATE_PROMO_DIMENSION -> RPT."DIM PROMO"). Append-only: new message ids get
-    MAX(id) + RANK, existing ids never change (full_refresh=false). Seed the first run from the legacy table (CLONE);
-    the FY2023 archive tables (DS_DEV.PUBLIC.TRANSACTIONSUMMARY_*_20240308) are not read: their messages are already
-    in the cloned history.
+    Promo message dimension (replaces USP_POPULATE_PROMO_DIMENSION -> RPT."DIM PROMO"). Same logic as the procedure:
+    message ids of Identified Demand / Shipped transactions from the first day of fiscal year (current FY - 2) of both
+    CDPs plus the FY2023 archive tables; only (messageid, promo group) pairs not already in the table are added, with
+    id = MAX(existing id) + RANK() OVER (ORDER BY messageid). Existing ids never change, so the model reads its own
+    previous output: incremental append with full_refresh=false; seed the first run once from the legacy table.
 -#}
 {{
     config(
@@ -12,7 +13,7 @@
     )
 }}
 
--- Grain: one row per messageid. id = 0 is the unknown member used by the facts for lines without a promo match.
+-- Grain: one row per (messageid, promo group); messageid is NULL for transactions without a promo message, as in the procedure.
 with windows as (
 
     select * from {{ ref('int_calendar__fiscal_windows') }}
@@ -21,56 +22,90 @@ with windows as (
 
 calendar as (
 
-    select id, date from {{ ref('int_calendar__enriched') }}
+    select id, date, fiscal_year from {{ ref('int_calendar__enriched') }}
 
 ),
 
-messages as (
+all_messageid as (
 
-    {%- for b in ['mw', 'jc'] %}
-    select distinct m.messageid
-    from {{ ref('stg_cdp_' ~ b ~ '__transactionsummary') }} as t
-    inner join {{ ref('stg_cdp_' ~ b ~ '__transactionitemmessagexref') }} as m
-        on m.sourcetransactionitemnumber = t.sourcetransactionitemnumber
-    inner join {{ ref('stg_cdp_' ~ b ~ '__customersummary') }} as cs
-        on cs.mastercustomerid = t.mastercustomerid
-    inner join calendar as c
-        on c.date = to_date(t.transactiontimestamp)
-    cross join windows as w
-    where c.id >= w.rolling_start_date_id
+    select distinct tim.messageid
+    from {{ ref('stg_cdp_mw__transactionsummary') }} as t
+    left join {{ ref('stg_cdp_mw__transactionitemmessagexref') }} as tim
+        on t.sourcetransactionitemnumber = tim.sourcetransactionitemnumber
+    left join {{ ref('stg_cdp_mw__customersummary') }} as cs
+        on t.mastercustomerid = cs.mastercustomerid
+    left join calendar as ts
+        on date(t.transactiondate) = date(ts.date)
+    where to_date(t.transactiontimestamp) >= (select rolling_start_date from windows)
       and t.subtype in ('Demand', 'Shipped')
       and cs.buyeridentification = 'Identified'
-      and m.messageid is not null
-    {% if not loop.last %}union{% endif %}
-    {%- endfor %}
+
+    union
+
+    select distinct tim.messageid
+    from {{ source('ds_dev_archive', 'transactionsummary_mw_20240308') }} as t
+    left join {{ ref('stg_cdp_mw__transactionitemmessagexref') }} as tim
+        on t.sourcetransactionitemnumber = tim.sourcetransactionitemnumber
+    left join {{ ref('stg_cdp_mw__customersummary') }} as cs
+        on t.mastercustomerid = cs.mastercustomerid
+    left join calendar as ts
+        on date(t.transactiondate) = date(ts.date)
+    where ts.fiscal_year = 2023
+      and t.subtype in ('Demand', 'Shipped')
+      and cs.buyeridentification = 'Identified'
+
+    union
+
+    select distinct tim.messageid
+    from {{ ref('stg_cdp_jc__transactionsummary') }} as t
+    left join {{ ref('stg_cdp_jc__transactionitemmessagexref') }} as tim
+        on t.sourcetransactionitemnumber = tim.sourcetransactionitemnumber
+    left join {{ ref('stg_cdp_jc__customersummary') }} as cs
+        on t.mastercustomerid = cs.mastercustomerid
+    left join calendar as ts
+        on date(t.transactiondate) = date(ts.date)
+    where to_date(t.transactiontimestamp) >= (select rolling_start_date from windows)
+      and t.subtype in ('Demand', 'Shipped')
+      and cs.buyeridentification = 'Identified'
+
+    union
+
+    select distinct tim.messageid
+    from {{ source('ds_dev_archive', 'transactionsummary_jc_20240308') }} as t
+    left join {{ ref('stg_cdp_jc__transactionitemmessagexref') }} as tim
+        on t.sourcetransactionitemnumber = tim.sourcetransactionitemnumber
+    left join {{ ref('stg_cdp_jc__customersummary') }} as cs
+        on t.mastercustomerid = cs.mastercustomerid
+    left join calendar as ts
+        on date(t.transactiondate) = date(ts.date)
+    where ts.fiscal_year = 2023
+      and t.subtype in ('Demand', 'Shipped')
+      and cs.buyeridentification = 'Identified'
 
 ),
 
-transformed as (
+transformed_data as (
 
     select distinct
         messageid,
-        iff(messageid like '%-%', split_part(messageid, '-', 1) || '-', messageid) as promo_group
-    from messages
-
-    {% if not is_incremental() %}
-    union all
-    -- NOTE legacy difference: unknown member (design D16) so facts can use COALESCE(promo id, 0).
-    select null as messageid, 'Unknown' as promo_group
-    {% endif %}
+        case
+            when messageid like '%-%' then split_part(messageid, '-', 1) || '-'
+            else messageid
+        end as promo_group
+    from all_messageid
 
 ),
 
-new_records as (
+get_new_records as (
 
-    select t.*
-    from transformed as t
+    select messageid, promo_group
+    from transformed_data
+
     {% if is_incremental() %}
-    where not exists (
-        select 1 from {{ this }} as d
-        where d.messageid = t.messageid
-          and d.promo_group = t.promo_group
-    )
+    except
+
+    select messageid, promo_group
+    from {{ this }}
     {% endif %}
 
 )
@@ -78,17 +113,5 @@ new_records as (
 select
     messageid,
     promo_group,
-    {% if is_incremental() %}
-    (select coalesce(max(id), 0) from {{ this }}) + rank() over (order by messageid) as id
-    {% else %}
-    iff(messageid is null, 0, rank() over (order by messageid nulls first) - 1) as id
-    {% endif %}
-from new_records
-
-{% if is_incremental() %}
--- The facts map lines without a promo to id 0, so the unknown member must exist even when this table was seeded from
--- the legacy RPT."DIM PROMO" (which has none). Added once; nothing is added when id 0 is already present.
-union all
-select null as messageid, 'Unknown' as promo_group, 0 as id
-where not exists (select 1 from {{ this }} where id = 0)
-{% endif %}
+    {% if is_incremental() %}(select coalesce(max(id), 0) from {{ this }}) + {% endif %}rank() over (order by messageid) as id
+from get_new_records

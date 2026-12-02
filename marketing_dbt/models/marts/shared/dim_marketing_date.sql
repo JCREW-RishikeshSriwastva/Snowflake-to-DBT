@@ -1,9 +1,31 @@
 -- Marketing date dimension (replaces USP_POPULATE_DATE -> RPT.DATE). Grain: one row per calendar date (id = YYYYMMDD).
--- NOTE legacy difference: legacy kept only FY-2 .. yesterday; the full calendar is kept so year-end, LY and
--- expiration-date lookups always resolve (design D02). is_future_date lets BI keep the "through yesterday" filter.
--- NOTE legacy difference: fiscal_week_sequence_number is renumbered to start at 1 at the first week of the rolling
--- FY-2 window, exactly as the procedure's DENSE_RANK over the filtered rows did. The continuous series in
--- int_calendar__enriched (used for "previous week" joins across the fiscal-year boundary) is unchanged.
+-- Same logic as the procedure: the fiscal calendar (ANALYTICS."Dim Date" with the EDWPRD "Date Exp" fill-ins, see
+-- int_calendar__enriched), restricted to dates from the first day of fiscal year (current FY - 2) through yesterday;
+-- "Fiscal Week Sequence Number" is a DENSE_RANK over those rows only; "Completed Week Flag" is 1 for dates up to the
+-- fiscal week end that falls in the last 7 days (before today).
+with calendar as (
+
+    select * from {{ ref('int_calendar__enriched') }}
+
+),
+
+window_start as (
+
+    select rolling_start_date_id as start_id
+    from {{ ref('int_calendar__fiscal_windows') }}
+
+),
+
+completed_week_end as (
+
+    select max(to_date(date)) as week_end
+    from calendar
+    where to_date(date) >= current_date() - 7
+      and to_date(date) < current_date()
+      and fiscal_day_of_week = 7
+
+)
+
 select
     c.id,
     c.fiscal_year_name,
@@ -29,17 +51,11 @@ select
     c.calendar_quarter,
     c.calendar_week,
     c.calendar_week_name,
-    -- NULL before the window start (legacy has no rows there).
-    iff(c.id >= ws.window_start_id, c.fiscal_week_sequence_number - ws.window_start_sequence_number + 1, null) as fiscal_week_sequence_number,
-    c.completed_week_flag,
-    c.is_future_date,
+    dense_rank() over (order by c.fiscal_year, c.fiscal_week) as fiscal_week_sequence_number,
+    iff(to_date(c.date) <= w.week_end, 1, 0) as completed_week_flag,
     current_timestamp() as last_modified_date
-from {{ ref('int_calendar__enriched') }} as c
-cross join (
-    select
-        w.rolling_start_date_id as window_start_id,
-        s.fiscal_week_sequence_number as window_start_sequence_number
-    from {{ ref('int_calendar__enriched') }} as s
-    inner join {{ ref('int_calendar__fiscal_windows') }} as w
-        on s.id = w.rolling_start_date_id
-) as ws
+from calendar as c
+cross join window_start as s
+cross join completed_week_end as w
+where to_date(c.date) <= current_date() - 1
+  and c.id >= s.start_id
