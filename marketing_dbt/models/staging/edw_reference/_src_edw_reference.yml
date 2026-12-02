@@ -18,6 +18,62 @@ sources:
         quoting:
           identifier: true
         description: "EDW reporting location (store) view."
+      - name: xtd
+        identifier: "XTD"
+        description: "EDW XTD (to-date period) lookup read by the ANALYTICS.XTD view."
+  - name: edw_marketing_rpt_frozen
+    database: edw_marketing_prd
+    schema: rpt
+    description: >-
+      Legacy RPT tables read by Marketing Semantic Model views whose producer procedures no longer refresh them
+      (last loaded Jun-Sep 2026). Read as-is so the views match legacy exactly.
+    config:
+      freshness: null
+    tables:
+      - name: message
+        identifier: "Message"
+        quoting:
+          identifier: true
+        description: "J.Crew / Factory promo messages (USP_POPULATE_MESSAGE_ADHOC, not refreshed since Sep-2026)."
+      - name: message_mw
+        identifier: "Message MW"
+        quoting:
+          identifier: true
+        description: "Madewell promo messages (USP_POPULATE_DIMENSIONS_ADHOC_MW, not refreshed since Jul-2026)."
+      - name: transaction
+        identifier: "Transaction"
+        quoting:
+          identifier: true
+        description: "J.Crew / Factory transaction fact (USP_POPULATE_TRANSACTION_ADHOC, not refreshed since Sep-2026)."
+      - name: transaction_mw
+        identifier: "Transaction MW"
+        quoting:
+          identifier: true
+        description: "Madewell transaction fact (USP_POPULATE_TRANSACTION_ADHOC_MW, not refreshed since Jul-2026)."
+      - name: transaction_status_type_mw
+        identifier: "Transaction - Status_Type MW"
+        quoting:
+          identifier: true
+        description: "Madewell status type dimension (not refreshed since Jun-2026)."
+  - name: edw_marketing_rpt_legacy
+    database: edw_marketing_prd
+    schema: rpt
+    description: >-
+      Live legacy RPT tables whose producer procedures are not migrated to dbt yet. Read as-is until they are
+      (USP_POPULATE_PASSPORT_MARKETING, USP_POPULATE_MADEWELL_MARKETING).
+    config:
+      freshness: null
+    tables:
+      - name: passport_marketing
+        identifier: "PASSPORT MARKETING"
+        quoting:
+          identifier: true
+        description: "J.Crew / Factory marketing fact (USP_POPULATE_PASSPORT_MARKETING)."
+      - name: madewell_marketing
+        identifier: "MADEWELL MARKETING"
+        quoting:
+          identifier: true
+        description: "Madewell marketing fact (USP_POPULATE_MADEWELL_MARKETING)."
   - name: edw_marketing_analytics
     database: edw_marketing_prd
     schema: analytics

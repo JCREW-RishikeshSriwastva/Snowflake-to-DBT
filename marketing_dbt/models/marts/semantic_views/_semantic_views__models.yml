@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: vw_adhoc_trans_l2y
+    description: "Adhoc transactions for FY2025 onward (replaces EDW_MARKETING_PRD.ANALYTICS.VW_ADHOC_TRANS_L2Y). Read by the Marketing Semantic Model 'Transaction' table. Legacy column names."
+  - name: vw_adhoc_trans_lly
+    description: "Adhoc transactions for FY2024 plus customer-only rows (replaces EDW_MARKETING_PRD.ANALYTICS.VW_ADHOC_TRANS_LLY). Read by the Marketing Semantic Model 'Transaction' table. Legacy column names."
+  - name: vw_xtd
+    description: "XTD period lookup plus last-9-weeks date keys (replaces EDW_MARKETING_PRD.ANALYTICS.XTD). Legacy column names."
+  - name: vw_fact_coupon_table
+    description: "Coupon fact for both brands (replaces EDW_MARKETING_PRD.ANALYTICS.FACT_COUPON_TABLE). Master Customer Key read from the frozen RPT.\"Transaction\" / \"Transaction MW\" as legacy does. Legacy column names."
+  - name: vw_jccc_usage_agg
+    description: "JCCC card-holder transaction counts per location and day (replaces EDW_MARKETING_PRD.ANALYTICS.\"JCCC Usage Agg\")."

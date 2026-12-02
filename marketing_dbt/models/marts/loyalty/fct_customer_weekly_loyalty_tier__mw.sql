@@ -95,7 +95,6 @@ tiers as (
         l.fiscalquarter,
         l.fiscalweek,
         l.date,
-        l.week_seq,
         l.tier_sort,
         mc.mastercustomerid
     from weekly as l

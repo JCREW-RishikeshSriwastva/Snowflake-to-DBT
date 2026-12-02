@@ -203,7 +203,8 @@ lines as (
         md5(t.mastercustomerid || t.transactiondate) as loyalty_key,
         to_number(to_char(t.transactiondate, 'YYYYMMDD')) as transaction_date,
         t.organizationid as organization_id,
-        p.product_hash as product_id,
+        -- Legacy match: lines without a product match still get the hash of the empty attribute set (Marketplace 'No').
+        coalesce(p.product_hash, {{ legacy_hash_key(['null', 'null', 'null', "'No'", 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null'], trailing='') }}) as product_id,
         t.transactionid as transaction_id,
         case t.c_fpmditem when 'F' then 'Full Price' when 'P' then 'Promotion' when 'M' then 'Markdown' end as price_type,
         k.customer_id as master_customer_key,

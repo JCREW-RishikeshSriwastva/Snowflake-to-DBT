@@ -27,3 +27,12 @@ sources:
     tables:
       - name: zip_dma_cell
         description: "ZIP code to DMA mapping (columns used: ZIP, DMA)."
+  - name: ds_dev_archive
+    database: ds_dev
+    schema: public
+    description: "Frozen FY2023 CDP transaction snapshots (taken 2024-03-08) still read by some procedures."
+    config:
+      freshness: null
+    tables:
+      - name: transactionsummary_mw_20240308
+        description: "Madewell CDP 1.0 transactions archive; USP_POPULATE_MADEWELL_CUSTOMER reads its FY2023 master customer ids."

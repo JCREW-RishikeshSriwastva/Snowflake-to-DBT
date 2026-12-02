@@ -4,3 +4,7 @@
 target_*/
 .cortex/
 view-dependency-inventory.md
+
+# Excel lock files and local-only dependency inventories
+~$*
+view-dependency-inventory*.md

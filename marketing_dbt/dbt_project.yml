@@ -129,3 +129,9 @@ models:
         +tags: ['web_analytics']
         +schema: marketing
         +snowflake_warehouse: "{{ env_var('DBT_WH_WEB', 'EDW_MARKETING_XS_WH') }}"
+      # Views read by the Marketing Semantic Model (replace EDW_MARKETING_PRD.ANALYTICS views). Legacy column names.
+      semantic_views:
+        +materialized: view
+        +tags: ['semantic_views']
+        +schema: marketing
+        +snowflake_warehouse: "{{ env_var('DBT_WH_SEMANTIC', 'EDW_MARKETING_XS_WH') }}"
