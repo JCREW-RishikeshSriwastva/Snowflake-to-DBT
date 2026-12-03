@@ -5,8 +5,7 @@ with active_loyalty_customers as (
     select l.*
     from {{ ref('stg_loyalty_mw__customers') }} as l
     where l.status = 'active'
-      and not exists (select 1 from {{ ref('stg_loyalty_mw__delete') }} as d where d.loyalty_customer_id = l.loyalty_customer_id)
-      and not exists (select 1 from {{ ref('stg_loyalty_mw__merge') }} as m where m.victim_loyalty_customer_id = l.loyalty_customer_id)
+      and l.loyalty_customer_id not in (select loyalty_customer_id from {{ ref('stg_loyalty_mw__delete') }} union select victim_loyalty_customer_id from {{ ref('stg_loyalty_mw__merge') }})
     qualify max(date(l.record_created_date)) over (partition by l.external_customer_id) = date(l.record_created_date)
 
 ),

@@ -8,3 +8,6 @@ view-dependency-inventory.md
 # Excel lock files and local-only dependency inventories
 ~$*
 view-dependency-inventory*.md
+
+# Local notes and checks
+important_checks/

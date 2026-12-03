@@ -1,43 +1,33 @@
 -- Madewell customer dimension (replaces USP_POPULATE_ADHOC_CUSTOMER_MW -> RPT."Adhoc_Customer_MW").
 -- Same column contract as dim_customer__jc (JCFA-only columns NULL). Grain: one row per CDP master customer.
 -- The legacy AGG_AND_BRAND CTE (portfolio / primary spend / omni flags) was never selected and is not rebuilt (design D24).
-with demos as (
+-- TransUnion demographics per master customer (CTE demographic in Adhoc_Customer_MW.sql). Same SELECT DISTINCT as the SP.
+with demographic as (
 
-    select
+    select distinct
         mastercustomerid,
-        gender,
-        dob,
-        try_to_number(left(dob, 4)) as birth_year,
-        try_to_number(right(dob, 2)) as birth_month,
-        try_to_number(hhi) as hhi,
-        marital_status
-    from {{ ref('stg_data_science__mw_tu_demos') }}
-    where mastercustomerid is not null
-
-),
-
-labelled as (
-
-    select
-        mastercustomerid,
-        case gender when 'M' then 'Male' when 'F' then 'Female' else 'Missing' end as gender,
+        case gender
+            when 'M' then 'Male'
+            when 'F' then 'Female'
+            else 'Missing' end as "Gender",
         case
-            when month(current_date()) < birth_month then year(current_date()) - birth_year - 1
-            else year(current_date()) - birth_year
+            when month(current_date()) < right(dob, 2)::numeric
+                then year(current_date()) - left(dob, 4)::numeric - 1
+            else year(current_date()) - left(dob, 4)::numeric
         end as age,
-        birth_year,
+        left(dob, 4)::numeric as birth_year,
         case
             when birth_year <= 1964 then 'Boomers'
-            when birth_year between 1965 and 1980 then 'Gen X'
-            when birth_year between 1981 and 1996 then 'Millennials'
-            when birth_year between 1997 and 2011 then 'Gen Z'
+            when birth_year >= 1965 and birth_year <= 1980 then 'Gen X'
+            when birth_year >= 1981 and birth_year <= 1996 then 'Millennials'
+            when birth_year >= 1997 and birth_year <= 2011 then 'Gen Z'
             when birth_year >= 2012 and birth_year <= year(current_date()) then 'Gen Alpha'
             else 'Missing'
         end as age_generation,
-        hhi,
+        hhi as hhi,
         case
             when hhi < 100000 then '< $100K'
-            when hhi >= 100000 and hhi < 250000 then '$100K–$249K'
+            when hhi >= 100000 and hhi < 250000 then '$100K' || chr(8211) || '$249K'
             when hhi >= 250000 then '$250K+'
             else 'Missing'
         end as hhi_bucket,
@@ -48,52 +38,35 @@ labelled as (
             else 4
         end as hhi_bucket_sort,
         case marital_status
-            when 'W' then 'Widowed' when 'M' then 'Married' when 'S' then 'Single' when 'D' then 'Divorced'
-            else 'Missing'
-        end as marital_status,
-        (iff(gender in ('M', 'F'), 1, 0) + iff(birth_year is not null, 1, 0)
-            + iff(hhi is not null, 1, 0) + iff(marital_status in ('W', 'M', 'S', 'D'), 1, 0)) as populated_attribute_count
-    from demos
-
-),
-
--- TransUnion demographics per master customer (CTE demographic in Adhoc_Customer_MW.sql).
--- Grain: one row per mastercustomerid (row with most populated attributes wins; legacy DISTINCT could duplicate).
-demographics as (
-
-    select
-        mastercustomerid,
-        gender,
-        age,
-        birth_year,
-        age_generation,
-        hhi,
-        hhi_bucket,
-        hhi_bucket_sort,
-        marital_status,
-        case gender when 'Female' then 1 when 'Male' then 2 when 'Missing' then 3 end as gender_sort,
+            when 'W' then 'Widowed'
+            when 'M' then 'Married'
+            when 'S' then 'Single'
+            when 'D' then 'Divorced'
+            else 'Missing' end as marital_status,
+        case "Gender" when 'Female' then 1 when 'Male' then 2 when 'Missing' then 3 end as gender_sort,
         case age_generation
-            when 'Gen Alpha' then 1 when 'Gen Z' then 2 when 'Millennials' then 3
-            when 'Gen X' then 4 when 'Boomers' then 5 when 'Missing' then 6
+            when 'Gen Alpha' then 1
+            when 'Gen Z' then 2
+            when 'Millennials' then 3
+            when 'Gen X' then 4
+            when 'Boomers' then 5
+            when 'Missing' then 6
         end as age_generation_sort
-    from labelled
-    qualify row_number() over (partition by mastercustomerid order by populated_attribute_count desc, birth_year desc nulls last) = 1
+    from {{ ref('stg_data_science__mw_tu_demos') }}
 
 ),
-
 -- SFMC (Salesforce contact) Madewell email opt-in per CDP master customer (CTE SFMC_OPT_IN, Adhoc_Customer_MW.sql).
 -- Grain: one row per mastercustomerid.
 sfmc_opt_ins as (
 
-    select
+    select distinct
         mc.mastercustomerid,
         'Yes' as sfmc_mw_opt_in
     from {{ ref('stg_salesforce__contact') }} as c
-    inner join {{ ref('stg_cdp_mw__mastercustomer') }} as mc
+    left join {{ ref('stg_cdp_mw__mastercustomer') }} as mc
         on mc.customerid = c.id
-    where c.mw_optin_c = true
+    where c.mw_optin_c = 'TRUE'
       and c.mw_optin_update_date_c is not null
-    group by mc.mastercustomerid
 
 ),
 
@@ -115,7 +88,7 @@ final as (
         'MW' as source,
         cs.mastercustomerid,
         k.customer_id as mastercustomerkey,
-        dg.gender,
+        dg."Gender" as gender,
         dg.age,
         dg.birth_year,
         dg.age_generation,
@@ -185,12 +158,12 @@ final as (
         cs.closeststoredistancegroup as distance_to_closest_store,
         cs.primarystore as primary_store,
         cs.donotmail as do_not_mail,
-        null::number as sfmc_jc_opt_in_sort,
-        null::number as sfmc_fa_opt_in_sort,
+        null as sfmc_jc_opt_in_sort,
+        null as sfmc_fa_opt_in_sort,
         iff(s.sfmc_mw_opt_in = 'Yes', 1, 2) as sfmc_mw_opt_in_sort,
-        null::number as current_jccc_cardholder_type_sort,
-        null::number as jc_emailable_sort,
-        null::number as fa_emailable_sort,
+        null as current_jccc_cardholder_type_sort,
+        null as jc_emailable_sort,
+        null as fa_emailable_sort,
         iff(suspect_flag = 'Yes', 1, 2) as suspect_flag_sort,
         case when ls.loyalty_signup_date_id is not null then 'Madewell' end as enrollment_brand,
         case when ls.loyalty_signup_date_id is not null then 3 end as enrollment_brand_sort,
@@ -203,7 +176,7 @@ final as (
         on k.mastercustomerid = cs.mastercustomerid
     left join {{ ref('int_customer_loyalty_signups_mw__deduplicated') }} as ls
         on ls.mastercustomerid = cs.mastercustomerid
-    left join demographics as dg
+    left join demographic as dg
         on dg.mastercustomerid = cs.mastercustomerid
     left join sfmc_opt_ins as s
         on s.mastercustomerid = cs.mastercustomerid

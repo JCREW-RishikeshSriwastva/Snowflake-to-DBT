@@ -12,8 +12,7 @@ active_loyalty_customers as (
     select l.*
     from {{ ref('stg_loyalty_jc__customers') }} as l
     where l.status = 'active'
-      and not exists (select 1 from {{ ref('stg_loyalty_jc__delete') }} as d where d.loyalty_customer_id = l.loyalty_customer_id)
-      and not exists (select 1 from {{ ref('stg_loyalty_jc__merge') }} as m where m.victim_loyalty_customer_id = l.loyalty_customer_id)
+      and l.loyalty_customer_id not in (select loyalty_customer_id from {{ ref('stg_loyalty_jc__delete') }} union select victim_loyalty_customer_id from {{ ref('stg_loyalty_jc__merge') }})
     qualify max(date(l.record_created_date)) over (partition by l.external_customer_id) = date(l.record_created_date)
 
 ),
@@ -174,15 +173,14 @@ retail_members as (
     -- FilteredData + MAPBRAND: active non-online loyalty members, latest record per loyalty id.
     select
         l.external_customer_id,
-        max(iff(lower(trim(l.brand)) in ('jc', 'jcrew'), 1, 0)) as is_jcrew,
-        max(iff(lower(trim(l.brand)) in ('fa', 'factory'), 1, 0)) as is_factory
+        max(iff(lower(trim({{ jcfa_loyalty_brand('l.brand') }})) in ('jc', 'jcrew'), 1, 0)) as is_jcrew,
+        max(iff(lower(trim({{ jcfa_loyalty_brand('l.brand') }})) in ('fa', 'factory'), 1, 0)) as is_factory
     from (
         select l.*
         from {{ ref('stg_loyalty_jc__customers') }} as l
         where l.status = 'active'
           and l.channel <> 'online'
-          and not exists (select 1 from {{ ref('stg_loyalty_jc__delete') }} as d where d.loyalty_customer_id = l.loyalty_customer_id)
-          and not exists (select 1 from {{ ref('stg_loyalty_jc__merge') }} as m where m.victim_loyalty_customer_id = l.loyalty_customer_id)
+          and l.loyalty_customer_id not in (select loyalty_customer_id from {{ ref('stg_loyalty_jc__delete') }} union select victim_loyalty_customer_id from {{ ref('stg_loyalty_jc__merge') }})
         qualify max(date(l.record_created_date)) over (partition by l.external_customer_id) = date(l.record_created_date)
     ) as l
     group by l.external_customer_id
