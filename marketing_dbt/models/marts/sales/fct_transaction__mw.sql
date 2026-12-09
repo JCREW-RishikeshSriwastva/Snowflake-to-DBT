@@ -1,15 +1,12 @@
 {#-
     Madewell transaction fact (replaces USP_POPULATE_ADHOC_TRANSACTION_MW -> RPT."Adhoc_Transaction_MW").
-    Incremental delete+insert on transaction_id, same reload rules as fct_transaction__jc
-    (var('transaction_lookback_days') look-back; customer-only rows replaced as one batch).
+    Legacy match: the procedure rebuilds the whole table every run (CREATE OR REPLACE TABLE), so customer-level
+    attributes and promo / channel keys are restated on every historical row and transactions removed from the
+    source drop out. Materialized as a full table to match (same as fct_transaction__jc).
 -#}
 {{
     config(
-        materialized='incremental',
-        incremental_strategy='delete+insert',
-        unique_key='transaction_id',
-        pre_hook="{% if is_incremental() %}delete from {{ this }} where transaction_id is null{% endif %}",
-        on_schema_change='append_new_columns',
+        materialized='table',
         cluster_by=['transaction_date']
     )
 }}
@@ -156,14 +153,7 @@ transactions as (
     inner join calendar as c
         on c.date = date(t.transactiondate)
     where c.fiscal_year >= {{ var('marketing_fact_start_fiscal_year') }}
-      -- Legacy match: the MW procedure has no upper date bound, so today's partial day is loaded too.
-    {% if is_incremental() %}
-      and to_date(t.transactiondate) >= (
-          select dateadd(day, -{{ var('transaction_lookback_days') }},
-                         coalesce(to_date(to_char(max(transaction_date)), 'YYYYMMDD'), '1900-01-01'::date))
-          from {{ this }}
-      )
-    {% endif %}
+       -- Legacy match: the MW procedure has no upper date bound, so today's partial day is loaded too.
 
 ),
 

@@ -7,6 +7,8 @@ select
     c.id as session_date_id,
     s.session_key,
     s.session_date,
+    s.session_start,
+    s.session_end,
     s.is_engaged_session,
     s.is_app,
     s.geo_city,

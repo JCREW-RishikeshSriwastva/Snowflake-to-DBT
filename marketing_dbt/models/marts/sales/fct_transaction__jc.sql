@@ -1,17 +1,12 @@
 {#-
     J.Crew / Factory transaction fact (replaces USP_POPULATE_TRANSACTIONSUMMARY_ADHOC -> RPT."Adhoc_Transaction").
-    Incremental delete+insert on transaction_id: every run reloads all transactions dated within
-    var('transaction_lookback_days') of the latest loaded transaction date (late-arriving lines / returns) and
-    replaces the customer-only member rows as one batch (rows with a NULL transaction_id).
-    Run --full-refresh after changes to the dimensions' hash rules or the promo / channel dimensions' ids.
+    Legacy match: the procedure rebuilds the whole table every run (CREATE OR REPLACE TABLE), so customer-level
+    attributes (sign-up, brand, employee / buyer flags, loyalty tier) and promo / channel keys are restated on
+    every historical row and transactions removed from the source drop out. Materialized as a full table to match.
 -#}
 {{
     config(
-        materialized='incremental',
-        incremental_strategy='delete+insert',
-        unique_key='transaction_id',
-        pre_hook="{% if is_incremental() %}delete from {{ this }} where transaction_id is null{% endif %}",
-        on_schema_change='append_new_columns',
+        materialized='table',
         cluster_by=['transaction_date']
     )
 }}
@@ -180,19 +175,26 @@ transactions as (
         on c.date = to_date(t.transactiontimestamp)
     where c.fiscal_year >= {{ var('marketing_fact_start_fiscal_year') }}
       and to_date(t.transactiondate) < current_date()
-    {% if is_incremental() %}
-      and to_date(t.transactiondate) >= (
-          select dateadd(day, -{{ var('transaction_lookback_days') }},
-                         coalesce(to_date(to_char(max(transaction_date)), 'YYYYMMDD'), '1900-01-01'::date))
-          from {{ this }}
-      )
-    {% endif %}
 
 ),
 
+-- CTE billings_dma in Adhoc_Transaction.sql.
 zip_dma as (
 
-    select distinct zip from {{ ref('stg_ds_dev_joan__zip_dma_cell') }}
+    select distinct zip, dma as billing_dma
+    from {{ ref('stg_ds_dev_joan__zip_dma_cell') }}
+
+),
+
+-- CTE dim_session_product in Adhoc_Transaction.sql (GA4 style id per material id).
+dim_session_product as (
+
+    select distinct
+        material_id,
+        division_name,
+        style_id
+    from {{ ref('stg_ga4__dim_item_jc') }}
+    where material_id like '%' || style_id || '%'
 
 ),
 
@@ -203,8 +205,7 @@ lines as (
         md5(t.mastercustomerid || t.transactiondate) as loyalty_key,
         to_number(to_char(t.transactiondate, 'YYYYMMDD')) as transaction_date,
         t.organizationid as organization_id,
-        -- Legacy match: lines without a product match still get the hash of the empty attribute set (Marketplace 'No').
-        coalesce(p.product_hash, {{ legacy_hash_key(['null', 'null', 'null', "'No'", 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null', 'null'], trailing='') }}) as product_id,
+        {{ product_hash_key('ps', 'pcs', 'coalesce(ps.parentproductid, ct.style_id)') }} as product_id,
         t.transactionid as transaction_id,
         case t.c_fpmditem when 'F' then 'Full Price' when 'P' then 'Promotion' when 'M' then 'Markdown' end as price_type,
         k.customer_id as master_customer_key,
@@ -255,9 +256,7 @@ lines as (
         c.loyalty_signup_date_id as loyaltysignupdate,
         c.is_jcrew,
         c.is_factory,
-        -- NOTE legacy difference: legacy grouped by the raw C_LOYALTYFLAG, splitting a line set into one row per
-        -- flag value before taking MAX(flag present) per transaction; the presence flag is aggregated directly.
-        max(iff(t.c_loyaltyflag is null, 0, 1)) as has_loyalty_flag,
+        t.c_loyaltyflag as c_loyaltyflag_raw,
         case c.loyalty_signup_channel when 'Ecomm' then 1 when 'Stores' then 2 end as loyalty_signup_channel,
         case os.type when 'Digital' then 1 when 'Physical' then 2 end as channel_flag,
         iff(c.email = 'Unknown', 'N', 'Y') as email_capture_flag,
@@ -282,8 +281,12 @@ lines as (
             ) then 1
             else 0
         end as jccc_customer_flag,
-        t.c_plccflag as txn_plccflag,
-        t.c_cobrandflag as txn_cobrandflag
+        -- 1 = paid with the card (PLCC flag 1/3 or co-brand flag 1 on the line), 2 = cardholder who did not, 0 = not a cardholder.
+        case
+            when jccc_customer_flag = 1 and (t.c_plccflag in ('1', '3') or t.c_cobrandflag = '1') then 1
+            when jccc_customer_flag = 1 then 2
+            else 0
+        end as jccc_tender_flag
     from transactions as t
     -- Legacy match: the procedure drives from CUSTOMERSUMMARY with an INNER join, so transactions of customers missing
     -- from the customer CTE are dropped.
@@ -293,8 +296,6 @@ lines as (
         on k.mastercustomerid = t.mastercustomerid
     inner join promo_allocated_lines as pcd
         on pcd.sourcetransactionitemnumber = t.sourcetransactionitemnumber
-       -- NOTE legacy difference: legacy joined on the item number only; transactionid prevents cross-transaction fan-out.
-       and pcd.transactionid = t.transactionid
     left join {{ ref('int_transaction_payments_jc__aggregated_to_transactions') }} as pay
         on pay.transactionid = t.transactionid
     left join order_rewards as r
@@ -305,9 +306,14 @@ lines as (
         on csu.mastercustomer_id = t.mastercustomerid
        and csu.date_key = t.transaction_date_key
        and csu.mastercustomer_transaction_sequence = t.mastercustomertransactionsequence
-    -- NOTE legacy difference: products joined every category (row fan-out); one primary category per product (D14).
-    left join {{ ref('int_product_attributes_jc__unioned') }} as p
-        on p.source_id = t.productid
+    left join {{ ref('stg_cdp_jc__productsummary') }} as ps
+        on t.productid = ps.id
+    left join dim_session_product as ct
+        on ps.id = ct.material_id
+    left join {{ ref('stg_cdp_jc__productcategoryxref') }} as px
+        on px.productid = ps.id
+    left join {{ ref('stg_cdp_jc__productcategorysummary') }} as pcs
+        on pcs.id = px.productcategoryid
     left join {{ ref('stg_cdp_jc__organizationsummary') }} as os
         on os.id = t.organizationid
     left join {{ ref('stg_cdp_jc__address') }} as a2
@@ -366,19 +372,14 @@ transaction_rows as (
         l.loyaltysignupdate,
         m.min_loyalty_signup_date,
         m.max_loyalty_signup_date,
-        max(l.has_loyalty_flag) over (partition by l.transaction_id) as c_loyaltyflag,
+        max(iff(l.c_loyaltyflag_raw is null, 0, 1)) over (partition by l.transaction_id) as c_loyaltyflag,
         l.loyalty_signup_channel,
         l.channel_flag,
         l.email_capture_flag,
         l.hash_key_payment,
         l.hash_key_geography,
         l.jccc_customer_flag,
-        -- 1 = paid with the card (PLCC flag 1/3 or co-brand flag 1 on the line), 2 = cardholder who did not, 0 = not a cardholder.
-        case
-            when l.jccc_customer_flag = 1 and (l.txn_plccflag in ('1', '3') or l.txn_cobrandflag = '1') then 1
-            when l.jccc_customer_flag = 1 then 2
-            else 0
-        end as jccc_tender_flag
+        l.jccc_tender_flag
     from lines as l
     left join {{ ref('dim_ga_channel') }} as ga
         on ga.source = l.mkt_source

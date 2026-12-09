@@ -16,6 +16,12 @@ models:
       - name: session_date
         data_type: date
         description: "Source column SESSION_DATE."
+      - name: session_start
+        data_type: timestamp_ntz
+        description: "Source column SESSION_START."
+      - name: session_end
+        data_type: timestamp_ntz
+        description: "Source column SESSION_END."
       - name: is_engaged_session
         data_type: boolean
         description: "Source column IS_ENGAGED_SESSION."

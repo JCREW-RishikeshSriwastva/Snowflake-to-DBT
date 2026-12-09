@@ -9,6 +9,8 @@ renamed as (
     select
         session_key as session_key,
         session_date as session_date,
+        session_start as session_start,
+        session_end as session_end,
         is_engaged_session as is_engaged_session,
         is_app as is_app,
         geo_city as geo_city,

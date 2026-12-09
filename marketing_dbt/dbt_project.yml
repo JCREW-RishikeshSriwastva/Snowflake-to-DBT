@@ -36,9 +36,18 @@ vars:
   bot_enrollment_threshold_mw: 0.9
   excluded_location_store_numbers: ['LBDI', 'LBDF', 'LBDM']
   ga4_reload_days: 5
+  run_log_table: EDW_MARKETING.DBT_MARKETING.DBT_RUN_LOG   # run logging: one row per logged model per dbt run
+
+# Run logging (macros/run_logging.sql): +pre-hook writes the RUNNING row, +meta.run_log makes on-run-end log the model.
+# Applies to every model in the project; a model's own pre_hook / post_hook still runs after these.
+on-run-end:
+  - "{{ log_run_results(results) }}"
 
 models:
   marketing:
+    +pre-hook: "{{ log_model_start() }}"
+    +meta:
+      run_log: true
     +persist_docs:
       relation: true
       columns: true

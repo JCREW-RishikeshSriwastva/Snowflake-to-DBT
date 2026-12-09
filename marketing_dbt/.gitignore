@@ -1,6 +1,7 @@
 target/
 dbt_packages/
 logs/
+dev_validation/
 profiles.yml
 .user.yml
 .env
