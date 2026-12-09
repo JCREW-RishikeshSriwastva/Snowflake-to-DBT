@@ -43,21 +43,6 @@ JC (`CDP_JC`, Passport) and MW (`CDP`, Insider) are separate models with `__jc` 
 | Web analytics (GA4) | `fct_ga4_*`, `dim_ga4_*` |
 | Shared dimensions | `dim_marketing_date`, `dim_promo`, `dim_ga_channel`, `dim_organization`, `dim_marketing_product`, `dim_master_customer_key` |
 
-## Getting started
-
-```powershell
-cd marketing_dbt
-py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-. .\scripts\set-env.ps1        # warehouse, database, dev schema, key passphrase
-. .\scripts\activate-dbt.ps1
-dbt deps
-dbt debug
-dbt build -s +fct_transaction__jc
-```
-
-Authentication is key-pair based. `profiles.yml` and the environment script are git-ignored and must not be committed.
-
 ## Run logging
 
 Every dbt run is recorded in `EDW_MARKETING.DBT_MARKETING.DBT_RUN_LOG`, one row per model per run.
