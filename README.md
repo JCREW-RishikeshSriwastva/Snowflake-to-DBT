@@ -21,14 +21,14 @@ with the same business logic, tested against the legacy output.
 ## Architecture
 
 ```
-sources  ->  staging (views)  ->  intermediate (views / incremental)  ->  marts (tables)  ->  Power BI
+sources  ->  staging (views)  ->  intermediate (views / ephemeral / incremental)  ->  marts (tables / incremental / views)  ->  Power BI
 ```
 
 | Layer | Path | Purpose |
 |---|---|---|
 | Staging | `models/staging/<source>/` | One model per source table. Select and rename only |
-| Intermediate | `models/intermediate/<domain>/` | Logic shared by more than one model, and persisted history such as weekly loyalty snapshots |
-| Marts | `models/marts/<domain>/` | One model per legacy output table: `dim_*` and `fct_*` |
+| Intermediate | `models/intermediate/<domain>/` | Business transformations, including single-use queries, and persisted history such as weekly loyalty snapshots |
+| Marts | `models/marts/<domain>/` | Published `dim_*`, `fct_*`, and `vw_*` relations and their load settings |
 
 Domains: customer, loyalty, sales, shared, web analytics, and the semantic-model views.
 JC (`CDP_JC`, Passport) and MW (`CDP`, Insider) are separate models with `__jc` and `__mw` suffixes.

@@ -29,18 +29,19 @@ dbt debug
 ## Architecture
 
 ```
-sources (_src_*.yml) -> staging (views) -> intermediate (views) -> marts (tables / incremental) -> Power BI
+sources (_src_*.yml) -> staging (views) -> intermediate (views / ephemeral / incremental) -> marts (tables / incremental / views) -> Power BI
 ```
 
 | Layer | Path | Rule |
 |---|---|---|
-| Staging (58) | `models/staging/<source>/stg_<source>__<table>` | 1:1 with a source table: select and rename only, no joins or business logic |
-| Intermediate (15) | `models/intermediate/<domain>/int_*` | Only logic **reused by more than one model**, or persisted state (weekly loyalty history). Single-use steps live as CTEs in their mart |
-| Marts (33) | `models/marts/<domain>/dim_* / fct_*` | One model per stored-procedure output table |
+| Staging | `models/staging/<source>/stg_<source>__<table>` | 1:1 with a source table: select and rename only, no joins or business logic |
+| Intermediate | `models/intermediate/<domain>/int_*` | Business transformations including joins, aggregations, and classifications. Single-use queries are ephemeral, shared queries default to views, and weekly snapshot inputs persist history. |
+| Marts | `models/marts/<domain>/dim_*`, `fct_*`, and `vw_*` | Published relations with materialization, incremental load settings, and hooks. |
 
 - J.Crew/Factory (`CDP_JC`, Passport) and Madewell (`CDP`, Insider) are separate models with `__jc` / `__mw` suffixes.
 - In dev, schemas are prefixed with your target schema (`macros/generate_schema_name.sql`); in prod they are used as-is.
 - Hard-coded literals from the procedures (fiscal years, cutovers, thresholds) are `vars` in `dbt_project.yml`.
+- Incremental SQL that needs the existing published relation, such as stable key allocation, lives in `macros/intermediate/`. Marts pass in the relation and incremental mode.
 - Shared SQL lives in `macros/`: channel classification, hash keys, loyalty tier codes, welcome-series emails, GA4 keys.
 - Any intentional deviation from procedure logic is marked in SQL with `-- NOTE legacy difference:`.
 

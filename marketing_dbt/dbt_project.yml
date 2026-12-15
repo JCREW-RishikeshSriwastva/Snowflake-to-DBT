@@ -85,10 +85,10 @@ models:
         +tags: ['edw_reference']
         +schema: stg_edw_reference
 
-    # Intermediate: views (testable, reused by several marts). Models that must persist state
-    # (weekly loyalty history) override this in their own config() block with the reason.
+    # Shared transformations default to views. Single-use transformations are ephemeral.
+    # Weekly loyalty snapshot inputs use incremental materialization to persist history.
     intermediate:
-      +materialized: view
+      +materialized: table
       +schema: int_marketing
       +tags: ['intermediate', 'marketing']
       shared:
@@ -103,13 +103,15 @@ models:
         +tags: ['product']
       web_analytics:
         +tags: ['web_analytics']
+      semantic_views:
+        +tags: ['semantic_views']
 
     # Marts: tables. Persisted-key dimensions and GA4 facts are incremental (set per model).
     # Warehouses: the heavy marts are spread over the 6 Marketing warehouses so `dbt build --threads 8` runs them in
     # parallel (staging / intermediate views stay on the profile warehouse). Each one can be overridden with the
     # DBT_WH_* environment variable, e.g. set DBT_WH_SALES=MARKETING_DEV_XS_WH to keep sales off a shared warehouse.
     marts:
-      +materialized: table
+      +materialized: view
       +tags: ['marts', 'marketing']
       shared:
         +tags: ['shared']
