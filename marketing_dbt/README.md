@@ -39,7 +39,9 @@ sources (_src_*.yml) -> staging (views) -> intermediate (views / ephemeral / inc
 | Marts | `models/marts/<domain>/dim_*`, `fct_*`, and `vw_*` | Published relations with materialization, incremental load settings, and hooks. |
 
 - J.Crew/Factory (`CDP_JC`, Passport) and Madewell (`CDP`, Insider) are separate models with `__jc` / `__mw` suffixes.
-- In dev, schemas are prefixed with your target schema (`macros/generate_schema_name.sql`); in prod they are used as-is.
+- All model layers inherit `+schema: marketing`. Non-production targets use `<target.schema>_MARKETING` (e.g. `EDW_MARKETING.DBT_MARKETING` for the current dev profile); production uses `MARKETING`. Source locations are unchanged.
+- Before the first consolidated dev build, copy both `INT_LOYALTY_SNAPSHOTS_{JC,MW}__FILTERED_TO_WEEK_END` tables from `DBT_INT_MARKETING` into `DBT_MARKETING` without overwriting existing history. Verify row counts by week and date ranges against the originals. Keep the old schemas until validation is complete.
+- Bootstrap staging and required intermediate inputs for both brands before running brand-only refreshes. Shared models can depend on inputs outside the selected tag. Check external validation queries for old schema references before relying on BVT results.
 - Hard-coded literals from the procedures (fiscal years, cutovers, thresholds) are `vars` in `dbt_project.yml`.
 - Incremental SQL that needs the existing published relation, such as stable key allocation, lives in `macros/intermediate/`. Marts pass in the relation and incremental mode.
 - Shared SQL lives in `macros/`: channel classification, hash keys, loyalty tier codes, welcome-series emails, GA4 keys.

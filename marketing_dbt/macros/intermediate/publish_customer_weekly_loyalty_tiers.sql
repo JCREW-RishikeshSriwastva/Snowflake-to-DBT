@@ -16,9 +16,10 @@ with tiers as (
               and not exists (select 1 from {{ existing_relation }} as x where x.mastercustomerid = mc.mastercustomerid)
        )
     {% endif %}
+    -- Legacy match: the procedure orders by tier_sort DESC, which puts an empty tier first.
     qualify row_number() over (
         partition by l.mastercustomerid, l.fiscalyear, l.fiscalweek
-        order by l.tier_sort desc nulls last, l.loyalty_id desc, l.id desc
+        order by l.tier_sort desc nulls first, l.loyalty_id desc, l.id desc
     ) = 1
 
 )

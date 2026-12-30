@@ -40,70 +40,8 @@ order_rewards as (
 
 ),
 
-promo_transactions as (
-
-    select t.*
-    from {{ ref('stg_cdp_jc__transactionsummary') }} as t
-    inner join {{ ref('int_calendar__enriched') }} as c
-        on c.date = to_date(t.transactiontimestamp)
-    where c.fiscal_year >= {{ var('marketing_fact_start_fiscal_year') }}
-
-),
-
-messages as (
-
-    select * from {{ ref('stg_cdp_jc__transactionitemmessagexref') }}
-
-),
-
-promo_lines as (
-
-    select
-        t.sourcetransactionitemnumber,
-        t.transactionid,
-        m.messageid,
-        count(m.messageid) over (partition by t.sourcetransactionitemnumber, t.transactionid) as promo_message_count,
-        t.salerevenue,
-        t.quantity,
-        t.costbasis,
-        t.shippingcost,
-        t.othercost,
-        t.otherrevenue,
-        t.discount,
-        t.c_loyaltypointsredeemed,
-        t.c_loyaltypointsearned,
-        t.shippingrevenue
-    from promo_transactions as t
-    left join messages as m
-        on m.sourcetransactionitemnumber = t.sourcetransactionitemnumber
-
-),
-
--- Transaction line measures split evenly across the promo messages on the line (CTE promo_code in Adhoc_Transaction.sql).
--- Grain: one row per transaction item x promo message (one row with messageid NULL when the line has no promo).
 promo_allocated_lines as (
-
-    select
-        sourcetransactionitemnumber,
-        transactionid,
-        messageid,
-        promo_message_count,
-        iff(messageid is not null, salerevenue / promo_message_count, salerevenue) as p_salerevenue,
-        iff(messageid is not null, quantity / promo_message_count, quantity) as p_quantity,
-        iff(messageid is not null, costbasis / promo_message_count, costbasis) as p_costbasis,
-        iff(messageid is not null, shippingcost / promo_message_count, shippingcost) as p_shippingcost,
-        iff(messageid is not null, othercost / promo_message_count, othercost) as p_othercost,
-        -- Legacy match (deployed procedure is the source of truth): when a promo message exists the procedure divides a
-        -- DIFFERENT measure than the one it names (copy-paste in USP_POPULATE_TRANSACTIONSUMMARY_ADHOC):
-        -- OTHERREVENUE <- QUANTITY, DISCOUNT <- COSTBASIS, LOYALTYPOINTSREDEEMED / LOYALTYPOINTSEARNED <- SHIPPINGCOST,
-        -- SHIPPINGREVENUE <- OTHERCOST. Reproduced exactly; without a message each column keeps its own value.
-        iff(messageid is not null, quantity / promo_message_count, otherrevenue) as p_otherrevenue,
-        iff(messageid is not null, costbasis / promo_message_count, discount) as p_discount,
-        iff(messageid is not null, shippingcost / promo_message_count, c_loyaltypointsredeemed) as pc_loyaltypointsredeemed,
-        iff(messageid is not null, shippingcost / promo_message_count, c_loyaltypointsearned) as pc_loyaltypointsearned,
-        iff(messageid is not null, othercost / promo_message_count, shippingrevenue) as p_shippingrevenue
-    from promo_lines
-
+    select * from {{ ref('int_transaction_promos_jc__allocated') }}
 ),
 
 calendar as (
@@ -204,22 +142,24 @@ lines as (
         t.transactionid as transaction_id,
         case t.c_fpmditem when 'F' then 'Full Price' when 'P' then 'Promotion' when 'M' then 'Markdown' end as price_type,
         k.customer_id as master_customer_key,
-        sum(pcd.p_salerevenue) as sale_revenue,
-        sum(pcd.p_otherrevenue) as other_revenue,
-        sum(pcd.p_discount) as discount,
-        sum(pcd.p_othercost) as other_cost,
-        sum(pcd.p_shippingcost) as shipping_cost,
+        -- Sum in fixed point so parallel reduction order cannot change the result.
+        -- Keep allocation precision through the sum and return the legacy FLOAT type.
+        sum(pcd.p_salerevenue::number(38, 18))::float as sale_revenue,
+        sum(pcd.p_otherrevenue::number(38, 18))::float as other_revenue,
+        sum(pcd.p_discount::number(38, 18))::float as discount,
+        sum(pcd.p_othercost::number(38, 18))::float as other_cost,
+        sum(pcd.p_shippingcost::number(38, 18))::float as shipping_cost,
         sum(pcd.p_quantity) as quantity,
-        sum(pcd.p_costbasis) as cost_basis,
-        sum(pcd.pc_loyaltypointsredeemed) as loyalty_points_redeemed,
-        sum(pcd.pc_loyaltypointsearned) as loyalty_points_earned,
-        sum(pcd.p_shippingrevenue) as shipping_revenue,
+        sum(pcd.p_costbasis::number(38, 18))::float as cost_basis,
+        sum(pcd.pc_loyaltypointsredeemed::number(38, 18))::float as loyalty_points_redeemed,
+        sum(pcd.pc_loyaltypointsearned::number(38, 18))::float as loyalty_points_earned,
+        sum(pcd.p_shippingrevenue::number(38, 18))::float as shipping_revenue,
         -- Semi-additive (D32): each promo row carries the full line value; do not sum across promo_id.
-        sum(t.salerevenue) as promo_sale_revenue,
-        sum(t.othercost) as promo_other_cost,
-        sum(t.shippingcost) as promo_shipping_cost,
+        sum(t.salerevenue::number(38, 18))::float as promo_sale_revenue,
+        sum(t.othercost::number(38, 18))::float as promo_other_cost,
+        sum(t.shippingcost::number(38, 18))::float as promo_shipping_cost,
         sum(t.quantity) as promo_quantity,
-        sum(t.costbasis) as promo_cost_basis,
+        sum(t.costbasis::number(38, 18))::float as promo_cost_basis,
         {{ legacy_hash_key(['t.c_statustypebrand', 't.c_statustypebrandfm', 't.c_statustypebrandfq', 't.c_statustypebrandfy']) }} as hash_key_status_type_brand,
         {{ legacy_hash_key(['t.c_statustype', 't.c_statustypefm', 't.c_statustypefq', 't.c_statustypefy']) }} as hash_key_status_type_all,
         {{ legacy_hash_key(['t.c_cobrandflag', 't.c_plccflag']) }} as hash_key_jcc,

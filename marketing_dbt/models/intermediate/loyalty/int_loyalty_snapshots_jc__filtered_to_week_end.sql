@@ -14,7 +14,7 @@
     )
 }}
 
--- Grain: one row per loyalty id (external_customer_id) x tier x fiscal week end.
+-- Grain: one row per source snapshot row (loyalty id x tier, duplicates kept) x fiscal week end.
 -- Column set matches the legacy table so it can be seeded by CLONE.
 with snapshots as (
 
@@ -29,11 +29,7 @@ with snapshots as (
 
 week_ends as (
 
-    select *
-    from {{ ref('int_calendar__enriched') }}
-    where fiscal_day_of_week = 7
-      and fiscal_year >= {{ var('loyalty_snapshot_start_fiscal_year') }}
-      and date < current_date()
+    select * from {{ ref('int_loyalty_snapshot_week_ends') }}
 
 )
 
@@ -41,7 +37,8 @@ week_ends as (
 -- NOTE legacy difference: legacy only inserted when snapshot_date = CURRENT_DATE, so a week was lost
 -- whenever the job did not run on that exact day. Here every week-end snapshot newer than the loaded
 -- history is loaded; delete+insert on date makes re-runs idempotent (no duplicate weeks).
-select distinct
+-- Legacy match: duplicate source rows are kept (no DISTINCT), as in the procedure; the coupon amounts depend on them.
+select
     s.top_tier_name,
     s.external_customer_id,
     w.fiscal_year as fiscalyear,

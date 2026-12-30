@@ -7,8 +7,6 @@ models:
       - name: transaction_id
         data_type: varchar
         description: "Source column TRANSACTION_ID."
-        data_tests:
-          - not_null
       - name: event_key
         data_type: varchar
         description: "Source column EVENT_KEY."

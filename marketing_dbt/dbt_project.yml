@@ -21,7 +21,6 @@ quoting:
 # Rolling windows (FY-2 start, last completed fiscal week) are derived from the calendar, not vars.
 vars:
   marketing_fact_start_fiscal_year: 2024        # Adhoc_Transaction* / promo allocation window
-  transaction_lookback_days: 30                 # fct_transaction__{jc,mw} incremental reload window (legacy rebuilt fully)
   loyalty_snapshot_start_fiscal_year: 2024      # weekly loyalty history + online enrollment window
   mw_year_tier_snapshot_dates: ['2025-01-26', '2026-01-31']   # legacy hardcoded year-tier snapshots (Madewell Loyalty Tier)
   jc_year_tier_snapshot_dates: ['2025-01-26', '2026-01-31']   # legacy hardcoded year-tier snapshots (Passport Loyalty Tier)
@@ -37,74 +36,185 @@ vars:
   excluded_location_store_numbers: ['LBDI', 'LBDF', 'LBDM']
   ga4_reload_days: 5
   run_log_table: EDW_MARKETING.DBT_MARKETING.DBT_RUN_LOG   # run logging: one row per logged model per dbt run
+  # BVT (macros/bvt.sql): on-run-end checks every model of the run with meta.bvt_table_name.
+  bvt_enabled: true                                                 # --vars '{bvt_enabled: false}' skips the checks
+  bvt_checklist_table: EDW_MARKETING.DBT_MARKETING.BVT_VALIDATION_QUERY   # one row per check
+  bvt_output_table: EDW_MARKETING.DBT_MARKETING.BVT_OUTPUT                # one row per check per run (created on first use)
+  bvt_tolerance: 5                                                  # default allowed difference; a check row can override it
 
 # Run logging (macros/run_logging.sql): +pre-hook writes the RUNNING row, +meta.run_log makes on-run-end log the model.
 # Applies to every model in the project; a model's own pre_hook / post_hook still runs after these.
 on-run-end:
   - "{{ log_run_results(results) }}"
+  - "{{ bvt_on_run_end(results) }}"
 
 models:
   marketing:
+    +schema: marketing
     +pre-hook: "{{ log_model_start() }}"
     +meta:
       run_log: true
     +persist_docs:
       relation: true
       columns: true
+    # Brand refresh tags: J.Crew / Factory and Madewell refresh on different schedules.
+    #   dbt build --select tag:jc   -> every J.Crew / Factory model (CDP_JC, Passport loyalty, JCCC, GA4)
+    #   dbt build --select tag:mw   -> every Madewell model (CDP, Insider loyalty)
+    # Models shared by both brands (calendar, reference staging, cross-brand dimensions and views) carry both tags,
+    # so each brand's run rebuilds them from current data. Every model must carry jc, mw or both: a new model
+    # in a mixed folder below needs its own entry.
     staging:
       +materialized: view
       +tags: ['staging', 'marketing']
       cdp_jc:
-        +tags: ['cdp_jc']
-        +schema: stg_cdp_jc
+        +tags: ['cdp_jc', 'jc']
       cdp_mw:
-        +tags: ['cdp_mw']
-        +schema: stg_cdp_mw
+        +tags: ['cdp_mw', 'mw']
       cdp_raw:
         +tags: ['cdp_raw']
-        +schema: stg_cdp_raw
+        stg_cdp_raw__fa_bounces:
+          +tags: ['jc']
+        stg_cdp_raw__fa_sendjobs:
+          +tags: ['jc']
+        stg_cdp_raw__jc_bounces:
+          +tags: ['jc']
+        stg_cdp_raw__jc_sendjobs:
+          +tags: ['jc']
+        stg_cdp_raw__mw_bounces:
+          +tags: ['mw']
+        stg_cdp_raw__mw_sendjobs:
+          +tags: ['mw']
       loyalty_jc:
-        +tags: ['loyalty_jc']
-        +schema: stg_loyalty_jc
+        +tags: ['loyalty_jc', 'jc']
+        # Passport reward history is also read by fct_coupon_usage__mw.
+        stg_loyalty_jc__trans_rewards:
+          +tags: ['mw']
       loyalty_mw:
-        +tags: ['loyalty_mw']
-        +schema: stg_loyalty_mw
+        +tags: ['loyalty_mw', 'mw']
       jccc:
-        +tags: ['jccc']
-        +schema: stg_jccc
+        +tags: ['jccc', 'jc']
       salesforce:
-        +tags: ['salesforce']
-        +schema: stg_salesforce
+        +tags: ['salesforce', 'jc', 'mw']
       data_science:
         +tags: ['data_science']
-        +schema: stg_data_science
+        stg_data_science__jcfa_tu_demos:
+          +tags: ['jc']
+        stg_data_science__mw_tu_demos:
+          +tags: ['mw']
+        stg_ds_dev_joan__zip_dma_cell:
+          +tags: ['jc', 'mw']
       ga4:
-        +tags: ['ga4']
-        +schema: stg_ga4
+        +tags: ['ga4', 'jc']
       edw_reference:
-        +tags: ['edw_reference']
-        +schema: stg_edw_reference
+        +tags: ['edw_reference', 'jc', 'mw']
 
     # Shared transformations default to views. Single-use transformations are ephemeral.
     # Weekly loyalty snapshot inputs use incremental materialization to persist history.
     intermediate:
       +materialized: table
-      +schema: int_marketing
       +tags: ['intermediate', 'marketing']
       shared:
-        +tags: ['shared']
+        +tags: ['shared', 'jc', 'mw']
       customer:
         +tags: ['customer']
+        int_customer_loyalty_signups_jc__deduplicated:
+          +tags: ['jc']
+        int_customer_loyalty_signups_mw__deduplicated:
+          +tags: ['mw']
+        int_customer_jc__enriched:
+          +tags: ['jc']
+        int_customer_store_preferences_jc__derived:
+          +tags: ['jc']
+        int_passport_customers__identified:
+          +tags: ['jc']
+        int_customer_mw__enriched:
+          +tags: ['mw']
+        int_customer_store_preferences_mw__derived:
+          +tags: ['mw']
+        int_madewell_customers__identified:
+          +tags: ['mw']
       loyalty:
         +tags: ['loyalty']
+        int_loyalty_snapshots_jc__filtered_to_week_end:
+          +tags: ['jc']
+        int_loyalty_snapshots_mw__filtered_to_week_end:
+          +tags: ['mw']
+        int_loyalty_tiers_jc__ranked_by_loyalty_id:
+          +tags: ['jc']
+        int_loyalty_tiers_mw__ranked_by_loyalty_id:
+          +tags: ['mw']
+        int_loyalty_tier_snapshots__combined:
+          +tags: ['jc', 'mw']
+        int_coupon_usage_jc__derived:
+          +tags: ['jc']
+        int_customer_weekly_loyalty_tiers_jc__joined:
+          +tags: ['jc']
+        int_marketing_loyalty_jc__enriched:
+          +tags: ['jc']
+        int_transaction_loyalty_tiers_jc__derived:
+          +tags: ['jc']
+        int_coupon_usage_mw__derived:
+          +tags: ['mw']
+        int_customer_weekly_loyalty_tiers_mw__joined:
+          +tags: ['mw']
+        int_marketing_loyalty_mw__enriched:
+          +tags: ['mw']
+        int_transaction_loyalty_tiers_mw__derived:
+          +tags: ['mw']
       sales:
         +tags: ['sales']
+        int_transaction_payments_jc__aggregated_to_transactions:
+          +tags: ['jc']
+        int_transaction_payments_mw__aggregated_to_transactions:
+          +tags: ['mw']
+        # Junk-dimension inputs built from both brands' transactions.
+        int_transaction_attribute_combinations__keyed:
+          +tags: ['jc', 'mw']
+        int_transaction_geography__unioned:
+          +tags: ['jc', 'mw']
+        int_transaction_loyalty_combinations__keyed:
+          +tags: ['jc', 'mw']
+        int_transaction_payment_methods__combined:
+          +tags: ['jc', 'mw']
+        int_transaction_status_types__keyed:
+          +tags: ['jc', 'mw']
+        int_transaction_status_periods__keyed:
+          +tags: ['jc', 'mw']
+        # J.Crew / Factory only.
+        int_transaction_jccc_combinations__keyed:
+          +tags: ['jc']
+        int_transaction_brand_statuses__keyed:
+          +tags: ['jc']
+        int_transactions_jc__enriched:
+          +tags: ['jc']
+        int_business_transactions_jc__enriched:
+          +tags: ['jc']
+        int_business_monthly_jc__summarized:
+          +tags: ['jc']
+        int_business_monthly_prior_week_jc__summarized:
+          +tags: ['jc']
+        int_transactions_mw__enriched:
+          +tags: ['mw']
+        int_business_transactions_mw__enriched:
+          +tags: ['mw']
+        int_business_monthly_mw__summarized:
+          +tags: ['mw']
+        int_business_monthly_prior_week_mw__summarized:
+          +tags: ['mw']
       product:
         +tags: ['product']
+        int_product_attributes_jc__unioned:
+          +tags: ['jc']
+        int_product_attributes_mw__hashed:
+          +tags: ['mw']
       web_analytics:
-        +tags: ['web_analytics']
+        +tags: ['web_analytics', 'jc']
       semantic_views:
-        +tags: ['semantic_views']
+        +tags: ['semantic_views', 'jc', 'mw']
+        int_adhoc_transactions__filtered_to_l2y:
+          +tags: ['jc']
+        int_adhoc_transactions__filtered_to_lly:
+          +tags: ['jc']
 
     # Marts: tables. Persisted-key dimensions and GA4 facts are incremental (set per model).
     # Warehouses: the heavy marts are spread over the 6 Marketing warehouses so `dbt build --threads 8` runs them in
@@ -114,35 +224,144 @@ models:
       +materialized: view
       +tags: ['marts', 'marketing']
       shared:
-        +tags: ['shared']
-        +schema: marketing
+        +tags: ['shared', 'jc', 'mw']
         +snowflake_warehouse: "{{ env_var('DBT_WH_SHARED', 'EDW_MARKETING_XS_WH') }}"
       customer:
         +tags: ['customer']
-        +schema: marketing
         +snowflake_warehouse: "{{ env_var('DBT_WH_CUSTOMER', 'MARKETING_PRD_XS_WH') }}"
+        dim_customer__jc:
+          +tags: ['jc']
+        dim_customer_store_preference__jc:
+          +tags: ['jc']
+        dim_passport_customer:
+          +tags: ['jc']
+        dim_customer__mw:
+          +tags: ['mw']
+        dim_customer_store_preference__mw:
+          +tags: ['mw']
+        dim_madewell_customer:
+          +tags: ['mw']
       loyalty:
         +tags: ['loyalty']
-        +schema: marketing
         # J.Crew / Factory and Madewell loyalty history are the two largest builds: one Small warehouse each.
         +snowflake_warehouse: "{{ env_var('DBT_WH_LOYALTY_MW', 'MARKETING_PRD_S_WH') }}"
+        dim_loyalty_tier_snapshot:
+          +tags: ['jc', 'mw']
         fct_coupon_usage__jc:
+          +tags: ['jc']
           +snowflake_warehouse: "{{ env_var('DBT_WH_LOYALTY_JC', 'MARKETING_DEV_S_WH') }}"
+          +meta:
+            bvt_table_name: fct_coupon_usage__jc
         fct_customer_weekly_loyalty_tier__jc:
+          +tags: ['jc']
           +snowflake_warehouse: "{{ env_var('DBT_WH_LOYALTY_JC', 'MARKETING_DEV_S_WH') }}"
+          +meta:
+            bvt_table_name: fct_customer_weekly_loyalty_tier__jc
         fct_transaction_loyalty_tier__jc:
+          +tags: ['jc']
           +snowflake_warehouse: "{{ env_var('DBT_WH_LOYALTY_JC', 'MARKETING_DEV_S_WH') }}"
+          +meta:
+            bvt_table_name: fct_transaction_loyalty_tier__jc
+        fct_marketing_loyalty__jc:
+          +tags: ['jc']
+          +meta:
+            bvt_table_name: fct_marketing_loyalty__jc
+        fct_coupon_usage__mw:
+          +tags: ['mw']
+          +meta:
+            bvt_table_name: fct_coupon_usage__mw
+        fct_customer_weekly_loyalty_tier__mw:
+          +tags: ['mw']
+          +meta:
+            bvt_table_name: fct_customer_weekly_loyalty_tier__mw
+        fct_transaction_loyalty_tier__mw:
+          +tags: ['mw']
+          +meta:
+            bvt_table_name: fct_transaction_loyalty_tier__mw
+        fct_marketing_loyalty__mw:
+          +tags: ['mw']
+          +meta:
+            bvt_table_name: fct_marketing_loyalty__mw
       sales:
         +tags: ['sales']
-        +schema: marketing
         +snowflake_warehouse: "{{ env_var('DBT_WH_SALES', 'EDW_MARKETING_S_WH') }}"
+        # Junk dimensions built from both brands' transactions.
+        dim_transaction_attributes:
+          +tags: ['jc', 'mw']
+        dim_transaction_geography:
+          +tags: ['jc', 'mw']
+        dim_transaction_loyalty:
+          +tags: ['jc', 'mw']
+        dim_transaction_payment_method:
+          +tags: ['jc', 'mw']
+        dim_transaction_status_type:
+          +tags: ['jc', 'mw']
+        dim_transaction_status_type_all:
+          +tags: ['jc', 'mw']
+        # J.Crew / Factory only.
+        dim_transaction_jccc:
+          +tags: ['jc']
+        dim_transaction_status_type_brand:
+          +tags: ['jc']
+        fct_transaction__jc:
+          +tags: ['jc']
+          +meta:
+            bvt_table_name: fct_transaction__jc
+        fct_transaction_business__jc:
+          +tags: ['jc']
+          +meta:
+            bvt_table_name: fct_transaction_business__jc
+        fct_business_monthly_summary__jc:
+          +tags: ['jc']
+          +meta:
+            bvt_table_name: fct_business_monthly_summary__jc
+        fct_business_monthly_summary_prior_week__jc:
+          +tags: ['jc']
+          +meta:
+            bvt_table_name: fct_business_monthly_summary_prior_week__jc
+        fct_transaction__mw:
+          +tags: ['mw']
+          +meta:
+            bvt_table_name: fct_transaction__mw
+        fct_transaction_business__mw:
+          +tags: ['mw']
+          +meta:
+            bvt_table_name: fct_transaction_business__mw
+        fct_business_monthly_summary__mw:
+          +tags: ['mw']
+          +meta:
+            bvt_table_name: fct_business_monthly_summary__mw
+        fct_business_monthly_summary_prior_week__mw:
+          +tags: ['mw']
+          +meta:
+            bvt_table_name: fct_business_monthly_summary_prior_week__mw
       web_analytics:
-        +tags: ['web_analytics']
-        +schema: marketing
+        +tags: ['web_analytics', 'jc']
         +snowflake_warehouse: "{{ env_var('DBT_WH_WEB', 'EDW_MARKETING_XS_WH') }}"
+        fct_ga4_item_performance_daily:
+          +meta:
+            bvt_table_name: fct_ga4_item_performance_daily
+        fct_ga4_marketing_channel_daily:
+          +meta:
+            bvt_table_name: fct_ga4_marketing_channel_daily
+        fct_ga4_session_item:
+          +meta:
+            bvt_table_name: fct_ga4_session_item
+        fct_ga4_view_cart:
+          +meta:
+            bvt_table_name: fct_ga4_view_cart
       # Views read by the Marketing Semantic Model (replace EDW_MARKETING_PRD.ANALYTICS views). Legacy column names.
       semantic_views:
         +materialized: view
         +tags: ['semantic_views']
-        +schema: marketing
         +snowflake_warehouse: "{{ env_var('DBT_WH_SEMANTIC', 'EDW_MARKETING_XS_WH') }}"
+        vw_adhoc_trans_l2y:
+          +tags: ['jc']
+        vw_adhoc_trans_lly:
+          +tags: ['jc']
+        vw_fact_coupon_table:
+          +tags: ['jc', 'mw']
+        vw_jccc_usage_agg:
+          +tags: ['jc', 'mw']
+        vw_xtd:
+          +tags: ['jc', 'mw']

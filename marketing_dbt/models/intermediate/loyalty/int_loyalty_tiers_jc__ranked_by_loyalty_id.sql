@@ -14,4 +14,5 @@ select
 from {{ ref('int_loyalty_snapshots_jc__filtered_to_week_end') }} as s
 left join {{ ref('int_calendar__enriched') }} as c
     on c.date = s.date
-qualify row_number() over (partition by s.external_customer_id, s.fiscalyear, s.fiscalweek order by s.tier_sort desc nulls last, s.top_tier_name) = 1
+-- Legacy match: the procedure orders by tier_sort DESC, which puts an empty tier first.
+qualify row_number() over (partition by s.external_customer_id, s.fiscalyear, s.fiscalweek order by s.tier_sort desc nulls first, s.top_tier_name) = 1
