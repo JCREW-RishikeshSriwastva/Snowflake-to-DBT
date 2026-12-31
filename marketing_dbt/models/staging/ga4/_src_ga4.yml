@@ -23,3 +23,5 @@ sources:
         description: "GA4 purchased items."
       - name: item_performance_jc
         description: "GA4 daily item performance."
+      - name: session_summary_jc
+        description: "GA4 session summary."

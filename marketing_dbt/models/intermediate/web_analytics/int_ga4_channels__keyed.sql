@@ -11,6 +11,22 @@ with sessions as (
         {{ ga4_channel_key() }} as id
     from {{ ref('stg_ga4__dim_session_jc') }}
 
+    union
+
+    -- Legacy match: USP_POPULATE_FULL_LOAD_GA4 also adds every last-touch channel with no source / medium.
+    select distinct
+        null as session_source,
+        null as session_medium,
+        marketing_channel_source as session_last_touch_channel,
+        {{ ga4_channel_key() }} as id
+    from (
+        select
+            null::varchar as session_source,
+            null::varchar as session_medium,
+            marketing_channel_source
+        from {{ ref('stg_ga4__session_summary_jc') }}
+    )
+
 )
 
 select id, session_source, session_medium, session_last_touch_channel

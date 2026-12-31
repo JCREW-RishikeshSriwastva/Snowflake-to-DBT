@@ -54,6 +54,7 @@ fixed_year_snapshots as (
     -- NOTE legacy match: legacy takes the FY2024 / FY2025 year tier from two hardcoded loyalty snapshot dates
     -- (var jc_year_tier_snapshot_dates) instead of the fiscal year-end week. 2025-01-26 is a week BEFORE the real
     -- FY2024 year end (2025-02-01); kept to match the deployed procedure until the business confirms the rule.
+    -- The procedure orders by tier_sort DESC, which puts an empty tier first.
     select
         w.mastercustomerid,
         w.fiscalyear,
@@ -80,13 +81,13 @@ fixed_year_snapshots as (
                     on cal.date = s.snapshot_date::date
                 where s.snapshot_date::date in ({% for d in var('jc_year_tier_snapshot_dates') %}'{{ d }}'{{ ',' if not loop.last }}{% endfor %})
                   and s.external_customer_id is not null
-                qualify row_number() over (partition by s.external_customer_id, cal.fiscal_year, cal.fiscal_week order by tier_sort desc nulls last) = 1
+                qualify row_number() over (partition by s.external_customer_id, cal.fiscal_year, cal.fiscal_week order by tier_sort desc nulls first) = 1
             ) as l
             inner join {{ ref('stg_cdp_jc__customer') }} as c
                 on c.c_loyaltyid = l.loyalty_id
             inner join {{ ref('stg_cdp_jc__mastercustomer') }} as mc
                 on mc.customerid = c.id
-            qualify rank() over (partition by mc.mastercustomerid, l.fiscalyear, l.fiscalweek order by l.tier_sort desc nulls last) = 1
+            qualify rank() over (partition by mc.mastercustomerid, l.fiscalyear, l.fiscalweek order by l.tier_sort desc nulls first) = 1
         )
         qualify rank() over (partition by mastercustomerid, fiscalyear, fiscalweek order by loyalty_id desc) = 1
     ) as w
